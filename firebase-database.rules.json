@@ -1,0 +1,35 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "lp_admins": {
+      ".read": false,
+      ".write": false
+    },
+
+    "lp_config": {
+      ".read": "auth != null",
+      ".write": "auth != null && root.child('lp_admins').child(auth.uid).val() === true",
+      ".validate": "!newData.hasChild('passwordHash') && !newData.hasChild('authProof') && !newData.hasChild('readKey')"
+    },
+
+    "lp_users": {
+      ".read": "auth != null && root.child('lp_admins').child(auth.uid).val() === true",
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('lp_admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && ((auth.uid === $uid && ((!data.exists() && newData.child('uid').val() === $uid && newData.child('role').val() === 'basic' && newData.child('status').val() === 'active') || (data.exists() && data.child('status').val() !== 'blocked' && newData.child('uid').val() === $uid && newData.child('role').val() === data.child('role').val() && newData.child('status').val() === data.child('status').val()))) || root.child('lp_admins').child(auth.uid).val() === true)",
+        ".validate": "newData.hasChildren(['uid', 'username', 'role', 'status']) && newData.child('uid').val() === $uid && newData.child('username').isString() && newData.child('username').val().length >= 3 && newData.child('username').val().length <= 40 && (newData.child('role').val() === 'basic' || newData.child('role').val() === 'vip' || newData.child('role').val() === 'admin') && (newData.child('status').val() === 'active' || newData.child('status').val() === 'blocked') && !newData.hasChild('passwordHash') && !newData.hasChild('authProof') && !newData.hasChild('readKey')"
+      }
+    },
+
+    "lp_progress": {
+      ".read": false,
+      "$uid": {
+        ".read": "auth != null && (auth.uid === $uid || root.child('lp_admins').child(auth.uid).val() === true)",
+        ".write": "auth != null && ((auth.uid === $uid && root.child('lp_users').child($uid).child('status').val() !== 'blocked') || root.child('lp_admins').child(auth.uid).val() === true)",
+        ".validate": "!newData.hasChild('passwordHash') && !newData.hasChild('authProof') && !newData.hasChild('readKey')"
+      }
+    }
+  }
+}
