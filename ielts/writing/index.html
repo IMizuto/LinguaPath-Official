@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="vi" data-glass-tier="study" data-course="ielts">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" id="metaThemeColor" content="#0d1813">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LinguaPath">
+  <link rel="manifest" href="../../manifest.json">
+  <link rel="icon" href="../../icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../icon-192.png">
+  <title>IELTS Intensive Writing — LinguaPath</title>
+
+  <!-- Script khởi tạo Theme & Safe Area chuẩn LinguaPath -->
+  <script>
+  (function () {
+    try {
+      var s = localStorage.getItem("s4_theme_style");
+      if (s === null) { s = "ghibli"; localStorage.setItem("s4_theme_style", "ghibli"); }
+      var d = localStorage.getItem("s4_vocab_dark");
+      if (d === null) { d = "1"; localStorage.setItem("s4_vocab_dark", "1"); }
+      var isDark = !(d === "0" || d === "false");
+      var cl = document.documentElement.classList;
+      if (s === "ghibli") cl.add("theme-ghibli"); else cl.remove("theme-ghibli");
+      if (isDark) cl.add("dark"); else cl.remove("dark");
+      var mt = document.getElementById("metaThemeColor");
+      if (mt) mt.setAttribute("content", isDark ? (s === "ghibli" ? "#0d1813" : "#0b1120") : (s === "ghibli" ? "#efe8d5" : "#eaf1fb"));
+      function syncSafeTop() {
+        var ua = navigator.userAgent || "";
+        var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var isPortrait = window.innerHeight >= window.innerWidth;
+        var maxDim = Math.max(window.screen.height || 0, window.screen.width || 0);
+        var isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || (isIOS && isPortrait && Math.abs(window.innerHeight - maxDim) < 28);
+        var topPx = (isIOS && isStandalone && isPortrait) ? (maxDim >= 812 ? "50px" : "24px") : "0px";
+        document.documentElement.style.setProperty("--s4-safe-top", topPx);
+        document.documentElement.style.setProperty("--s4-top-inset", "max(env(safe-area-inset-top, 0px), " + topPx + ")");
+      }
+      syncSafeTop();
+      window.addEventListener("resize", syncSafeTop);
+      window.addEventListener("orientationchange", function() { setTimeout(syncSafeTop, 80); });
+    } catch (e) {}
+  })();
+  </script>
+
+  <!-- Liquid Glass & Ghibli Theme chuẩn LinguaPath -->
+  <link rel="stylesheet" href="../../assets/s4-ui.css?v=71">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
+  <link rel="stylesheet" href="writing.css?v=11">
+</head>
+<body>
+  <div id="ghibliBackdropLayer" class="ghibli-backdrop-layer"></div>
+  <div class="lp-aurora-layer" aria-hidden="true"></div>
+
+  <!-- TOPBAR HEADER ĐỒNG BỘ CHUẨN LIQUID GLASS LINGUAPATH -->
+  <header class="topbar lp-topbar lp-glass">
+    <div class="topbar-left lp-top-left">
+      <button type="button" class="lp-icon-btn menu-toggle-btn" id="btnToggleSidebar" title="Thu gọn / Mở rộng danh sách bài bên trái" aria-label="Mục bài học">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+        <span class="s4-desk-sb-lbl lp-hide-xs">Ẩn mục lục</span>
+      </button>
+      <a href="../../index.html#ielts" class="lp-back-pill" id="lpBackBtn" title="Về Khóa học IELTS">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>IELTS</span>
+      </a>
+      <div class="lp-brand brand-title">
+        <div class="lp-brand-icon" aria-hidden="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        </div>
+        <div class="lp-brand-text">
+          <span class="lp-brand-title"><span class="w-brand-full">IELTS </span>Writing</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thanh chuyển nhanh Top-switch -->
+    <div class="top-switch" id="topSwitch">
+      <button type="button" class="top-switch-btn active" id="topBtn_u_3" onclick="window.switchWritingUnit('u_3')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+        <span>Task 1: Dạng bài<span class="w-pill-sub"> (80)</span></span>
+      </button>
+      <button type="button" class="top-switch-btn" id="topBtn_u_4" onclick="window.switchWritingUnit('u_4')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+        <span>Task 2: Dạng bài<span class="w-pill-sub"> (34)</span></span>
+      </button>
+      <button type="button" class="top-switch-btn" id="topBtn_u_5" onclick="window.switchWritingUnit('u_5')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+        <span>Task 2: Chủ đề<span class="w-pill-sub"> (102)</span></span>
+      </button>
+      <button type="button" class="top-switch-btn" id="topBtn_theory" onclick="window.switchWritingUnit('theory')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+        <span>Lý thuyết<span class="w-pill-sub"> (42)</span></span>
+      </button>
+      <button type="button" class="top-switch-btn" id="topBtn_pz" onclick="window.switchWritingUnit('u_6')">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+        <span>Practice Zone<span class="w-pill-sub"> (1,183)</span></span>
+      </button>
+    </div>
+
+    <!-- Cụm nút bên phải (Nút Sáng/Tối cố định ngoài cùng bên phải) -->
+    <div class="topbar-right lp-top-actions">
+      <span class="prog-pill" id="topProgText">Đã học: 0 bài</span>
+      <button type="button" class="lp-icon-btn" id="btnOpenHistoryModal" onclick="window.openWritingHistoryModal()" title="Xem toàn bộ lịch sử bài đã làm & điểm số AI" aria-label="Lịch sử bài làm">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        <span class="s4-hist-lbl">Lịch sử </span><span>(<span id="topHistoryCount">0</span>)</span>
+      </button>
+      <button type="button" class="lp-icon-btn donate" id="btnWritingDonate" title="Ủng hộ dự án & Mặt trận Tổ quốc" aria-label="Ủng hộ dự án">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+        <span class="s4-donate-lbl">Ủng hộ</span>
+      </button>
+      <button type="button" class="lp-icon-btn" id="btnWritingDark" data-lp-theme-toggle="1" title="Đổi giao diện Sáng/Tối" aria-label="Đổi giao diện Sáng/Tối"></button>
+    </div>
+  </header>
+
+  <!-- WORKSPACE LAYOUT (SIDEBAR + MAIN AREA) -->
+  <div class="workspace" id="writingWorkspace">
+    <!-- Nền mờ Drawer trên Mobile -->
+    <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="window.toggleWritingSidebar && window.toggleWritingSidebar(false)"></div>
+
+    <!-- CỘT DANH SÁCH BÀI HỌC (SIDEBAR MỤC LỤC BÊN TRÁI 336px) -->
+    <aside class="sidebar" id="writingSidebar">
+      <div class="sidebar-header">
+        <div class="search-row">
+          <div class="s4-search-group is-compact">
+            <div class="s4-search-field">
+              <input type="text" id="searchInput" class="search-input s4-search-input" placeholder="Tìm đề bài, dạng bài, chủ đề..." autocomplete="off">
+              <button type="button" id="searchInput_clear" class="s4-search-clear" title="Xóa từ khóa" aria-label="Xóa từ khóa">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
+            <button type="button" id="searchInput_btn" class="s4-search-btn is-icon" title="Tìm kiếm" aria-label="Tìm kiếm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </button>
+          </div>
+          <button type="button" class="mini-btn" id="btnToggleAll" onclick="window.toggleAllWritingFolders && window.toggleAllWritingFolders()">Thu gọn</button>
+          <button type="button" class="close-sidebar-btn" onclick="window.toggleWritingSidebar && window.toggleWritingSidebar(false)" title="Đóng mục lục" aria-label="Đóng mục lục">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="lesson-list" id="lessonList">
+        <!-- Render cây thư mục bài học -->
+      </div>
+    </aside>
+
+    <!-- KHU VỰC CHÍNH BÊN PHẢI (MAIN AREA) -->
+    <main class="main-area" id="mainArea">
+      <!-- 1. MÀN HÌNH LÀM BÀI: DESKTOP 2 BÊN CHUẨN THI MÁY - MOBILE ĐỀ BÀI TRÊN, VIẾT DƯỚI -->
+      <div class="w-studio-container" id="studioContainer">
+        <!-- Header bài học đang chọn -->
+        <div class="w-lesson-header">
+          <div>
+            <div class="w-lesson-unit-tag" id="studioUnitTag">TASK 1 • ACADEMIC WRITING</div>
+            <h1 class="w-lesson-title" id="studioLessonTitle">Essay 1: Sales of Fairtrade coffee and bananas [Table]</h1>
+          </div>
+          <div class="w-header-actions">
+            <div class="w-lesson-nav" id="writingLessonNav">
+              <button type="button" class="btn w-nav-step-btn" id="btnPrevWritingLesson" onclick="window.navigateWritingLesson(-1)" title="Bài trước">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                <span>Trước</span>
+              </button>
+              <button type="button" class="btn w-nav-step-btn" id="btnNextWritingLesson" onclick="window.navigateWritingLesson(1)" title="Bài tiếp theo">
+                <span>Tiếp</span>
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+            <!-- Timer -->
+            <div class="w-timer" id="studioTimer" title="Đồng hồ đếm thời gian">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="timerDisplay">20:00</span>
+              <button type="button" id="btnToggleTimer" style="background:none;border:none;cursor:pointer;display:inline-flex;align-items:center;color:inherit;" title="Tạm dừng / Tiếp tục" aria-label="Tạm dừng / Tiếp tục">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>
+              </button>
+            </div>
+            <button type="button" class="btn btn-primary" id="btnSubmitEssay">Nộp bài & Đối chiếu</button>
+          </div>
+        </div>
+
+        <!-- BỐ CỤC DỌC TOÀN DIỆN: ĐỀ BÀI Ở TRÊN - PHẦN LÀM BÀI Ở NGAY BÊN DƯỚI -->
+        <div class="w-split-box" id="splitBox">
+          <!-- KHUNG TRÊN: Đề bài, Biểu đồ & Dàn ý -->
+          <div class="w-pane-left" id="studioLeftPane">
+            <!-- Render động từ writing.js -->
+          </div>
+
+          <!-- KHUNG DƯỚI: Các Chế Độ Học Tập & Bài Làm Rộng Rãi -->
+          <div class="w-pane-right" id="studioRightPane">
+            <!-- THANH ĐIỀU HƯỚNG 5 CHẾ ĐỘ HỌC TẬP (STUDY MODES) -->
+            <div class="w-mode-tabs" id="lessonModeTabs">
+              <button type="button" class="w-mode-btn active" id="modeBtn_sample" onclick="window.switchLessonMode('sample')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                <span>1. Bài mẫu & Song ngữ</span>
+              </button>
+              <button type="button" class="w-mode-btn" id="modeBtn_write" onclick="window.switchLessonMode('write')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <span>2. Luyện viết câu</span>
+              </button>
+              <button type="button" class="w-mode-btn" id="modeBtn_vocab" onclick="window.switchLessonMode('vocab')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                <span>3. Luyện từ vựng</span>
+              </button>
+              <button type="button" class="w-mode-btn" id="modeBtn_grammar" onclick="window.switchLessonMode('grammar')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                <span>4. Ngữ pháp</span>
+              </button>
+              <button type="button" class="w-mode-btn" id="modeBtn_essay" onclick="window.switchLessonMode('essay')">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span>5. Phòng viết cả bài</span>
+              </button>
+            </div>
+            <!-- 1. MODE: BÀI MẪU & SONG NGỮ -->
+            <div class="w-mode-pane" id="paneModeSample">
+              <div class="w-pane-toolbar">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;">
+                  <button type="button" class="btn mini-btn active" id="btnToggleMeaning" onclick="window.toggleSampleMeaning()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 8 6 6"/><path d="m4 14 6-6 2-3"/><path d="M2 5h12"/><path d="M7 2h1"/><path d="m22 22-5-10-5 10"/><path d="M14 18h6"/></svg>
+                    <span>Đang hiện nghĩa tiếng Việt</span>
+                  </button>
+                  <button type="button" class="btn mini-btn" id="btnToggleRoles" onclick="window.toggleSampleRoles()">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2H2v10l9.29 9.29c.94.94 2.48.94 3.42 0l6.58-6.58c.94-.94.94-2.48 0-3.42L12 2Z"/><path d="M7 7h.01"/></svg>
+                    <span>Hiện vai trò câu</span>
+                  </button>
+                </div>
+                <button type="button" class="btn mini-btn" onclick="window.copySampleEssay()">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                  <span>Copy bài mẫu</span>
+                </button>
+              </div>
+              <div class="w-sample-content" id="sampleContentBox">
+                <!-- Render các đoạn văn có vocab words và nghĩa -->
+              </div>
+            </div>
+
+            <!-- 2. MODE: LUYỆN VIẾT CÂU (WORD UNSCRAMBLE) -->
+            <div class="w-mode-pane" id="paneModeWrite" style="display:none;">
+              <div class="w-write-card" id="writeExerciseBox">
+                <!-- Render bài tập viết câu -->
+              </div>
+            </div>
+
+            <!-- 3. MODE: LUYỆN TẬP TỪ VỰNG -->
+            <div class="w-mode-pane" id="paneModeVocab" style="display:none;">
+              <div class="w-vocab-card" id="vocabExerciseBox">
+                <!-- Render bảng từ vựng và bài tập -->
+              </div>
+            </div>
+
+            <!-- 4. MODE: LUYỆN TẬP NGỮ PHÁP (GRAMMAR PRACTICE) -->
+            <div class="w-mode-pane" id="paneModeGrammar" style="display:none;">
+              <div class="w-grammar-card">
+                <div class="w-grammar-toolbar">
+                  <span style="font-size:13px;font-weight:800;color:var(--primary);text-transform:uppercase;display:inline-flex;align-items:center;gap:6px;">
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                    <span>BÀI TẬP PHÁT HIỆN & SỬA LỖI NGỮ PHÁP HỌC THUẬT</span>
+                  </span>
+                  <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+                    <button type="button" class="btn btn-primary" onclick="window.checkGrammarAnswers()">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                      <span>Kiểm tra</span>
+                    </button>
+                    <button type="button" class="btn mini-btn" onclick="window.showGrammarAnswers()">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                      <span>Xem đáp án</span>
+                    </button>
+                    <button type="button" class="btn mini-btn" onclick="window.clearGrammarAnswers()">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+                      <span>Xóa làm lại</span>
+                    </button>
+                  </div>
+                </div>
+                <div class="w-grammar-text" id="grammarExerciseBox">
+                  <!-- Render bài tập ngữ pháp từ grammarHtml -->
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. MODE: PHÒNG VIẾT CẢ BÀI (FULL ESSAY STUDIO) -->
+            <div class="w-mode-pane" id="paneModeEssay" style="display:none;">
+              <div class="w-editor-header">
+                <div class="w-editor-lbl" style="display:inline-flex;align-items:center;gap:6px;">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                  <span>KHUNG SOẠN THẢO BÀI VIẾT (YOUR RESPONSE)</span>
+                </div>
+                <div class="w-word-badge under" id="wordCountBadge">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  <span id="wordCountText">0 từ</span>
+                  <span id="minWordTarget" style="font-size:11px;opacity:0.8;">(Mục tiêu: 150 từ)</span>
+                </div>
+              </div>
+
+              <div class="w-editor-box">
+                <textarea
+                  class="w-editor-textarea"
+                  id="essayEditor"
+                  placeholder="Type your IELTS response here... (Remember to organize your essay into clear paragraphs)"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  autocomplete="off"
+                  autocorrect="off"
+                ></textarea>
+              </div>
+
+              <div class="w-editor-footer">
+                <div class="w-autosave-tag" id="autosaveStatus">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  <span>Tự động lưu bản nháp</span>
+                </div>
+                <div style="display:flex;gap:8px;align-items:center;">
+                  <button type="button" class="btn mini-btn" id="btnClearEditor">Xóa viết lại</button>
+                  <button type="button" class="btn btn-primary" id="btnSubmitBottom">Nộp bài & Đối chiếu</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- THANH ĐIỀU HƯỚNG CUỐI BÀI HỌC ĐỒNG BỘ STUDY TIER -->
+        <div class="lp-lesson-nav w-studio-lesson-footer" id="studioBottomLessonNav">
+          <button type="button" class="btn" id="btnFooterPrevLesson" onclick="window.navigateWritingLesson(-1)">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Bài trước</span>
+          </button>
+          <button type="button" class="btn btn-done" id="btnFooterMarkDone">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Đánh dấu Đã học</span>
+          </button>
+          <button type="button" class="btn" id="btnFooterNextLesson" onclick="window.navigateWritingLesson(1)">
+            <span>Bài tiếp</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2A. MÀN HÌNH SẢNH PHÒNG THI PRACTICE ZONE (EXAM CANDIDATE LOBBY) -->
+      <div class="w-cbt-lobby" id="practiceZoneLobby" style="display:none;">
+        <div class="w-lobby-inner">
+          <!-- TOP HEADER CỦA SẢNH -->
+          <div class="w-lobby-header">
+            <div class="w-lobby-header-badge">
+              <span class="w-lobby-chip">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                <span>IELTS PRACTICE ZONE</span>
+              </span>
+              <span class="w-lobby-chip cbt">INSPERA CBT SIMULATOR</span>
+            </div>
+            <h1 class="w-lobby-title" id="lobbyTestTitle">IELTS Academic Writing Test 1 (Cambridge 18)</h1>
+          </div>
+
+          <!-- LOBBY CONTENT GRID 2 CỘT -->
+          <div class="w-lobby-grid">
+            <!-- CỘT TRÁI: CẤU TRÚC & CHIPS TÍNH NĂNG -->
+            <div class="w-lobby-card w-lobby-guide-col">
+              <div class="w-lobby-card-head">
+                <span class="w-lobby-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                </span>
+                <div>
+                  <h3>Cấu trúc bài thi & Quy chế CBT</h3>
+                  <p>Official IELTS Academic Writing Format</p>
+                </div>
+              </div>
+
+              <!-- Cấu trúc 2 Task -->
+              <div class="w-lobby-task-summary">
+                <div class="w-lobby-task-row">
+                  <div class="w-lobby-task-tag t1">TASK 1</div>
+                  <div class="w-lobby-task-info">
+                    <strong id="lobbyTask1Title">Task 1: Biểu đồ học thuật</strong>
+                    <div class="w-lobby-task-meta">
+                      <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 20 phút</span>
+                      <span>•</span>
+                      <span>Tối thiểu 150 từ</span>
+                      <span>•</span>
+                      <span>Trọng số 1/3</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="w-lobby-task-row">
+                  <div class="w-lobby-task-tag t2">TASK 2</div>
+                  <div class="w-lobby-task-info">
+                    <strong id="lobbyTask2Title">Task 2: Bài luận học thuật</strong>
+                    <div class="w-lobby-task-meta">
+                      <span><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg> 40 phút</span>
+                      <span>•</span>
+                      <span>Tối thiểu 250 từ</span>
+                      <span>•</span>
+                      <span>Trọng số 2/3</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 4 Chips tính năng gọn 1 dòng -->
+              <div class="w-lobby-chips">
+                <span class="w-lobby-feat-chip">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                  <span>Tự động lưu nháp</span>
+                </span>
+                <span class="w-lobby-feat-chip">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                  <span>Đếm từ trực tiếp</span>
+                </span>
+                <span class="w-lobby-feat-chip">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><line x1="12" y1="3" x2="12" y2="21"/></svg>
+                  <span>Chia đôi CBT</span>
+                </span>
+                <span class="w-lobby-feat-chip">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+                  <span>Chấm AI 4 tiêu chí</span>
+                </span>
+              </div>
+            </div>
+
+            <!-- CỘT PHẢI: BẢNG ĐIỀU KHIỂN & CẤU HÌNH THI -->
+            <div class="w-lobby-card w-lobby-config-col">
+              <div class="w-lobby-card-head">
+                <span class="w-lobby-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="2" y1="14" x2="6" y2="14"/><line x1="10" y1="8" x2="14" y2="8"/><line x1="18" y1="16" x2="22" y2="16"/></svg>
+                </span>
+                <div>
+                  <h3>Cấu hình bài thi cá nhân</h3>
+                  <p>Tùy chỉnh chế độ & thời gian phù hợp mục tiêu</p>
+                </div>
+              </div>
+
+              <!-- Chọn chế độ thi -->
+              <div class="w-lobby-config-group">
+                <label class="w-config-label">1. Chế độ làm bài:</label>
+                <div class="w-config-options">
+                  <label class="w-config-radio">
+                    <input type="radio" name="lobbyWritingMode" value="both" checked onchange="window.updateLobbyMode(this.value)">
+                    <div class="w-radio-box">
+                      <span class="w-radio-title">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                        <span>Cả 2 Task (Full Exam)</span>
+                      </span>
+                      <span class="w-radio-desc">Task 1 + Task 2 • Khuyến nghị 60 phút</span>
+                    </div>
+                  </label>
+                  <label class="w-config-radio">
+                    <input type="radio" name="lobbyWritingMode" value="task1" onchange="window.updateLobbyMode(this.value)">
+                    <div class="w-radio-box">
+                      <span class="w-radio-title">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                        <span>Chỉ làm Task 1 (Report)</span>
+                      </span>
+                      <span class="w-radio-desc">Khuyến nghị 20 phút • Tối thiểu 150 từ</span>
+                    </div>
+                  </label>
+                  <label class="w-config-radio">
+                    <input type="radio" name="lobbyWritingMode" value="task2" onchange="window.updateLobbyMode(this.value)">
+                    <div class="w-radio-box">
+                      <span class="w-radio-title">
+                        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                        <span>Chỉ làm Task 2 (Essay)</span>
+                      </span>
+                      <span class="w-radio-desc">Khuyến nghị 40 phút • Tối thiểu 250 từ</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Chọn thời gian làm bài -->
+              <div class="w-lobby-config-group">
+                <label class="w-config-label">2. Thời gian làm bài:</label>
+                <div class="w-time-presets" id="lobbyTimerPresets">
+                  <button type="button" class="w-time-btn active" data-time="60" onclick="window.setLobbyTimer(60)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>60 phút</span>
+                  </button>
+                  <button type="button" class="w-time-btn" data-time="40" onclick="window.setLobbyTimer(40)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>40 phút</span>
+                  </button>
+                  <button type="button" class="w-time-btn" data-time="20" onclick="window.setLobbyTimer(20)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>20 phút</span>
+                  </button>
+                  <button type="button" class="w-time-btn" data-time="0" onclick="window.setLobbyTimer(0)">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 22h14"/><path d="M5 2h14"/><path d="M17 22v-4.172a2 2 0 0 0-.586-1.414L12 12l-4.414 4.414A2 2 0 0 0 7 17.828V22"/><path d="M7 2v4.172a2 2 0 0 0 .586 1.414L12 12l4.414-4.414A2 2 0 0 0 17 6.172V2"/></svg>
+                    <span>Đếm xuôi</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- Chọn cỡ chữ hiển thị -->
+              <div class="w-lobby-config-group">
+                <label class="w-config-label">3. Cỡ chữ trong phòng thi:</label>
+                <div class="w-font-presets">
+                  <button type="button" class="w-font-btn active" data-font="cbt-font-std" onclick="window.setLobbyFont('cbt-font-std')">A (Chuẩn)</button>
+                  <button type="button" class="w-font-btn" data-font="cbt-font-lg" onclick="window.setLobbyFont('cbt-font-lg')">A+ (Lớn)</button>
+                  <button type="button" class="w-font-btn" data-font="cbt-font-xl" onclick="window.setLobbyFont('cbt-font-xl')">A++ (Rất lớn)</button>
+                </div>
+              </div>
+
+              <!-- Chọn đề thi khác hoặc đề ngẫu nhiên -->
+              <div class="w-lobby-config-group">
+                <label class="w-config-label">4. Đổi đề thi:</label>
+                <div class="w-lobby-test-picker-bar">
+                  <button type="button" class="w-lobby-btn-sec" onclick="window.openWritingTestPicker()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+                    <span>Kho đề (1,183+ đề)</span>
+                  </button>
+                  <button type="button" class="w-lobby-btn-sec rnd" onclick="window.generateRandomWritingTest()">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                    <span>Bốc ngẫu nhiên</span>
+                  </button>
+                </div>
+              </div>
+
+              <!-- NÚT BẮT ĐẦU LÀM BÀI LỚN -->
+              <div class="w-lobby-cta-zone">
+                <button type="button" class="w-lobby-start-btn" onclick="window.startWritingExamFromLobby()">
+                  <span style="display:inline-flex;align-items:center;gap:7px;">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                    <span>BẮT ĐẦU LÀM BÀI THI</span>
+                  </span>
+                  <small>Tự động chuyển toàn màn hình & đếm ngược thời gian</small>
+                </button>
+                <button type="button" class="w-lobby-back-btn" onclick="window.exitPzToLesson()">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                  <span>Thoát về danh sách bài học</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KHỐI LỊCH SỬ CÁC BÀI THI TỪNG LÀM (TEST SUBMISSIONS & AI FEEDBACK) -->
+          <div class="w-lobby-card w-lobby-history-section" id="lobbyHistoryCard">
+            <div class="w-lobby-card-head" style="justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="w-lobby-icon" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+                </span>
+                <div>
+                  <h3 style="margin:0;font-size:16px;font-weight:800;color:var(--text);">Lịch Sử Các Bài Thi Từng Làm (Exam Submissions & AI Scores)</h3>
+                  <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">Mã đề & thời gian bên trái • Điểm số Band bên phải • Bấm xem lại bài làm & AI sửa</p>
+                </div>
+              </div>
+              <span class="w-lobby-chip" id="lobbyHistoryBadgeCount">0 bài đã nộp</span>
+            </div>
+
+            <!-- Danh sách bài làm trong Sảnh -->
+            <div class="w-history-list" id="lobbyHistoryList">
+              <!-- Render động từ writing.js -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. MÀN HÌNH THI THỬ PRACTICE ZONE (FULL EXAM 60 PHÚT - CHUẨN INSPERA CBT FULLSCREEN ĐỒNG NHẤT 100% VỚI READING & LISTENING) -->
+      <div class="s4-cbt-shell s4-pz-unsubmitted" id="practiceZoneContainer" style="display:none !important;">
+        <!-- TOP EXAM HEADER BAR (INSPERA CBT STYLE - CO GIÃN THÔNG MINH KHÔNG TRÀN VIỀN) -->
+        <header class="s4-cbt-header">
+          <div class="s4-cbt-header-left">
+            <span class="s4-cbt-brand-badge" style="background:#2563eb;">IELTS WRITING</span>
+            <span class="s4-cbt-test-title" id="pzTestTitle" title="IELTS Academic Writing Test 1 (Cambridge 18)">Test 1 (Cam 18)</span>
+            <button type="button" class="s4-cbt-ctrl-btn active" id="pzTabBtn_task1" onclick="window.switchPzTask('task1')" title="Task 1: Biểu đồ (Gợi ý 20 phút - Tối thiểu 150 từ)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+              <span>T1 (<span id="pzTask1SubWord">0/150</span>)</span>
+            </button>
+            <button type="button" class="s4-cbt-ctrl-btn" id="pzTabBtn_task2" onclick="window.switchPzTask('task2')" title="Task 2: Bài luận (Gợi ý 40 phút - Tối thiểu 250 từ)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+              <span>T2 (<span id="pzTask2SubWord">0/250</span>)</span>
+            </button>
+          </div>
+
+          <div class="s4-cbt-header-center">
+            <div class="s4-cbt-timer-box" id="s4CbtTimerBox">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="pzTimerDisplay">60:00</span>
+              <select id="pzTimerSelect" style="background:transparent;border:none;color:inherit;font-weight:800;font-size:12px;cursor:pointer;outline:none;" onchange="window.changePzTimer(Number(this.value))">
+                <option value="60">60p (Full)</option>
+                <option value="40">40p (T2)</option>
+                <option value="20">20p (T1)</option>
+                <option value="0">Đếm xuôi</option>
+              </select>
+            </div>
+            <span style="font-size:12px;font-weight:800;color:var(--muted);white-space:nowrap;" id="pzTotalWordsBadge">
+              Tổng: <strong id="pzTotalWordCount" style="color:var(--hl-cyan, #06b6d4);">0 từ</strong>
+            </span>
+          </div>
+
+          <div class="s4-cbt-header-right">
+            <div class="s4-cbt-font-group" style="display:inline-flex;gap:3px;background:var(--box-sub);padding:2px;border-radius:8px;border:1px solid var(--border);" title="Chỉnh cỡ chữ bài thi (Standard / Large / Extra Large)">
+              <button type="button" class="s4-cbt-ctrl-btn s4-cbt-font-btn active" data-font="cbt-font-std" style="border:none;padding:4px 7px;" onclick="window.s4CbtSetWritingFont('cbt-font-std')">A</button>
+              <button type="button" class="s4-cbt-ctrl-btn s4-cbt-font-btn" data-font="cbt-font-lg" style="border:none;padding:4px 7px;font-size:13px;" onclick="window.s4CbtSetWritingFont('cbt-font-lg')">A+</button>
+              <button type="button" class="s4-cbt-ctrl-btn s4-cbt-font-btn" data-font="cbt-font-xl" style="border:none;padding:4px 7px;font-size:14.5px;" onclick="window.s4CbtSetWritingFont('cbt-font-xl')">A++</button>
+            </div>
+            <button type="button" class="s4-cbt-ctrl-btn" onclick="window.generateRandomWritingTest()" title="Bốc ngẫu nhiên 1 Task 1 và 1 Task 2 từ kho đề Study4" style="background:rgba(147, 51, 234, 0.15);border-color:#9333ea;color:var(--text);font-weight:800;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+              <span class="s4-cbt-hide-desk-narrow"> Đề ngẫu nhiên</span>
+            </button>
+            <button type="button" class="s4-cbt-ctrl-btn s4-cbt-fs-btn" id="s4CbtFsBtn" onclick="window.togglePzFullscreen()" title="Bật / Thoát chế độ toàn màn hình">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+              <span class="s4-cbt-hide-desk-narrow"> Toàn màn hình</span>
+            </button>
+            <button type="button" class="s4-cbt-submit-btn" onclick="window.submitPzExamAndReview()" title="Nộp bài thi cả 2 Task để xem bài mẫu Band 8.0+">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Nộp bài</span>
+            </button>
+            <button type="button" class="s4-cbt-ctrl-btn" onclick="window.openWritingTestPicker()" title="Đổi đề khác trong kho đề thi thử">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+              <span class="s4-cbt-hide-desk-narrow"> Đổi đề</span>
+            </button>
+            <button type="button" class="s4-cbt-ctrl-btn s4-cbt-exit-btn" onclick="window.exitPzToLesson()" title="Thoát chế độ phòng thi về giao diện luyện tập">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              <span>Thoát</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- PART INSTRUCTION BANNER -->
+        <div class="s4-cbt-part-banner">
+          <div id="pzPartBannerText">
+            <strong>Task 1: Academic Report (Biểu đồ):</strong> You should spend about <strong>20 minutes</strong> on this task. Write at least <strong>150 words</strong>.
+          </div>
+          <div class="s4-cbt-desktop-tip" style="font-size:12px;color:var(--muted);">
+            <em>Kéo thanh ngăn ở giữa để chỉnh độ rộng 2 khung • Tự động đếm từ và lưu bài theo thời gian thực.</em>
+          </div>
+        </div>
+
+        <!-- MOBILE VIEW SWITCHER (CHUYỂN CHẾ ĐỘ XEM TRÊN MÀN HÌNH NHỎ <= 820px) -->
+        <div class="s4-cbt-mobile-switcher" id="pzMobileSwitcher">
+          <button type="button" class="s4-cbt-mob-tab active" data-mview="split" onclick="window.setPzMobileView('split')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+            <span>Chia đôi 50/50</span>
+          </button>
+          <button type="button" class="s4-cbt-mob-tab" data-mview="left" onclick="window.setPzMobileView('left')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+            <span>Đề bài & Biểu đồ</span>
+          </button>
+          <button type="button" class="s4-cbt-mob-tab" data-mview="right" onclick="window.setPzMobileView('right')">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>Bài viết (<span id="pzMobWordCount">0 từ</span>)</span>
+          </button>
+        </div>
+
+        <!-- RESIZABLE 2-COLUMN SPLIT SCREEN (LEFT: QUESTION | RIGHT: ESSAY EDITOR) -->
+        <div class="s4-cbt-split-area mob-view-split cbt-font-std" id="s4CbtSplitArea" lang="en">
+          <!-- CỘT TRÁI: ĐỀ BÀI & HÌNH ẢNH BIỂU ĐỒ (CUỘN ĐỘC LẬP) -->
+          <div class="s4-cbt-pane-left" id="s4CbtLeftPane" style="--cbt-left-pct: 48%;">
+            <div class="syn-col-title" style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-bottom:10px;margin-bottom:14px;border-bottom:1.5px solid var(--border);font-weight:800;font-size:12px;color:var(--primary);">
+              <span id="pzLeftColHeader" style="display:inline-flex;align-items:center;gap:6px;">ĐỀ BÀI & DỮ LIỆU BIỂU ĐỒ (QUESTION)</span>
+              <div style="display:inline-flex;align-items:center;gap:8px;">
+                <button type="button" class="w-pz-hint-toggle" id="btnPzHintToggle" aria-pressed="false" onclick="window.togglePzWritingHint && window.togglePzWritingHint()" title="Bật / Tắt bảng Gợi ý 3 tầng (mặc định TẮT để rèn thi thật)">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+                  <span id="btnPzHintToggleLbl">Gợi ý: TẮT</span>
+                </button>
+              </div>
+            </div>
+            <div class="w-cbt-prompt-scroll" id="pzPromptPane">
+              <!-- Render động từ writing.js -->
+            </div>
+          </div>
+
+          <!-- THANH KÉO PHÂN CÁCH RESIZER CHUẨN INSPERA CBT -->
+          <div class="s4-cbt-resizer" id="s4CbtResizer" title="Nắm kéo sang trái/phải để tùy chỉnh độ rộng 2 khung màn hình">
+            <div class="s4-cbt-resizer-grip"></div>
+          </div>
+
+          <!-- CỘT PHẢI: KHUNG SOẠN THẢO BÀI LÀM (CUỘN ĐỘC LẬP) -->
+          <div class="s4-cbt-pane-right" id="s4CbtRightPane" style="flex:1;display:flex;flex-direction:column;height:100%;background:var(--bg);overflow:hidden;">
+            <div class="syn-col-title" style="display:flex;justify-content:space-between;align-items:center;padding:12px 18px;border-bottom:1px solid var(--border);background:var(--card);font-weight:800;font-size:12px;color:var(--primary);flex-shrink:0;">
+              <span id="pzEditorHeaderLbl">BÀI LÀM CỦA BẠN (YOUR RESPONSE)</span>
+              <div class="w-word-badge under" id="pzWordCountBadge">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+                <span id="pzWordCountText">0 từ</span>
+                <span id="pzMinWordTarget" style="font-size:11px;opacity:0.8;">(Mục tiêu: 150 từ)</span>
+              </div>
+            </div>
+
+            <div class="w-cbt-editor-wrapper" style="flex:1;display:flex;padding:14px 18px;overflow:hidden;background:var(--bg);">
+              <textarea
+                class="w-cbt-textarea"
+                id="pzEssayEditor"
+                placeholder="Type your IELTS response here... (Remember to organize your essay into clear paragraphs)"
+                spellcheck="false"
+                autocapitalize="off"
+                autocomplete="off"
+                autocorrect="off"
+              ></textarea>
+            </div>
+
+            <div class="s4-cbt-part-banner" style="margin:0;border-top:1px solid var(--border);padding:8px 18px;background:var(--card);flex-shrink:0;">
+              <div class="w-autosave-tag" id="pzAutosaveStatus" style="font-size:12px;color:var(--muted);">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <span>Tự động lưu bài làm riêng từng Task theo thời gian thực</span>
+              </div>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <button type="button" class="s4-cbt-ctrl-btn" id="btnClearPzEditor" onclick="window.clearCurrentPzTask()">Xóa viết lại Task này</button>
+                <button type="button" class="s4-cbt-submit-btn" onclick="window.submitPzExamAndReview()">Nộp bài thi</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. MÀN HÌNH ĐỐI CHIẾU SONG SONG BÀI MẪU BAND 8.0+ & TỰ CHẤM 4 TIÊU CHÍ -->
+      <div class="w-review-container" id="reviewContainer" style="display:none;">
+        <div class="w-review-top">
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <button type="button" class="btn mini-btn" id="btnBackToStudio">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              <span>Quay lại chỉnh sửa bài</span>
+            </button>
+            <button type="button" class="btn mini-btn" id="btnExitReviewToLobby" onclick="window.exitReviewToLobby()" style="display:none;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              <span>Quay lại Sảnh phòng thi</span>
+            </button>
+            <button type="button" class="btn mini-btn" onclick="window.openWritingHistoryModal()" style="border-color:#2563eb;color:#2563eb;font-weight:700;">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+              <span>Lịch sử bài làm</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btnFinishAndNext">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Hoàn thành bài này</span>
+            </button>
+          </div>
+          <button type="button" class="btn mini-btn" id="btnCopyPromptAI" title="Tạo sẵn Prompt chuẩn giám khảo IELTS kèm đề bài & bài viết của bạn để dán sang ChatGPT / Gemini / Claude chấm điểm">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+            <span>Copy Prompt gửi ChatGPT / Gemini chấm</span>
+          </button>
+        </div>
+
+        <!-- Thanh chuyển Task khi xem kết quả Practice Zone -->
+        <div class="w-mode-tabs" id="reviewPzTabs" style="display:none;margin-bottom:16px;">
+          <button type="button" class="w-mode-btn active" id="revPzBtn_task1" onclick="window.switchReviewPzTask('task1')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span>Đối chiếu Task 1</span>
+          </button>
+          <button type="button" class="w-mode-btn" id="revPzBtn_task2" onclick="window.switchReviewPzTask('task2')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+            <span>Đối chiếu Task 2</span>
+          </button>
+        </div>
+
+        <!-- KHUNG HIỂN THỊ ĐỀ BÀI & HÌNH ẢNH BIỂU ĐỒ (EXAM QUESTION PROMPT & CHART) -->
+        <div class="w-review-prompt-card" id="reviewPromptCard">
+          <div class="w-review-prompt-head">
+            <div class="w-review-prompt-lbl" id="reviewPromptTaskLbl">
+              ĐỀ BÀI (EXAM QUESTION)
+            </div>
+            <div class="w-review-prompt-meta">
+              <span id="reviewPromptTaskType" class="w-review-prompt-tag">Task 1</span>
+              <button type="button" class="w-review-prompt-toggle" id="btnToggleReviewPrompt" onclick="window.toggleReviewPromptCollapse()" title="Bấm để thu gọn hoặc mở rộng đề bài">
+                Thu gọn đề bài
+              </button>
+            </div>
+          </div>
+          <div class="w-review-prompt-body" id="reviewPromptBody">
+            <div class="w-review-prompt-grid" id="reviewPromptGrid">
+              <div class="w-review-prompt-text-col">
+                <h2 class="w-review-prompt-title" id="reviewPromptTaskTitle">Đề bài</h2>
+                <div class="w-review-prompt-desc" id="reviewPromptText"></div>
+              </div>
+              <div class="w-review-prompt-chart-col" id="reviewChartWrap" style="display:none;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- So sánh song song -->
+        <div class="w-compare-grid">
+          <div class="w-compare-card">
+            <h3>
+              <span style="display:inline-flex;align-items:center;gap:6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+                <span>Bài viết của bạn</span>
+              </span>
+              <span class="prog-pill" id="reviewUserWordCount">0 từ</span>
+            </h3>
+            <div class="w-essay-body" id="reviewUserEssay"></div>
+          </div>
+          <div class="w-compare-card" style="border-color:var(--primary);">
+            <h3>
+              <span style="color:var(--primary);display:inline-flex;align-items:center;gap:6px;">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+                <span>Bài mẫu Band 8.0+ (Simon IELTS)</span>
+              </span>
+              <span class="prog-pill" id="reviewSampleWordCount" style="background:var(--primary);color:#fff;">0 từ</span>
+            </h3>
+            <div class="w-essay-body" id="reviewSampleEssay"></div>
+          </div>
+        </div>
+
+        <!-- CARD ĐÁNH GIÁ & CHẤM ĐIỂM CỦA AI (AI EVALUATION & CORRECTIONS) -->
+        <div class="w-ai-eval-card" id="aiEvaluationCard">
+          <div class="w-ai-eval-head">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <span class="w-ai-icon" aria-hidden="true">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+              </span>
+              <div>
+                <h3 style="margin:0;font-size:16px;font-weight:800;color:var(--text);">Chấm Điểm Cùng Trợ Lý AI Ngoài</h3>
+                <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">Copy Prompt ở trên, dán nhận xét AI vào đây để lưu Band 4 tiêu chí.</p>
+              </div>
+            </div>
+            <div class="w-ai-band-badge" id="aiOverallBadge">
+              <span style="font-size:11px;opacity:0.85;text-transform:uppercase;font-weight:700;">OVERALL</span>
+              <strong id="aiOverallBadgeVal">Chưa chấm</strong>
+            </div>
+          </div>
+
+          <!-- Bảng điểm 5 ô: Overall + 4 tiêu chí -->
+          <div class="w-ai-scores-grid">
+            <div class="w-ai-score-box main">
+              <label for="aiScoreOverall">Band Overall</label>
+              <input type="number" id="aiScoreOverall" min="0" max="9" step="0.5" placeholder="7.0" oninput="window.updateAiScoreBadge()">
+            </div>
+            <div class="w-ai-score-box">
+              <label for="aiScoreTR">1. Task Response (TR)</label>
+              <input type="number" id="aiScoreTR" min="0" max="9" step="0.5" placeholder="7.0">
+            </div>
+            <div class="w-ai-score-box">
+              <label for="aiScoreCC">2. Coherence (CC)</label>
+              <input type="number" id="aiScoreCC" min="0" max="9" step="0.5" placeholder="6.5">
+            </div>
+            <div class="w-ai-score-box">
+              <label for="aiScoreLR">3. Lexical (LR)</label>
+              <input type="number" id="aiScoreLR" min="0" max="9" step="0.5" placeholder="7.5">
+            </div>
+            <div class="w-ai-score-box">
+              <label for="aiScoreGRA">4. Grammar (GRA)</label>
+              <input type="number" id="aiScoreGRA" min="0" max="9" step="0.5" placeholder="7.0">
+            </div>
+          </div>
+
+          <!-- 2 Textarea: Lời nhận xét & Chỉnh sửa chi tiết -->
+          <div class="w-ai-feedback-grid">
+            <div class="w-ai-feedback-col">
+              <div class="w-ai-field-label">
+                <span>Lời nhận xét của AI (Strengths & Weaknesses):</span>
+                <small style="color:var(--muted);">Ưu điểm, lỗi logic, lập luận</small>
+              </div>
+              <textarea id="aiFeedbackText" class="w-ai-textarea" rows="4" placeholder="Ví dụ: Task 1 phân tích xu hướng tốt, có Overview rõ ràng. Task 2 lập luận đoạn Body 2 còn sơ sài, cần thêm ví dụ minh họa..."></textarea>
+            </div>
+            <div class="w-ai-feedback-col">
+              <div class="w-ai-field-label">
+                <span>Chỉnh sửa & Nâng cấp câu văn (AI Corrections & Upgrades):</span>
+                <small style="color:var(--muted);">Câu văn sửa lỗi ngữ pháp, từ vựng Band 8.0+</small>
+              </div>
+              <textarea id="aiCorrectionsText" class="w-ai-textarea" rows="4" placeholder="Ví dụ: 
+• 'people has different opinions' → 'opinions are divided on whether...'
+• Nâng cấp từ nối: 'On the other hand' → 'Conversely, it is often argued that...'"></textarea>
+            </div>
+          </div>
+
+          <!-- Nút hành động lưu -->
+          <div class="w-ai-actions-bar">
+            <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+              <button type="button" class="btn btn-primary" onclick="window.saveCurrentAiEvaluation()" style="padding:9px 18px;font-weight:800;background:linear-gradient(135deg,#2563eb,#1d4ed8);border:none;color:#fff !important;box-shadow:0 3px 10px rgba(37,99,235,0.3);">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                <span>Lưu Đánh Giá Của AI Vào Lịch Sử</span>
+              </button>
+              <button type="button" class="btn mini-btn" onclick="window.pasteAiFeedbackFromClipboard()" title="Dán nhanh nội dung vừa copy từ ChatGPT/Claude">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span>Dán từ Clipboard</span>
+              </button>
+            </div>
+            <div class="w-ai-save-status" id="aiSaveStatus" style="font-size:12.5px;color:var(--muted);">
+              <span>Đánh giá của AI được lưu kèm bài làm trong Lịch sử.</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Checklist 4 Tiêu chí IELTS -->
+        <div class="w-rubric-card">
+          <h3 style="font-size:15px;font-weight:800;color:var(--text);margin-bottom:12px;display:flex;align-items:center;gap:8px;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+            <span>Bảng Tự Đánh Giá 4 Tiêu Chí IELTS (Official Band Descriptors Checklist)</span>
+          </h3>
+          <div class="w-rubric-grid">
+            <div class="w-rubric-box">
+              <h4>1. Task Achievement / Response</h4>
+              <label class="w-rubric-check"><input type="checkbox"> Trả lời đầy đủ tất cả các yêu cầu của đề bài.</label>
+              <label class="w-rubric-check"><input type="checkbox"> Có đoạn Overview rõ ràng (Task 1) / Lập trường nhất quán (Task 2).</label>
+              <label class="w-rubric-check"><input type="checkbox"> Dẫn chứng số liệu hoặc ví dụ minh họa xác đáng.</label>
+            </div>
+            <div class="w-rubric-box">
+              <h4>2. Coherence & Cohesion</h4>
+              <label class="w-rubric-check"><input type="checkbox"> Phân chia 4 đoạn văn cân đối, mạch lạc.</label>
+              <label class="w-rubric-check"><input type="checkbox"> Sử dụng từ nối (Linking words) tự nhiên, uyển chuyển.</label>
+              <label class="w-rubric-check"><input type="checkbox"> Ý tứ liên kết chặt chẽ giữa các câu văn.</label>
+            </div>
+            <div class="w-rubric-box">
+              <h4>3. Lexical Resource</h4>
+              <label class="w-rubric-check"><input type="checkbox"> Đa dạng từ vựng học thuật, hạn chế lặp từ.</label>
+              <label class="w-rubric-check"><input type="checkbox"> Sử dụng các cụm Collocations và Idiomatic expressions tự nhiên.</label>
+              <label class="w-rubric-check"><input type="checkbox"> Chính tả chuẩn xác, đúng ngữ cảnh bài thi.</label>
+            </div>
+            <div class="w-rubric-box">
+              <h4>4. Grammatical Range & Accuracy</h4>
+              <label class="w-rubric-check"><input type="checkbox"> Kết hợp nhuần nhuyễn câu đơn, câu ghép và câu phức.</label>
+              <label class="w-rubric-check"><input type="checkbox"> Kiểm soát tốt thì động từ, câu bị động và so sánh.</label>
+              <label class="w-rubric-check"><input type="checkbox"> Rất ít lỗi sai ngữ pháp cơ bản hoặc mạo từ (a/an/the).</label>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- MODAL TRA CỨU TOÀN BỘ LỊCH SỬ BÀI LÀM (SUBMISSIONS MODAL) -->
+  <div class="w-modal-backdrop" id="writingHistoryModal" style="display:none;" onclick="if(event.target === this) window.closeWritingHistoryModal()">
+    <div class="w-history-modal-box">
+      <div class="w-history-modal-head">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span style="display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:10px;background:var(--lg-accent-soft,rgba(16,185,129,0.14));color:var(--primary);" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          </span>
+          <div>
+            <h3 style="margin:0;font-size:16px;font-weight:800;color:var(--text);">Kho Lưu Trữ & Lịch Sử Bài Làm (Submissions History)</h3>
+            <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">Danh sách toàn bộ các đề thi và bài viết đã nộp cùng điểm số Band & nhận xét của AI</p>
+          </div>
+        </div>
+        <button type="button" class="btn mini-btn" onclick="window.closeWritingHistoryModal()" style="padding:5px 9px;font-size:12.5px;">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <span>Đóng</span>
+        </button>
+      </div>
+
+      <div class="w-history-filter-bar">
+        <button type="button" class="w-filter-pill active" id="hFilter_all" onclick="window.filterHistoryModal('all')">Tất cả (<span id="hCountAll">0</span>)</button>
+        <button type="button" class="w-filter-pill" id="hFilter_graded" onclick="window.filterHistoryModal('graded')">Đã có điểm AI (<span id="hCountGraded">0</span>)</button>
+        <button type="button" class="w-filter-pill" id="hFilter_ungraded" onclick="window.filterHistoryModal('ungraded')">Chưa chấm (<span id="hCountUngraded">0</span>)</button>
+      </div>
+
+      <div class="w-history-list modal-scroll" id="modalHistoryList">
+        <!-- Render động từ writing.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- LIGHTBOX PHÓNG TO ẢNH BIỂU ĐỒ TASK 1 -->
+  <div class="w-lightbox" id="chartLightbox" onclick="window.closeLightbox && window.closeLightbox(event)">
+    <button type="button" class="w-lightbox-close" onclick="window.closeLightbox && window.closeLightbox(event)" aria-label="Đóng ảnh">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+    </button>
+    <img src="" alt="Biểu đồ phóng to" class="w-lightbox-img" id="lightboxImg">
+  </div>
+
+  <!-- SCRIPTS DỮ LIỆU & ENGINE (Manifest 109 KB tải tức thì, từng Unit tải lười theo nhu cầu) -->
+  <script src="data/writing_manifest.js?v=1"></script>
+  <script src="data/writing_toolkit_data.js?v=2"></script>
+  <script src="writing_parser.js?v=6"></script>
+  <script src="../../assets/s4-ui.js?v=69"></script>
+  <script src="../../auth.js?v=39"></script>
+  <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
+  <script src="writing.js?v=17"></script>
+</body>
+</html>

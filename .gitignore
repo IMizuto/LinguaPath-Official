@@ -1,0 +1,16 @@
+data_raw_backup/
+node_modules/
+.env
+.env.*
+*.log
+*.bak
+*.tmp
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+rust-core/target/
+*serviceAccount*.json
+*firebase-adminsdk*.json
+backup-rtdb-*.json
+backup-*.json

@@ -1,0 +1,1337 @@
+<!DOCTYPE html>
+<html lang="vi" data-glass-tier="study" data-course="ielts">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" id="metaThemeColor" content="#0d1813">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LinguaPath">
+  <script>
+  (function () {
+    try {
+      var s = localStorage.getItem("s4_theme_style");
+      if (s === null) { s = "ghibli"; localStorage.setItem("s4_theme_style", "ghibli"); }
+      var d = localStorage.getItem("s4_vocab_dark");
+      if (d === null) { d = "1"; localStorage.setItem("s4_vocab_dark", "1"); }
+      var isDark = !(d === "0" || d === "false");
+      var cl = document.documentElement.classList;
+      if (s === "ghibli") cl.add("theme-ghibli"); else cl.remove("theme-ghibli");
+      if (isDark) cl.add("dark"); else cl.remove("dark");
+      var mt = document.getElementById("metaThemeColor");
+      if (mt) mt.setAttribute("content", isDark ? (s === "ghibli" ? "#0d1813" : "#0b1120") : (s === "ghibli" ? "#efe8d5" : "#eaf1fb"));
+      function syncSafeTop() {
+        var ua = navigator.userAgent || "";
+        var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var isPortrait = window.innerHeight >= window.innerWidth;
+        var maxDim = Math.max(window.screen.height || 0, window.screen.width || 0);
+        var isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || (isIOS && isPortrait && Math.abs(window.innerHeight - maxDim) < 28);
+        var topPx = (isIOS && isStandalone && isPortrait) ? (maxDim >= 812 ? "50px" : "24px") : "0px";
+        document.documentElement.style.setProperty("--s4-safe-top", topPx);
+        document.documentElement.style.setProperty("--s4-top-inset", "max(env(safe-area-inset-top, 0px), " + topPx + ")");
+      }
+      syncSafeTop();
+      window.addEventListener("resize", syncSafeTop);
+      window.addEventListener("orientationchange", function() { setTimeout(syncSafeTop, 80); });
+    } catch (e) {}
+  })();
+  </script>
+  <link rel="manifest" href="../../manifest.json">
+  <title>Ngữ pháp IELTS (156 bài) — LinguaPath</title>
+  <link rel="icon" href="../../icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../icon-192.png">
+  <link rel="stylesheet" href="../../assets/s4-ui.css?v=71">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
+
+  <style>
+    @view-transition { navigation: auto; }
+    :root {
+      --primary: var(--lg-accent, #0f766e);
+      --primary-soft: var(--lg-accent-soft, rgba(15, 118, 110, 0.14));
+      --text: var(--lg-ink, #0f172a);
+      --muted: var(--lg-ink-muted, #52637a);
+      --border: var(--lg-hairline, rgba(203, 213, 225, 0.72));
+      --card: var(--lg-surface, rgba(255, 255, 255, 0.74));
+      --bg: var(--lg-wash, rgba(241, 245, 249, 0.56));
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { background: transparent !important; color: var(--lg-ink); width: 100%; max-width: 100%; overflow: hidden; overscroll-behavior: none; }
+    body { margin: 0; width: 100%; max-width: 100%; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: transparent !important; color: var(--lg-ink); display: flex; height: 100vh; height: 100dvh; overflow: hidden; overscroll-behavior: none; touch-action: pan-y; }
+    html.theme-ghibli, html.theme-ghibli body { font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important; }
+    body.sidebar-open { overflow: hidden !important; }
+    body.sidebar-open .main-wrap,
+    body.sidebar-open .main-wrap iframe,
+    body.sidebar-open .main-wrap video,
+    body.sidebar-open .main { pointer-events: none !important; user-select: none; overflow: hidden !important; }
+    body.sidebar-open .main-wrap iframe { visibility: hidden !important; }
+    .sidebar-backdrop { display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.48); z-index: 10040; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); touch-action: none; overscroll-behavior: none; }
+    .sidebar-backdrop.open { display: block; }
+    .sidebar {
+      width: var(--lp-sidebar-w, 336px);
+      background: var(--lg-surface);
+      backdrop-filter: var(--lg-blur);
+      -webkit-backdrop-filter: var(--lg-blur);
+      border-right: 1px solid var(--lg-hairline);
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      height: 100dvh;
+      z-index: 200;
+      flex-shrink: 0;
+      overscroll-behavior: contain;
+      touch-action: pan-y;
+    }
+    .sidebar-header {
+      padding: calc(11px + var(--s4-safe-top, 0px)) 12px 11px;
+      color: var(--lg-ink);
+      border-bottom: 1px solid var(--lg-divider);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .sidebar-header h2 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--lg-ink);
+      white-space: nowrap;
+      min-width: 0;
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .sidebar-header h2 svg { color: var(--lg-accent); flex-shrink: 0; }
+    .close-menu-btn {
+      display: none;
+      background: var(--lg-wash);
+      border: 1px solid var(--lg-hairline);
+      color: var(--lg-ink);
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .search-box { padding: 10px 12px; border-bottom: 1px solid var(--lg-divider); flex-shrink: 0; }
+    .unit-tabs { display: flex; flex-wrap: wrap; gap: 5px; padding: 7px 10px; border-bottom: 1px solid var(--lg-divider); flex-shrink: 0; }
+    .unit-tab { flex: 1 1 auto; min-width: max-content; padding: 5px 8px; border-radius: 999px; border: 1px solid var(--lg-hairline); background: var(--lg-wash); color: var(--lg-ink-sub); font-size: 11px; font-weight: 700; cursor: pointer; white-space: nowrap; text-align: center; transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.15s ease, opacity 0.15s ease, box-shadow 0.15s ease; }
+    .unit-tab:hover { color: var(--lg-ink); border-color: var(--lg-accent); }
+    .unit-tab.active { background: var(--lg-accent); color: #fff; border-color: transparent; }
+    .skill-filter-row { display: flex; flex-wrap: wrap; gap: 4px; padding: 6px 10px; border-bottom: 1px solid var(--lg-divider); flex-shrink: 0; background: rgba(128, 128, 128, 0.04); }
+    .skill-chip { padding: 3px 8px; border-radius: 999px; border: 1px solid var(--lg-hairline); background: transparent; color: var(--lg-ink-muted); font-size: 10.5px; font-weight: 700; cursor: pointer; white-space: nowrap; transition: 0.15s; }
+    .skill-chip:hover { color: var(--lg-ink); border-color: var(--lg-accent); }
+    .skill-chip.active { background: var(--lg-accent-soft); color: var(--lg-accent); border-color: rgba(15, 118, 110, 0.35); }
+    .lesson-meta-pills { display: inline-flex; flex-wrap: wrap; gap: 5px; margin-left: 6px; vertical-align: middle; }
+    .lesson-skill-pill { display: inline-flex; align-items: center; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 700; background: var(--lg-wash); border: 1px solid var(--lg-hairline); color: var(--lg-ink-sub); }
+    .lesson-new-tag { display: inline-flex; align-items: center; padding: 1px 6px; border-radius: 999px; font-size: 10px; font-weight: 800; background: rgba(217, 119, 6, 0.16); color: #b45309; margin-left: auto; flex-shrink: 0; }
+    html.dark .lesson-new-tag { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    .lesson-item.active .lesson-new-tag { background: rgba(255,255,255,0.24); color: #fff; }
+    .lesson-list { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 10px; overscroll-behavior: contain; touch-action: pan-y; -webkit-overflow-scrolling: touch; }
+    .unit-group { margin-bottom: 14px; }
+    .unit-title { font-size: 11.5px; font-weight: 800; text-transform: uppercase; color: var(--lg-accent); padding: 7px 10px; letter-spacing: 0.4px; background: var(--lg-wash); border-radius: 10px; margin-bottom: 6px; display: flex; justify-content: space-between; align-items: center; }
+    .sec-group { border: 1px solid var(--lg-hairline); border-radius: 14px; margin-bottom: 7px; overflow: hidden; background: var(--lg-wash); }
+    .sec-group.open { border-color: var(--lg-accent); }
+    .sec-header { padding: 9px 11px; cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: var(--lg-ink); user-select: none; }
+    .sec-header:hover { background: var(--lg-wash-hover); }
+    .sec-group.open .sec-header { background: var(--lg-accent-soft); color: var(--lg-accent); }
+    .sec-meta { font-size: 11.5px; font-weight: 700; color: var(--lg-ink-muted); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
+    .sec-items { display: none; padding: 5px 6px 6px 6px; border-top: 1px solid var(--lg-divider); }
+    .sec-group.open .sec-items { display: block; }
+    .lesson-item { padding: 8px 10px; border-radius: 10px; cursor: pointer; margin-bottom: 3px; transition: 0.15s; font-size: 13px; line-height: 1.35; display: flex; justify-content: space-between; align-items: center; gap: 8px; color: var(--lg-ink); border: 1px solid transparent; }
+    .lesson-item:last-child { margin-bottom: 0; }
+    .lesson-item:hover { background: var(--lg-wash-hover); }
+    .lesson-item.active { background: var(--lg-accent); color: #fff; font-weight: 700; }
+    .lesson-item-title { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }
+    .lesson-item-title svg { flex-shrink: 0; opacity: 0.85; }
+    .done-dot { color: var(--lg-green); flex-shrink: 0; display: inline-flex; align-items: center; }
+    .lesson-item.active .done-dot { color: #fff; }
+    .main-wrap { flex: 1; display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; min-width: 0; max-width: 100%; background: transparent; overscroll-behavior: none; position: relative; }
+    .gr-topbar-wrap {
+      padding: calc(8px + var(--s4-safe-top, 0px)) calc(14px + env(safe-area-inset-right, 0px)) 0 calc(14px + env(safe-area-inset-left, 0px));
+      flex-shrink: 0;
+      z-index: 40;
+    }
+    .gr-topbar-wrap .lp-topbar { margin-bottom: 0; position: static; }
+    .menu-toggle-btn { white-space: nowrap; flex-shrink: 0; }
+    .main { flex: 1; min-height: 0; position: relative; z-index: 1; isolation: isolate; overflow-y: auto; overflow-x: hidden; padding: 14px 20px calc(24px + env(safe-area-inset-bottom, 0px)); overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+    .container { max-width: 920px; width: 100%; margin: 0 auto; border-radius: 24px; padding: 24px; overflow-x: hidden; }
+    .badge { display: inline-block; background: var(--lg-accent-soft); color: var(--lg-accent); padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 800; margin-bottom: 8px; }
+    .video-box { position: relative; z-index: 1; margin: 14px 0; border-radius: 16px; overflow: hidden; background: #000; aspect-ratio: 16/9; }
+    .video-box iframe { width: 100%; height: 100%; border: none; }
+    .resources-bar { display: flex; gap: 8px; flex-wrap: wrap; margin: 14px 0; padding: 12px; background: var(--lg-wash); border-radius: 16px; }
+    .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 13px; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 13px; font-family: inherit; cursor: pointer; border: 1px solid var(--lg-hairline); transition: 0.15s; text-shadow: none; }
+    .btn-pdf { background: var(--lg-accent); color: #fff; border-color: transparent; }
+    .btn-yt { background: #dc2626; color: #fff; border-color: transparent; }
+    .btn-done { background: var(--lg-wash); color: var(--lg-ink); }
+    .btn-done:hover { background: var(--lg-wash-hover); }
+    .btn-done.completed { background: var(--lg-green-soft); color: var(--lg-green); border-color: rgba(16, 185, 129, 0.36); }
+    .pdf-preview { width: 100%; height: 580px; border: 1px solid var(--lg-hairline); border-radius: 0 0 14px 14px; background: #fff; display: block; }
+    .pdf-mobile-fallback { display: none; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--lg-hairline); border-radius: 0 0 14px 14px; background: var(--lg-wash); font-size: 13.5px; line-height: 1.5; }
+    .pdf-mobile-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .notes-area { margin-top: 18px; line-height: 1.75; font-size: 15.5px; overflow-x: auto; color: var(--lg-ink); }
+    .notes-area img { max-width: 100%; height: auto; border-radius: 12px; margin: 10px 0; }
+    .notes-area table { width: 100%; border-collapse: collapse; margin: 14px 0; background: var(--lg-wash); border-radius: 12px; overflow: hidden; }
+    .notes-area table, .notes-area th, .notes-area td { border: 1px solid var(--lg-divider); padding: 8px 10px; }
+    .notes-area th { background: var(--lg-wash-hover); }
+    /* Giao diện Bài tập Luyện tập */
+    .practice-card { border-radius: 16px; padding: 18px; margin-top: 18px; background: var(--lg-wash); border: 1px solid var(--lg-hairline); }
+    .practice-header { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--lg-divider); }
+    .prob-tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+    .prob-tab { padding: 6px 13px; border-radius: 999px; border: 1px solid var(--lg-hairline); background: var(--lg-wash); color: var(--lg-ink-sub); cursor: pointer; font-weight: 700; font-size: 13px; font-family: inherit; }
+    .prob-tab.active { background: var(--lg-accent); color: #fff; border-color: transparent; }
+    .prob-controls { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .btn-check { background: var(--lg-accent); color: #fff; border-color: transparent; }
+    .btn-show { background: #d97706; color: #fff; border-color: transparent; }
+    .btn-clear { background: var(--lg-seg-track); color: var(--lg-ink); }
+    .score-banner { padding: 10px 14px; border-radius: 12px; font-weight: 700; margin-bottom: 14px; display: none; }
+    .practice-body { background: var(--lg-wash); padding: 16px; border-radius: 14px; border: 1px solid var(--lg-divider); line-height: 1.85; font-size: 15.5px; }
+    .practice-body li { margin-bottom: 12px; }
+    .practice-body select, .practice-body input[type="text"], .practice-body input.vocab-input { padding: 6px 10px; border: 1.5px solid var(--lg-hairline); border-radius: 8px; font-size: 15px; font-weight: 600; background: var(--lg-seg-active); color: var(--lg-ink); margin: 3px 4px; max-width: 100%; }
+    .practice-body input.vocab-input-sentence { width: 100%; max-width: 620px; display: block; margin-top: 6px; }
+    .practice-body .vocab-order-sentence { display: inline-block; background: var(--lg-accent-soft); color: var(--lg-accent); padding: 4px 10px; border-radius: 8px; font-weight: 600; margin-bottom: 4px; }
+    .practice-body .ans-correct { border-color: #10b981 !important; background-color: rgba(16, 185, 129, 0.16) !important; color: #059669 !important; }
+    .practice-body .ans-wrong { border-color: #ef4444 !important; background-color: rgba(239, 68, 68, 0.15) !important; color: #dc2626 !important; }
+    html.dark .practice-body .ans-correct, body.dark .practice-body .ans-correct { background-color: rgba(16, 185, 129, 0.22) !important; color: #6ee7b7 !important; }
+    html.dark .practice-body .ans-wrong, body.dark .practice-body .ans-wrong { background-color: rgba(239, 68, 68, 0.22) !important; color: #fca5a5 !important; }
+    .ans-hint { display: inline-flex; align-items: center; margin-left: 6px; padding: 2px 8px; border-radius: 6px; background: rgba(16, 185, 129, 0.16); border: 1px solid rgba(16, 185, 129, 0.4); color: #065f46; font-weight: 700; font-size: 13px; }
+    html.dark .ans-hint, body.dark .ans-hint { background: rgba(16, 185, 129, 0.22); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+    .s4-g-toast { position: fixed; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); top: auto; left: 50%; transform: translateX(-50%) translateY(8px); z-index: 9999; padding: 7px 14px; border-radius: 999px; font-weight: 700; font-size: 13px; color: #fff; box-shadow: 0 4px 14px rgba(0,0,0,0.18); pointer-events: none; opacity: 0; transition: opacity 0.18s ease, transform 0.18s ease; }
+    .s4-g-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .s4-g-toast.good { background: #16a34a; }
+    .s4-g-toast.warn { background: #dc2626; }
+    /* Hộp Giải thích chi tiết đáp án */
+    .g-problem-explanation-wrapper { margin-top: 18px; border-top: 1px dashed var(--lg-divider); padding-top: 14px; }
+    .g-problem-explanation-wrapper a[data-toggle="collapse"] { display: inline-flex; align-items: center; gap: 6px; background: var(--lg-amber-soft); color: var(--lg-amber); padding: 8px 14px; border-radius: 999px; text-decoration: none; font-weight: 700; font-size: 13.5px; cursor: pointer; }
+    .g-problem-explanation-wrapper .collapse { display: none; margin-top: 12px; padding: 14px 18px; background: var(--lg-wash); border-radius: 14px; border-left: 4px solid #f59e0b; }
+    .g-problem-explanation-wrapper .collapse.show { display: block; }
+    .g-exp-rich p { margin: 0 0 8px 0; font-size: 14.2px; line-height: 1.6; }
+    .g-exp-rich p:last-child { margin-bottom: 0; }
+    .g-exp-sub { font-size: 13px; font-weight: 700; color: var(--lg-accent); margin: 8px 0 4px 0; }
+    .g-exp-list { margin: 0 0 8px 0; padding-left: 18px; columns: 2; column-gap: 18px; font-size: 13.5px; line-height: 1.55; }
+    .g-exp-list li { margin-bottom: 3px; break-inside: avoid; }
+    .g-exp-idx { color: var(--lg-ink-muted); font-weight: 700; margin-right: 3px; }
+    .g-exp-tip { padding: 8px 11px; border-radius: 10px; background: var(--lg-accent-soft); color: var(--lg-ink); font-size: 13.5px !important; }
+    /* Cheat Sheet & Bảng Lỗi Ngữ Pháp IELTS (Modal nổi rõ nét mọi vị trí) */
+    .unit-cs-btn { display: inline-flex; align-items: center; gap: 4px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--lg-hairline); background: var(--lg-surface); color: var(--lg-accent); font-size: 10.5px; font-weight: 800; cursor: pointer; text-transform: none; letter-spacing: 0; }
+    .unit-cs-btn:hover { background: var(--lg-accent); color: #fff; border-color: transparent; }
+    .btn-cheatsheet { background: var(--lg-accent-soft); color: var(--lg-accent); border-color: rgba(15, 118, 110, 0.28); }
+    .btn-cheatsheet:hover, .btn-cheatsheet.active { background: var(--lg-accent); color: #fff; border-color: transparent; }
+    .lp-icon-btn.btn-top-cheatsheet { background: var(--lg-accent-soft); color: var(--lg-accent); border-color: rgba(45, 106, 79, 0.34); padding: 0 12px; }
+    .lp-icon-btn.btn-top-cheatsheet:hover, .lp-icon-btn.btn-top-cheatsheet.active { background: var(--lg-accent); color: #fff; border-color: transparent; }
+    .g-cs-backdrop { position: fixed; inset: 0; z-index: 10200; background: var(--lg-modal-backdrop, rgba(15, 23, 42, 0.45)); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 16px; }
+    .g-cs-backdrop.open { display: flex; }
+    .g-cs-panel { width: 100%; max-width: 860px; max-height: 86vh; overflow-y: auto; padding: 18px 20px; border-radius: 22px; background: var(--lg-modal-surface, var(--lg-surface-strong)); border: 1px solid var(--lg-hairline); box-shadow: 0 22px 54px rgba(15, 23, 42, 0.28), inset 0 1px 0 var(--lg-rim-top, rgba(255,255,255,0.45)); color: var(--lg-ink); }
+    .g-cs-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--lg-divider); position: sticky; top: -18px; background: var(--lg-modal-surface, var(--lg-surface-strong)); z-index: 2; padding-top: 4px; }
+    .g-cs-title { font-size: 15px; font-weight: 800; color: var(--lg-accent); display: inline-flex; align-items: center; gap: 7px; }
+    .g-cs-tabs { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 12px; }
+    .g-cs-tab { padding: 5px 11px; border-radius: 999px; border: 1px solid var(--lg-hairline); background: var(--lg-surface); color: var(--lg-ink-sub); font-size: 12px; font-weight: 700; cursor: pointer; }
+    .g-cs-tab.active { background: var(--lg-accent); color: #fff; border-color: transparent; }
+    .g-cs-summary { font-size: 13.5px; color: var(--lg-ink-muted); margin: 0 0 12px 0; line-height: 1.5; }
+    .g-cs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; }
+    .g-cs-node { padding: 12px 13px; border-radius: 14px; background: var(--lg-surface); border: 1px solid var(--lg-hairline); }
+    .g-cs-node h4 { margin: 0 0 7px 0; font-size: 13.5px; font-weight: 800; color: var(--lg-accent); display: flex; align-items: center; gap: 6px; }
+    .g-cs-node ul { margin: 0; padding-left: 16px; font-size: 13px; line-height: 1.55; color: var(--lg-ink); }
+    .g-cs-node li { margin-bottom: 5px; }
+    .g-pitfall-table { width: 100%; border-collapse: collapse; font-size: 13px; background: var(--lg-surface); border-radius: 12px; overflow: hidden; }
+    .g-pitfall-table th, .g-pitfall-table td { border: 1px solid var(--lg-divider); padding: 9px 10px; text-align: left; vertical-align: top; line-height: 1.5; }
+    .g-pitfall-table th { background: var(--lg-accent-soft); color: var(--lg-accent); font-weight: 800; }
+    .g-pf-wrong { color: #dc2626; text-decoration: line-through; display: block; margin-bottom: 4px; }
+    .g-pf-right { color: #059669; font-weight: 700; display: block; }
+    html.dark .g-pf-wrong { color: #fca5a5; }
+    html.dark .g-pf-right { color: #6ee7b7; }
+    @media (max-width: 640px) { .g-exp-list { columns: 1; } }
+    .nav-footer.lp-lesson-nav { margin-top: 24px; padding: 12px 14px; border-radius: 18px; background: var(--lg-wash); border: 1px solid var(--lg-divider); }
+    @media (min-width: 1025px) {
+      .sidebar-backdrop { display: none !important; pointer-events: none !important; }
+      .close-menu-btn { display: none !important; }
+    }
+    @media (max-width: 1024px) {
+      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; z-index: 10050; transform: translateX(-100%); width: min(86vw, var(--lp-sidebar-w, 336px)); max-width: var(--lp-sidebar-w, 336px); border-right: none; box-shadow: none; visibility: hidden; pointer-events: none; transition: transform 0.22s ease, visibility 0.22s; overflow: hidden; }
+      .sidebar.open { transform: translateX(0); visibility: visible; pointer-events: auto; border-right: 1px solid var(--lg-hairline); box-shadow: 8px 0 32px rgba(0,0,0,0.35); }
+      .close-menu-btn { display: inline-flex; }
+      .gr-topbar-wrap { padding: calc(6px + var(--s4-safe-top, 0px)) calc(10px + env(safe-area-inset-right, 0px)) 0 calc(10px + env(safe-area-inset-left, 0px)); }
+      .main { padding: 12px 12px calc(16px + env(safe-area-inset-bottom, 8px)) 12px; }
+      .container { padding: 18px 14px; border-radius: 20px; }
+      #pdfFrame.pdf-preview { display: none !important; height: 0 !important; }
+      .pdf-mobile-fallback { display: flex; }
+      .pdf-hdr-ext { display: none !important; }
+    }
+    @media (max-width: 580px) {
+      .gr-topbar-wrap { padding: calc(6px + var(--s4-safe-top, 0px)) 8px 0; }
+      .lp-brand { display: none; }
+      .lp-icon-btn.btn-top-cheatsheet { padding: 0 9px; font-size: 12px; }
+      .main { padding: 10px 8px calc(18px + env(safe-area-inset-bottom, 8px)); }
+      .nav-footer.lp-lesson-nav { gap: 8px; }
+      .nav-footer.lp-lesson-nav .btn { padding: 7px 11px; font-size: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ghibliBackdropLayer" class="ghibli-backdrop-layer"></div>
+  <div class="lp-aurora-layer" aria-hidden="true"></div>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+  <div class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <h2>
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/></svg>
+        <span>Ngữ pháp IELTS (156)</span>
+      </h2>
+      <button type="button" class="close-menu-btn" id="btnCloseSidebar" title="Đóng mục lục" aria-label="Đóng mục lục">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+      </button>
+    </div>
+    <div class="search-box">
+      <div class="s4-search-group is-compact">
+        <div class="s4-search-field">
+          <input type="text" id="searchInput" class="s4-search-input" placeholder="Tìm chủ điểm, bài học..." autocomplete="off">
+          <button type="button" id="searchInput_clear" class="s4-search-clear" title="Xóa từ khóa" aria-label="Xóa từ khóa">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <button type="button" id="searchInput_btn" class="s4-search-btn is-icon" title="Tìm kiếm" aria-label="Tìm kiếm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="unit-tabs" id="unitTabs"></div>
+    <div class="skill-filter-row" id="skillFilters"></div>
+    <div class="lesson-list" id="lessonList"></div>
+  </div>
+
+  <div class="main-wrap">
+    <div class="gr-topbar-wrap">
+      <header class="lp-topbar lp-glass">
+        <div class="lp-top-left">
+          <button type="button" class="lp-icon-btn menu-toggle-btn" id="btnToggleSidebar" aria-label="Mục bài học" aria-expanded="false">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            <span class="s4-desk-sb-lbl lp-hide-xs">Ẩn mục lục</span>
+          </button>
+          <a href="../../index.html#ielts" class="lp-back-pill" id="lpBackBtn" title="Về Khóa học IELTS">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span>IELTS</span>
+          </a>
+          <div class="lp-brand">
+            <div class="lp-brand-icon" aria-hidden="true">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/></svg>
+            </div>
+            <div class="lp-brand-text">
+              <h1 class="lp-brand-title" id="mobileTitle">Ngữ pháp IELTS</h1>
+            </div>
+          </div>
+        </div>
+        <div class="lp-top-actions">
+          <button type="button" class="lp-icon-btn btn-top-cheatsheet" id="btnTopbarCheatSheet" onclick="toggleCheatSheetPanel()" title="Mở Cheat Sheet / Mind Map 5 Tầng &amp; Lỗi IELTS">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>Cheat Sheet</span>
+          </button>
+          <button type="button" class="lp-icon-btn donate" id="btnGrammarDonate" title="Ủng hộ dự án">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            <span class="lp-hide-xs">Ủng hộ</span>
+          </button>
+          <button type="button" class="lp-icon-btn" id="btnGrammarDark" data-lp-theme-toggle="1" title="Đổi giao diện Sáng/Tối" aria-label="Đổi giao diện Sáng/Tối"></button>
+        </div>
+      </header>
+    </div>
+    <div class="main" id="mainScroll">
+      <div class="container lp-glass" id="lessonContent"></div>
+    </div>
+  </div>
+
+  <div class="g-cs-backdrop" id="cheatSheetModal" role="dialog" aria-modal="true" aria-label="Cheat Sheet Ngữ pháp IELTS">
+    <div id="cheatSheetHost" style="width:100%;max-width:860px;"></div>
+  </div>
+
+  <script src="../../assets/s4-ui.js?v=69"></script>
+  <script src="../../auth.js?v=39"></script>
+  <script src="grammar_data.js"></script>
+  <script src="grammar_explanations.js?v=2"></script>
+  <script src="grammar_framework_v2.js?v=1"></script>
+  <script>
+    const BASE_ITEMS = window.STUDY4_GRAMMAR_DATA || [];
+    const FW_V2 = window.LP_GRAMMAR_FRAMEWORK_V2 || { tiers: [], items: [] };
+    const TIER_BY_UNIT = {};
+    (FW_V2.tiers || []).forEach(t => {
+      (t.unitTitles || []).forEach(u => { TIER_BY_UNIT[u] = t; });
+    });
+    function inferLessonSkills(l) {
+      if (Array.isArray(l.skills) && l.skills.length) return l.skills.slice();
+      const s = [];
+      const u = String(l.unitTitle || "");
+      const txt = (l.title || "") + " " + (l.sectionName || "");
+      if (/in Writing/i.test(u)) s.push("Writing");
+      else if (/Clauses/i.test(u)) s.push("Writing", "Speaking", "Reading");
+      else s.push("Core", "Writing", "Speaking");
+      if (/Sửa lỗi sai|nhầm lẫn|chính tả/i.test(txt)) s.push("Mistakes");
+      return Array.from(new Set(s));
+    }
+    const COMBINED_ITEMS = BASE_ITEMS.concat(FW_V2.items || []).map(l => {
+      const tier = TIER_BY_UNIT[l.unitTitle] || (FW_V2.tiers || []).find(t => t.id === l.tierId);
+      return Object.assign({}, l, {
+        tierId: l.tierId || (tier && tier.id) || "t1",
+        band: l.band || (tier && tier.bandRange.replace("Band ", "")) || "3.5–5.0",
+        skills: inferLessonSkills(l),
+        isNewV2: Number(l.index) > 120
+      });
+    });
+    window.LINGUAPATH_GRAMMAR_DATA = COMBINED_ITEMS;
+    (function () {
+      var d = localStorage.getItem("s4_vocab_dark");
+      var isDark = !(d === "0" || d === "false");
+      document.documentElement.classList.toggle("dark", isDark);
+      document.body.classList.toggle("dark", isDark);
+    })();
+    function svgIcon(name, size) {
+      if (window.S4UI && typeof window.S4UI.icon === "function") return window.S4UI.icon(name, size || 15);
+      return "";
+    }
+    function syncDarkBtn() {
+      var btn = document.getElementById("btnGrammarDark");
+      if (!btn) return;
+      var isDark = document.documentElement.classList.contains("dark");
+      if (window.S4UI && typeof window.S4UI.renderThemeButton === "function") {
+        window.S4UI.renderThemeButton(btn, isDark);
+      } else {
+        btn.innerHTML = svgIcon(isDark ? "sun" : "moon", 16);
+      }
+    }
+    window.toggleDark = function() {
+      if (window.toggleDarkModeOnly) {
+        window.toggleDarkModeOnly();
+      } else {
+        const isDark = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", isDark);
+        document.body.classList.toggle("dark", isDark);
+        localStorage.setItem("s4_vocab_dark", isDark ? "1" : "0");
+        const mt = document.getElementById("metaThemeColor");
+        if (mt) mt.setAttribute("content", isDark ? "#0b1120" : "#eaf1fb");
+      }
+      syncDarkBtn();
+    };
+    const ITEMS = window.LINGUAPATH_GRAMMAR_DATA || window.STUDY4_GRAMMAR_DATA || [];
+    const listEl = document.getElementById("lessonList");
+    const contentEl = document.getElementById("lessonContent");
+    const searchInput = document.getElementById("searchInput");
+    const sidebarEl = document.getElementById("sidebar");
+    let completedMap = JSON.parse(localStorage.getItem("s4_grammar_done") || "{}");
+    let activeId = localStorage.getItem("s4_grammar_last") || ITEMS[0]?.id;
+    if (!ITEMS.some(x => x.id === activeId)) activeId = ITEMS[0]?.id;
+    let activeProbIdx = 0;
+    let currentTierFilter = "ALL";
+    let currentSkillFilter = "ALL";
+    let openSections = new Set();
+
+    // Mở sẵn mục chủ đề chứa bài học hiện tại
+    const initLesson = ITEMS.find(x => x.id === activeId);
+    if (initLesson) openSections.add(initLesson.unitTitle + "||" + initLesson.sectionName);
+
+    window.toggleMenu = function(open) {
+      if (window.S4UI && typeof window.S4UI.toggleSidebar === "function") {
+        const opened = window.S4UI.toggleSidebar(typeof open === "boolean" ? open : undefined);
+        const isMobile = window.innerWidth <= 1024;
+        document.body.classList.toggle("sidebar-open", isMobile && opened);
+        const mw = document.querySelector(".main-wrap");
+        if (mw && "inert" in mw) mw.inert = isMobile && opened;
+        return opened;
+      }
+      const isOpen = !!open && window.innerWidth <= 1024;
+      sidebarEl.classList.toggle("open", isOpen);
+      document.body.classList.toggle("sidebar-open", isOpen);
+      const bd = document.getElementById("sidebarBackdrop");
+      if (bd) bd.classList.toggle("open", isOpen);
+      const mw = document.querySelector(".main-wrap");
+      if (mw && "inert" in mw) mw.inert = isOpen;
+      return isOpen;
+    };
+    if (window.S4UI && typeof window.S4UI.initSmartBackButton === "function") {
+      window.S4UI.initSmartBackButton({
+        element: "#lpBackBtn",
+        defaultUrl: "../../index.html#ielts",
+        defaultLabel: "IELTS",
+        roadmapUrl: "../roadmap/index.html",
+        roadmapLabel: "Lộ trình"
+      });
+    }
+    const sbToggleBtn = document.getElementById("btnToggleSidebar");
+    if (sbToggleBtn) sbToggleBtn.addEventListener("click", () => window.toggleMenu());
+    const sbCloseBtn = document.getElementById("btnCloseSidebar");
+    if (sbCloseBtn) sbCloseBtn.addEventListener("click", () => window.toggleMenu(false));
+    const sbBackdrop = document.getElementById("sidebarBackdrop");
+    if (sbBackdrop) sbBackdrop.addEventListener("click", () => window.toggleMenu(false));
+    const donateBtn = document.getElementById("btnGrammarDonate");
+    if (donateBtn) donateBtn.addEventListener("click", () => window.S4Auth && window.S4Auth.openDonateModal());
+    const darkBtn = document.getElementById("btnGrammarDark");
+    if (darkBtn) darkBtn.addEventListener("click", () => window.toggleDark());
+    syncDarkBtn();
+    if (typeof MutationObserver !== "undefined") {
+      new MutationObserver(syncDarkBtn).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    }
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && document.body.classList.contains("sidebar-open")) {
+        window.toggleMenu(false);
+      }
+    });
+    function syncGrammarDrawerViewport() {
+      if (window.innerWidth > 1024 && (
+        document.body.classList.contains("sidebar-open") ||
+        sidebarEl.classList.contains("open") ||
+        document.getElementById("sidebarBackdrop")?.classList.contains("open")
+      )) {
+        window.toggleMenu(false);
+      }
+    }
+    window.addEventListener("resize", syncGrammarDrawerViewport);
+    if (window.matchMedia) {
+      const gMq = window.matchMedia("(min-width: 1025px)");
+      if (gMq.addEventListener) gMq.addEventListener("change", (e) => { if (e.matches) window.toggleMenu(false); });
+      else if (gMq.addListener) gMq.addListener((e) => { if (e.matches) window.toggleMenu(false); });
+    }
+
+    const UNIT_SHORT = {
+      "[Grammar] Parts of speech - Từ loại": "1. Từ loại",
+      "[Grammar] Foundation Patterns - Mẫu câu & Nền tảng": "1b. Mẫu câu & Nền tảng",
+      "[Grammar] Tenses - Thì": "2. Thì & Động từ",
+      "[Grammar] Clauses - Mệnh đề": "3. Mệnh đề",
+      "[Grammar] in Writing - Văn viết": "4. Văn viết",
+      "[Grammar] Band 7.5–8.5+ Mastery": "5. Band 7.5–8.5+"
+    };
+    const UNIT_CHEATSHEET_ALIAS = {
+      "[Grammar] Foundation Patterns - Mẫu câu & Nền tảng": "[Grammar] Parts of speech - Từ loại"
+    };
+    const TIER_SHORT = {
+      "t1": "T1: 3.5–5.0",
+      "t2": "T2: 4.5–6.0",
+      "t3": "T3: 5.5–6.5",
+      "t4": "T4: 6.0–7.5",
+      "t5": "T5: 7.5–8.5+"
+    };
+    const SKILL_FILTER_LIST = [
+      { id: "ALL", label: "Mọi kỹ năng" },
+      { id: "Core", label: "Nền tảng" },
+      { id: "Writing", label: "Writing" },
+      { id: "Speaking", label: "Speaking" },
+      { id: "Reading", label: "Reading" },
+      { id: "Mistakes", label: "Sửa lỗi" }
+    ];
+
+    window.setTierFilter = function(tId) {
+      currentTierFilter = tId;
+      renderSidebar(searchInput.value);
+    };
+    window.setSkillFilter = function(sId) {
+      currentSkillFilter = sId;
+      renderSidebar(searchInput.value);
+    };
+
+    window.toggleSection = function(secKey) {
+      if (openSections.has(secKey)) openSections.delete(secKey);
+      else openSections.add(secKey);
+      renderSidebar(searchInput.value);
+    };
+
+    function renderUnitTabs() {
+      const tabsEl = document.getElementById("unitTabs");
+      const tiers = FW_V2.tiers || [];
+      let html = `<button class="unit-tab ${currentTierFilter === 'ALL' ? 'active' : ''}" onclick="setTierFilter('ALL')">Tất cả (${ITEMS.length})</button>`;
+      tiers.forEach(t => {
+        const label = TIER_SHORT[t.id] || ("T" + t.order);
+        html += `<button class="unit-tab ${currentTierFilter === t.id ? 'active' : ''}" onclick="setTierFilter('${t.id}')" title="${t.shortTitle} (${t.bandRange})">${label}</button>`;
+      });
+      tabsEl.innerHTML = html;
+
+      const skEl = document.getElementById("skillFilters");
+      if (skEl) {
+        skEl.innerHTML = SKILL_FILTER_LIST.map(sk =>
+          `<button type="button" class="skill-chip ${currentSkillFilter === sk.id ? 'active' : ''}" onclick="setSkillFilter('${sk.id}')">${sk.label}</button>`
+        ).join("");
+      }
+    }
+
+    function renderSidebar(filterText = "") {
+      renderUnitTabs();
+      const q = filterText.toLowerCase().trim();
+      listEl.innerHTML = "";
+
+      // Gom bài học theo: Chương (unitTitle) -> Mục chủ đề (sectionName)
+      const unitMap = new Map();
+      ITEMS.forEach(l => {
+        if (currentTierFilter !== "ALL" && l.tierId !== currentTierFilter) return;
+        if (currentSkillFilter !== "ALL" && !(l.skills || []).includes(currentSkillFilter)) return;
+        const noteTxt = q && l.notesHtml ? l.notesHtml.replace(/<[^>]+>/g, " ") : "";
+        const match = !q || ((window.S4UI && typeof window.S4UI.matchesSearch === "function")
+          ? window.S4UI.matchesSearch(l.title + " " + l.sectionName + " " + noteTxt, q)
+          : (l.title.toLowerCase().includes(q) || l.sectionName.toLowerCase().includes(q) || noteTxt.toLowerCase().includes(q)));
+        if (!match) return;
+        if (!unitMap.has(l.unitTitle)) unitMap.set(l.unitTitle, new Map());
+        const secMap = unitMap.get(l.unitTitle);
+        if (!secMap.has(l.sectionName)) secMap.set(l.sectionName, []);
+        secMap.get(l.sectionName).push(l);
+      });
+
+      unitMap.forEach((secMap, uTitle) => {
+        const gDiv = document.createElement("div");
+        gDiv.className = "unit-group";
+        let unitTotal = 0, unitDone = 0;
+        secMap.forEach(arr => {
+          unitTotal += arr.length;
+          unitDone += arr.filter(x => completedMap[x.id]).length;
+        });
+
+        const csTarget = UNIT_CHEATSHEET_ALIAS[uTitle] || uTitle;
+        const uEsc = csTarget.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        const tierObj = TIER_BY_UNIT[uTitle];
+        const tierTag = tierObj ? ("Tầng " + tierObj.order + " · ") : "";
+        gDiv.innerHTML = `<div class="unit-title"><span>${tierTag}${uTitle.replace("[Grammar] ", "")}</span><span style="display:inline-flex;align-items:center;gap:6px;"><button type="button" class="unit-cs-btn" onclick="openUnitCheatSheet('${uEsc}')" title="Mở Cheat Sheet tóm tắt chương">${svgIcon("layers", 11)}<span>Cheat Sheet</span></button><span>${unitDone}/${unitTotal}</span></span></div>`;
+
+        let secIndex = 0;
+        secMap.forEach((lessons, secName) => {
+          secIndex++;
+          const secKey = uTitle + "||" + secName;
+          const isOpen = !!q || currentSkillFilter !== "ALL" || openSections.has(secKey);
+          const doneCount = lessons.filter(x => completedMap[x.id]).length;
+
+          const secDiv = document.createElement("div");
+          secDiv.className = "sec-group" + (isOpen ? " open" : "");
+
+          const header = document.createElement("div");
+          header.className = "sec-header";
+          header.onclick = () => toggleSection(secKey);
+          header.innerHTML = `
+            <span style="line-height:1.35;">${secIndex}. ${secName}</span>
+            <span class="sec-meta">
+              <span style="${doneCount === lessons.length ? 'color:var(--lg-green);font-weight:800;' : ''}">${doneCount}/${lessons.length}</span>
+              ${svgIcon(isOpen ? "chevronDown" : "chevronRight", 13)}
+            </span>
+          `;
+          secDiv.appendChild(header);
+
+          const itemsWrap = document.createElement("div");
+          itemsWrap.className = "sec-items";
+          lessons.forEach(l => {
+            const item = document.createElement("div");
+            item.className = "lesson-item" + (l.id === activeId ? " active" : "");
+            const iconSvg = svgIcon(l.isPractice ? "edit" : "play", 13);
+            const newBadge = l.isNewV2 ? '<span class="lesson-new-tag">Mới</span>' : '';
+            const doneMark = completedMap[l.id] ? '<span class="done-dot">' + svgIcon("check", 14) + '</span>' : '';
+            item.innerHTML = `<span class="lesson-item-title">${iconSvg}<span>Bài ${l.index}: ${l.title}</span></span>${newBadge}${doneMark}`;
+            item.onclick = () => { selectItem(l.id); toggleMenu(false); };
+            itemsWrap.appendChild(item);
+          });
+          secDiv.appendChild(itemsWrap);
+          gDiv.appendChild(secDiv);
+        });
+
+        listEl.appendChild(gDiv);
+      });
+
+      if (unitMap.size === 0) {
+        const safeQ = window.S4UI ? window.S4UI.escapeHtml(q) : q;
+        listEl.innerHTML = `<div class="s4-empty-state" style="margin-top:8px;padding:24px 12px;">
+          <div style="color:var(--lg-ink-muted);">${svgIcon("search", 26)}</div>
+          <div style="font-size:13.5px;font-weight:800;color:var(--text);">Không tìm thấy chủ điểm phù hợp</div>
+          ${q ? `<div style="font-size:12px;">Từ khóa "<strong>${safeQ}</strong>" không khớp bài nào.</div>` : ""}
+          <button type="button" class="s4-pz-clear-chip" onclick="window.clearGrammarSearch()">${svgIcon("close", 12)} <span>Đặt lại bộ lọc</span></button>
+        </div>`;
+      }
+    }
+
+    function renderDoneBtnHtml(isDone) {
+      return isDone
+        ? (svgIcon("check", 14) + '<span>Đã hoàn thành</span>')
+        : (svgIcon("target", 14) + '<span>Đánh dấu Đã học</span>');
+    }
+
+    window.toggleDone = function(id) {
+      completedMap[id] = !completedMap[id];
+      if (!completedMap[id]) delete completedMap[id];
+      localStorage.setItem("s4_grammar_done", JSON.stringify(completedMap));
+      const gKey = "g_" + id;
+      if (completedMap[id]) {
+        try {
+          const now = new Date();
+          const today = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0") + "-" + String(now.getDate()).padStart(2, "0");
+          const days = JSON.parse(localStorage.getItem("s4_vocab_days_v2") || "{}");
+          const arr = Array.isArray(days[today]) ? days[today] : [];
+          if (!arr.includes(gKey)) arr.push(gKey);
+          days[today] = arr;
+          localStorage.setItem("s4_vocab_days_v2", JSON.stringify(days));
+        } catch (e) {}
+      } else {
+        try {
+          const days = JSON.parse(localStorage.getItem("s4_vocab_days_v2") || "{}");
+          let changed = false;
+          Object.keys(days).forEach((dateKey) => {
+            if (Array.isArray(days[dateKey]) && days[dateKey].includes(gKey)) {
+              days[dateKey] = days[dateKey].filter((x) => x !== gKey);
+              if (days[dateKey].length === 0) delete days[dateKey];
+              changed = true;
+            }
+          });
+          if (changed) localStorage.setItem("s4_vocab_days_v2", JSON.stringify(days));
+        } catch (e) {}
+      }
+      renderSidebar(searchInput.value);
+      if (id === activeId) {
+        const isDone = !!completedMap[id];
+        ["btnToggleDone", "btnFooterDone"].forEach(btnId => {
+          const b = document.getElementById(btnId);
+          if (b) {
+            b.classList.toggle("completed", isDone);
+            b.innerHTML = renderDoneBtnHtml(isDone);
+          }
+        });
+      }
+    };
+
+    
+window.S4FormatTheoryHtml = function(rawHtml) {
+  if (!rawHtml || typeof rawHtml !== 'string') return '';
+  let html = rawHtml;
+
+  // 1. Remove empty spacer paragraphs (<p>&nbsp;</p>, <p><span>&nbsp;</span></p>, etc.)
+  html = html.replace(/<p\b[^>]*>(?:\s|&nbsp;|\u00a0|<br\s*\/?>|<(?:span|strong|em|u)\b[^>]*>(?:\s|&nbsp;|\u00a0|<br\s*\/?>)*<\/(?:span|strong|em|u)>)*<\/p>/gi, '');
+
+  // 2. Convert Google Docs single-item <ol><li style="list-style-type:upper-roman|decimal"><h1|h2>...</h1|h2></li></ol> into structured section headers
+  const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+  html = html.replace(/<ol(?:\s+start="(\d+)")?\s*>\s*<li\b([^>]*)>\s*<(h[1-3])\b[^>]*>([\s\S]*?)<\/\3>\s*<\/li>\s*<\/ol>/gi, function(m, startNum, liAttr, hTag, inner) {
+    const idx = startNum ? Math.max(1, parseInt(startNum, 10)) : 1;
+    const isRoman = /upper-roman/i.test(liAttr);
+    const isAlpha = /upper-alpha/i.test(liAttr);
+    const badge = isRoman ? (ROMAN[idx - 1] || idx) : (isAlpha ? String.fromCharCode(64 + idx) : String(idx));
+    const isSub = hTag.toLowerCase() !== 'h1' && !isRoman;
+    const cleanInner = inner.replace(/&nbsp;/gi, ' ').trim();
+    if (isSub) {
+      return '<div class="s4-subsec-heading"><span class="s4-subsec-badge">' + badge + '</span><span class="s4-subsec-title">' + cleanInner + '</span></div>';
+    }
+    return '<div class="s4-sec-heading"><span class="s4-sec-badge">' + badge + '</span><span class="s4-sec-title">' + cleanInner + '</span></div>';
+  });
+
+  // 3. Convert Google Docs fake bullet paragraphs <p style="...list-style-type:disc...">...</p>
+  html = html.replace(/<p\b([^>]*style\s*=\s*"[^"]*list-style-type\s*:\s*disc[^"]*"[^>]*)>([\s\S]*?)<\/p>/gi, '<p class="s4-pseudo-li">$2</p>');
+
+  // 4. Process all tags with a style="..." attribute
+  html = html.replace(/<([a-zA-Z0-9]+)\b([^>]*?)\sstyle\s*=\s*"([^"]*)"([^>]*)>/gi, function(full, tag, before, styleStr, after) {
+    const t = tag.toLowerCase();
+    const classes = [];
+    let s = styleStr;
+
+    // Highlight background colors -> soft pastel badge classes
+    if (/background(?:-color)?\s*:\s*#ffff00\b/i.test(s)) {
+      classes.push('s4-hl-amber');
+      s = s.replace(/background(?:-color)?\s*:\s*#ffff00\s*;?/gi, '');
+    }
+    if (/background(?:-color)?\s*:\s*#00ffff\b/i.test(s)) {
+      classes.push('s4-hl-sky');
+      s = s.replace(/background(?:-color)?\s*:\s*#00ffff\s*;?/gi, '');
+    }
+    if (/background(?:-color)?\s*:\s*#00ff00\b/i.test(s)) {
+      classes.push('s4-hl-emerald');
+      s = s.replace(/background(?:-color)?\s*:\s*#00ff00\s*;?/gi, '');
+    }
+    if (/background(?:-color)?\s*:\s*#ff9900\b/i.test(s)) {
+      classes.push('s4-hl-rose');
+      s = s.replace(/background(?:-color)?\s*:\s*#ff9900\s*;?/gi, '');
+    }
+
+    // Table header / accent cell backgrounds (#9fc5e8, #a4c2f4)
+    if (/background(?:-color)?\s*:\s*#(?:9fc5e8|a4c2f4)\b/i.test(s)) {
+      classes.push('s4-td-accent');
+      s = s.replace(/background(?:-color)?\s*:\s*#(?:9fc5e8|a4c2f4)\s*;?/gi, '');
+    }
+
+    // Strip white / light gray / transparent backgrounds that break Dark Mode
+    s = s.replace(/background(?:-color)?\s*:\s*(?:#ffffff|#fff|#f1f3f5|white|transparent)\s*;?/gi, '');
+
+    // Foreground text colors
+    if (/(?:^|[;\s])color\s*:\s*#ff0000\b/i.test(s)) {
+      classes.push('s4-txt-red');
+      s = s.replace(/(?:^|[;\s])color\s*:\s*#ff0000\s*;?/gi, '');
+    }
+    if (/(?:^|[;\s])color\s*:\s*(?:#1155cc|#0000ff|#6d9eeb|rgb\(\s*53\s*,\s*80\s*,\s*154\s*\))/i.test(s)) {
+      classes.push('s4-txt-blue');
+      s = s.replace(/(?:^|[;\s])color\s*:\s*(?:#1155cc|#0000ff|#6d9eeb|rgb\(\s*53\s*,\s*80\s*,\s*154\s*\))\s*;?/gi, '');
+    }
+    // Strip hardcoded dark/black text colors
+    s = s.replace(/(?:^|[;\s])color\s*:\s*(?:#000000|#000|black|#1a1a1a|#242938)\s*;?/gi, '');
+
+    // Clean up table, td, th, img, span fixed pixel dimensions & borders
+    if (t === 'table' || t === 'td' || t === 'th' || t === 'img' || t === 'span') {
+      s = s.replace(/\b(?:width|height)\s*:\s*[\d.]+px\s*;?/gi, '');
+      s = s.replace(/\btable-layout\s*:\s*fixed\s*;?/gi, '');
+      s = s.replace(/\bborder(?:-(?:top|bottom|left|right))?\s*:\s*[\d.]+px\s+solid\s+#[0-9a-fA-F]+\s*;?/gi, '');
+      s = s.replace(/\boverflow\s*:\s*hidden\s*;?/gi, '');
+    }
+
+    // Soften excessive Google Docs left margins and remove justify alignment
+    s = s.replace(/\btext-align\s*:\s*justify\s*;?/gi, '');
+    s = s.replace(/\bmargin-left\s*:\s*(\d+)px\s*;?/gi, function(_, px) {
+      const n = parseInt(px, 10);
+      if (n >= 120) return 'margin-left:28px;';
+      if (n >= 70) return 'margin-left:20px;';
+      if (n >= 36) return 'margin-left:12px;';
+      return '';
+    });
+
+    s = s.replace(/;\s*;/g, ';').trim().replace(/^;+|;+$/g, '').trim();
+
+    let combinedBeforeAfter = before + after;
+    if (classes.length > 0) {
+      if (/\bclass\s*=\s*"([^"]*)"/i.test(combinedBeforeAfter)) {
+        combinedBeforeAfter = combinedBeforeAfter.replace(/\bclass\s*=\s*"([^"]*)"/i, function(_, existing) {
+          return 'class="' + (existing + ' ' + classes.join(' ')).trim() + '"';
+        });
+      } else {
+        combinedBeforeAfter = ' class="' + classes.join(' ') + '"' + combinedBeforeAfter;
+      }
+    }
+
+    const styleAttr = s ? ' style="' + s + '"' : '';
+    return '<' + tag + combinedBeforeAfter + styleAttr + '>';
+  });
+
+  // 5. Move leading/trailing spaces outside highlight pills so borders hug the words cleanly
+  html = html.replace(/<span\s+class="(s4-hl-[a-z0-9\s-]+)">(\s*)([\s\S]*?)(\s*)<\/span>/gi, function(m, cls, lead, inner, trail) {
+    if (!inner.trim()) return lead + trail;
+    return (lead || '') + '<span class="' + cls + '">' + inner + '</span>' + (trail || '');
+  });
+
+  // 6. Merge accidentally split paragraph lines right before "⇒ Paragraph X" (e.g. Question 18 in L15)
+  html = html.replace(/<p>([\s\S]*?,)<\/p>\s*<p>(\s*(?:<span[^>]*>)*\s*[a-z][\s\S]*?)<\/p>(?=\s*<p[^>]*>\s*(?:<[^>]+>)*\s*(?:⇒|→|=>)\s*Paragraph)/gi, '<p>$1 $2</p>');
+
+  // 7. Classify <p> blocks into Step Callouts, Question Cards, Passage Excerpts, Answer Pills, and Note Callouts
+  html = html.replace(/<p(\b[^>]*)>([\s\S]*?)<\/p>/gi, function(full, pAttr, inner) {
+    if (/s4-pseudo-li/i.test(pAttr)) return full;
+    const plain = inner.replace(/<[^>]+>/g, '').replace(/&nbsp;|\u00a0/g, ' ').replace(/&rarr;/g, '→').replace(/\s+/g, ' ').trim();
+    if (!plain) return full;
+
+    // 7a. Step Callout: "Bước 1: ...", "Bước 3 + Bước 4 + Bước 5"
+    if (/^Bước\s*\d+/i.test(plain) && plain.length < 160) {
+      return '<div class="s4-step-callout"><span class="s4-step-icon">' + svgIcon("sparkle", 15) + '</span><div class="s4-step-body">' + inner + '</div></div>';
+    }
+
+    // 7b. Question Card: "Question 14: ...", "Practice 1: ..."
+    if (/^(?:Question\s*\d+|Practice\s*\d+)\s*[:.]/i.test(plain)) {
+      const decorated = inner.replace(/(?:<u>\s*)?(Question\s*\d+|Practice\s*\d+)\s*:?\s*(?:<\/u>)?(?:\s*<\/span>\s*<span[^>]*>)?\s*[:.]?\s*/i, '<span class="s4-q-badge">$1</span> ');
+      return '<div class="s4-question-card">' + decorated + '</div>';
+    }
+
+    // 7c. Passage Excerpt: starts with "A. ", "B. ", ..., "I. " and is a passage paragraph (> 60 chars)
+    if (/^[A-I]\.\s+/.test(plain) && plain.length > 60) {
+      const decorated = inner.replace(/^(\s*(?:<[^>]+>\s*)*)([A-I])\.?(\s*(?:<\/[^>]+>\s*)*)/, '$1<span class="s4-para-badge">Đoạn $2</span>$3 ');
+      return '<div class="s4-passage-excerpt">' + decorated + '</div>';
+    }
+
+    // 7d. Answer Pill or Conclusion Box: starts with "→", "⇒", "=>", or "Đáp án:"
+    if (/^(?:→|⇒|=>)\s*/i.test(plain) || /^Đáp án\s*:/i.test(plain)) {
+      const isShortAnswer = /^(?:→|⇒|=>)\s*(?:Paragraph\s+[A-Z]|Đáp án|Key|Answer|Main topic)/i.test(plain) || /^Đáp án\s*:/i.test(plain) || plain.length < 75;
+      if (isShortAnswer) {
+        return '<div class="s4-answer-wrap"><div class="s4-answer-pill">' + svgIcon("target", 14) + ' ' + inner.replace(/^(\s*(?:<[^>]+>\s*)*)(?:→|⇒|=>)\s*/, '$1') + '</div></div>';
+      }
+      return '<div class="s4-conclusion-box">' + inner + '</div>';
+    }
+
+    // 7e. Note Callout: starts with "Lưu ý:", "Chú ý:"
+    if (/^(?:Lưu ý|Chú ý|Mẹo)\s*:/i.test(plain)) {
+      return '<div class="s4-note-callout">' + svgIcon("lightbulb", 15) + ' ' + inner + '</div>';
+    }
+
+    return full;
+  });
+
+  return html;
+};
+
+function selectItem(id, resetScroll = true) {
+      const curLesson = ITEMS.find(x => x.id === id) || ITEMS[0];
+      if (curLesson) id = curLesson.id;
+      activeId = id;
+      activeProbIdx = 0;
+      localStorage.setItem("s4_grammar_last", id);
+      if (curLesson) {
+        openSections.clear();
+        openSections.add(curLesson.unitTitle + "||" + curLesson.sectionName);
+      }
+      renderSidebar(searchInput.value);
+      setTimeout(() => {
+        const act = listEl.querySelector(".lesson-item.active");
+        if (act) { try { act.scrollIntoView({ block: "center", behavior: "auto" }); } catch (e) {} }
+      }, 50);
+      const idx = ITEMS.findIndex(x => x.id === id);
+      const l = ITEMS[idx];
+      if (!l) return;
+
+      document.getElementById("mobileTitle").textContent = "Bài " + l.index + ": " + l.title;
+
+      let videoHtml = "";
+      if (l.youtubeEmbedId) {
+        videoHtml = '<div class="video-box"><iframe src="https://www.youtube-nocookie.com/embed/' + l.youtubeEmbedId + '?rel=0" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen></iframe></div>';
+      }
+
+      const isDone = !!completedMap[l.id];
+      let btnsHtml = '<button id="btnToggleDone" class="btn btn-done ' + (isDone ? 'completed' : '') + '" onclick="toggleDone(\'' + l.id + '\')">' + renderDoneBtnHtml(isDone) + '</button>';
+      if (window.LINGUAPATH_GRAMMAR_SIDECAR && window.LINGUAPATH_GRAMMAR_SIDECAR.cheatSheets) {
+        btnsHtml += '<button type="button" class="btn btn-cheatsheet" id="btnToggleCheatSheet" onclick="toggleCheatSheetPanel()">' + svgIcon("layers", 14) + '<span>Cheat Sheet &amp; Lỗi IELTS</span></button>';
+      }
+      if (l.localPdfPath) {
+        btnsHtml += '<button class="btn btn-pdf" id="btnTogglePdf" onclick="togglePdf()">' + svgIcon("layers", 14) + '<span>Xem Slide PDF</span></button>';
+        btnsHtml += '<a class="btn btn-pdf" style="background:#0284c7;" href="' + l.localPdfPath + '" target="_blank" title="Mở slide trong tab mới toàn màn hình">' + svgIcon("external", 14) + '<span>Mở tab mới</span></a>';
+        btnsHtml += '<a class="btn btn-pdf" style="background:#475569;" href="' + l.localPdfPath + '" download title="Lưu slide về máy">' + svgIcon("download", 14) + '<span>Tải PDF</span></a>';
+      }
+      if (l.videoUrl) {
+        btnsHtml += '<a class="btn btn-yt" href="' + l.videoUrl + '" target="_blank">' + svgIcon("play", 14) + '<span>Mở YouTube</span></a>';
+      }
+
+      let practiceHtml = "";
+      if (l.questions && l.questions.length > 0) {
+        practiceHtml = '<div id="practiceContainer"></div>';
+      }
+
+      const prevItem = idx > 0 ? ITEMS[idx - 1] : null;
+      const nextItem = idx < ITEMS.length - 1 ? ITEMS[idx + 1] : null;
+
+      const tierObj = TIER_BY_UNIT[l.unitTitle] || (FW_V2.tiers || []).find(t => t.id === l.tierId);
+      const tierBadgeHtml = tierObj ? `Tầng ${tierObj.order} (${l.band}) &rsaquo; ` : "";
+      const skillPillsHtml = (l.skills || []).map(sk => `<span class="lesson-skill-pill">${sk}</span>`).join("");
+
+      contentEl.innerHTML = `
+        <div><div class="badge">${tierBadgeHtml}${l.unitTitle} &rsaquo; ${l.sectionName}</div><span class="lesson-meta-pills">${skillPillsHtml}</span></div>
+        <h1 style="margin:4px 0 12px 0;font-size:22px;line-height:1.35;">Bài ${l.index}: ${l.title}</h1>
+        ${videoHtml}
+        <div class="resources-bar">${btnsHtml}</div>
+        ${l.localPdfPath ? `
+        <div id="pdfWrapper" class="pdf-wrapper" style="display:none;margin-top:14px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;background:var(--lg-wash);padding:8px 12px;border:1px solid var(--lg-hairline);border-bottom:none;border-radius:14px 14px 0 0;font-size:12.5px;font-weight:700;">
+            <span style="display:inline-flex;align-items:center;gap:6px;">${svgIcon("layers", 14)}<span>Slide bài giảng PDF</span></span>
+            <a href="${l.localPdfPath}" target="_blank" class="btn btn-pdf pdf-hdr-ext" style="padding:4px 10px;font-size:11.5px;text-decoration:none;" title="Mở slide trong tab mới để phóng to">${svgIcon("external", 12)}<span>Mở tab mới</span></a>
+          </div>
+          <iframe id="pdfFrame" class="pdf-preview" data-src="${l.localPdfPath}" title="Slide bài giảng PDF"></iframe>
+          <div id="pdfMobileFallback" class="pdf-mobile-fallback">
+            <div style="color:var(--lg-ink-muted);display:flex;align-items:flex-start;gap:7px;">${svgIcon("smartphone", 16)}<span>Trình duyệt di động không hỗ trợ xem PDF nhúng trực tiếp. Vui lòng mở tab mới hoặc tải về máy:</span></div>
+            <div class="pdf-mobile-actions">
+              <a href="${l.localPdfPath}" target="_blank" rel="noopener" class="btn btn-pdf">${svgIcon("external", 14)}<span>Mở Slide PDF</span></a>
+              <a href="${l.localPdfPath}" download class="btn btn-done">${svgIcon("download", 14)}<span>Tải Slide PDF</span></a>
+            </div>
+          </div>
+        </div>
+        ` : ''}
+        ${practiceHtml}
+        ${l.notesHtml ? '<div class="notes-area">' + window.S4FormatTheoryHtml(l.notesHtml) + '</div>' : ''}
+        <div class="nav-footer lp-lesson-nav">
+          ${prevItem ? '<button type="button" class="btn btn-done" onclick="selectItem(\'' + prevItem.id + '\')">' + svgIcon("arrowLeft", 14) + '<span>Bài trước</span></button>' : '<div></div>'}
+          <button type="button" id="btnFooterDone" class="btn btn-done ${isDone ? 'completed' : ''}" onclick="toggleDone('${l.id}')">${renderDoneBtnHtml(isDone)}</button>
+          ${nextItem ? '<button type="button" class="btn btn-pdf" onclick="selectItem(\'' + nextItem.id + '\')"><span>Bài tiếp</span>' + svgIcon("arrowRight", 14) + '</button>' : '<div></div>'}
+        </div>
+      `;
+
+      if (l.questions && l.questions.length > 0) {
+        renderPracticeQuestion(l);
+      }
+      if (resetScroll) document.getElementById("mainScroll").scrollTop = 0;
+    }
+
+    window.switchProb = function(idx) {
+      activeProbIdx = idx;
+      const l = ITEMS.find(x => x.id === activeId);
+      if (l) renderPracticeQuestion(l);
+    };
+
+    function renderPracticeQuestion(lesson) {
+      const box = document.getElementById("practiceContainer");
+      if (!box) return;
+      const q = lesson.questions[activeProbIdx];
+      if (!q) return;
+
+      let tabsHtml = "";
+      if (lesson.questions.length > 1) {
+        tabsHtml = '<div class="prob-tabs">' + lesson.questions.map((p, i) =>
+          '<button class="prob-tab ' + (i === activeProbIdx ? 'active' : '') + '" onclick="switchProb(' + i + ')">Phần ' + (i + 1) + '</button>'
+        ).join("") + '</div>';
+      }
+
+      const sidecarExpl = window.LINGUAPATH_GRAMMAR_SIDECAR && window.LINGUAPATH_GRAMMAR_SIDECAR.explanations
+        ? window.LINGUAPATH_GRAMMAR_SIDECAR.explanations[String(q.problemId)]
+        : "";
+      const hasBuiltInExpl = /g-problem-explanation-wrapper|gproblemexplanation/i.test(q.bodyHtml || "");
+      const hasExplanation = hasBuiltInExpl || !!sidecarExpl;
+      const sidecarBlockHtml = (!hasBuiltInExpl && sidecarExpl)
+        ? `<div class="g-problem-explanation-wrapper">
+            <a href="#gproblemexplanation" data-toggle="collapse" aria-expanded="false">${svgIcon("lightbulb", 14)}<span>Giải thích chi tiết đáp án</span></a>
+            <div class="collapse" id="gproblemexplanation">${sidecarExpl}</div>
+          </div>`
+        : "";
+
+      box.innerHTML = `
+        <div class="practice-card">
+          <div class="practice-header">
+            <div style="font-weight:800;font-size:15.5px;color:var(--primary);display:inline-flex;align-items:center;gap:7px;">${svgIcon("edit", 16)}<span>Bài tập thực hành (${activeProbIdx + 1}/${lesson.questions.length})</span></div>
+            ${tabsHtml}
+          </div>
+          <div class="prob-controls">
+            <button class="btn btn-check" onclick="checkPracticeAnswers()">${svgIcon("check", 14)}<span>Kiểm tra đáp án</span></button>
+            <button class="btn btn-show" onclick="showPracticeAnswers()">${svgIcon("lightbulb", 14)}<span>${hasExplanation ? "Hiện đáp án & Giải thích" : "Hiện đáp án chuẩn"}</span></button>
+            <button class="btn btn-clear" onclick="clearPracticeAnswers()">${svgIcon("refresh", 14)}<span>Làm lại</span></button>
+          </div>
+          <div id="scoreBanner" class="score-banner"></div>
+          <div class="practice-body" id="practiceBody">${window.S4FormatTheoryHtml(q.bodyHtml)}${sidecarBlockHtml}</div>
+        </div>
+      `;
+
+      const body = document.getElementById("practiceBody");
+      // 1. Chuyển đổi các thẻ <span class="vocab-error" data-error="sai">đúng</span> của dạng bài Sửa lỗi sai thành ô nhập tương tác!
+      body.querySelectorAll("span.vocab-error").forEach(span => {
+        const wrongText = span.getAttribute("data-error") || "";
+        const correctText = span.textContent.trim();
+        const wrapper = document.createElement("span");
+        wrapper.innerHTML = `<del style="color:#dc2626;font-weight:600;margin-right:4px;">${wrongText}</del><input type="text" class="vocab-input" data-answer="${correctText.replace(/"/g, '&quot;')}" placeholder="Sửa lại..." style="width:${Math.max(110, correctText.length * 10)}px;">`;
+        span.replaceWith(wrapper);
+      });
+
+      // 2. Kích hoạt nút bấm "Giải thích chi tiết đáp án" (vốn dùng Bootstrap collapse trên web gốc)
+      body.querySelectorAll('.g-problem-explanation-wrapper a[data-toggle="collapse"]').forEach(a => {
+        a.onclick = (ev) => {
+          ev.preventDefault();
+          const target = body.querySelector("#gproblemexplanation, .g-problem-explanation-wrapper .collapse");
+          if (target) {
+            const opened = target.classList.toggle("show");
+            if (opened) {
+              try { target.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch (e) {}
+            }
+          }
+        };
+      });
+      // 3. Nhấn Enter trong ô điền từ bất kỳ để kiểm tra tức thì ô đó và hiện thông báo Đúng/Sai
+      body.querySelectorAll("input[data-answer], select[data-answer]").forEach(el => {
+        if (el.tagName === "SELECT") {
+          const emptyOpt = Array.from(el.options || []).find(opt => opt.value === "" && !String(opt.textContent || "").trim());
+          if (emptyOpt) {
+            emptyOpt.value = "";
+            emptyOpt.textContent = "-- Chọn --";
+          }
+        }
+        el.addEventListener("focus", () => {
+          setTimeout(() => {
+            try { el.scrollIntoView({ behavior: "smooth", block: "center", inline: "nearest" }); } catch (e) {}
+          }, 150);
+        });
+        el.addEventListener("input", () => {
+          el.classList.remove("ans-correct", "ans-wrong");
+          const next = el.nextElementSibling;
+          if (next && next.classList.contains("ans-hint")) next.remove();
+        });
+        el.addEventListener("keydown", ev => {
+          if (ev.key === "Enter") {
+            ev.preventDefault();
+            checkSingleField(el, true);
+          }
+        });
+        el.addEventListener("change", () => {
+          if (el.tagName === "SELECT" && el.value) checkSingleField(el, true);
+        });
+      });
+    }
+
+    let gToastTimer = null;
+    function showGrammarToast(isGood, textMsg, durationMs) {
+      const safeText = String(textMsg == null ? "" : textMsg);
+      if (window.S4UI && typeof window.S4UI.toast === "function") {
+        window.S4UI.toast({
+          type: isGood ? "success" : "warn",
+          message: safeText,
+          duration: durationMs || 2200
+        });
+        return;
+      }
+      let t = document.getElementById("s4GrammarToast");
+      if (!t) {
+        t = document.createElement("div");
+        t.id = "s4GrammarToast";
+        document.body.appendChild(t);
+      }
+      if (gToastTimer) clearTimeout(gToastTimer);
+      t.className = "s4-g-toast " + (isGood ? "good" : "warn");
+      t.textContent = safeText;
+      requestAnimationFrame(() => t.classList.add("show"));
+      gToastTimer = setTimeout(() => {
+        t.classList.remove("show");
+      }, durationMs || 2200);
+    }
+
+    function normalizeAns(str) {
+      return (str || "").trim().replace(/\s+/g, " ").replace(/[.?!]+$/, "").toLowerCase();
+    }
+
+    function checkSingleField(el, notifyToast) {
+      const next = el.nextElementSibling;
+      if (next && next.classList.contains("ans-hint")) next.remove();
+      const rawAns = (el.getAttribute("data-answer") || "").trim();
+      const userVal = (el.value || "").trim();
+      el.classList.remove("ans-correct", "ans-wrong");
+
+      const validAnswers = rawAns.split(/\s*[/|]\s*/).map(normalizeAns);
+      const normUser = normalizeAns(userVal);
+      const isRight = normUser !== "" && (normUser === normalizeAns(rawAns) || validAnswers.includes(normUser));
+
+      if (isRight) {
+        el.classList.add("ans-correct");
+        if (notifyToast) showGrammarToast(true, "✓ Chính xác", 1000);
+      } else {
+        el.classList.add("ans-wrong");
+        const hint = document.createElement("span");
+        hint.className = "ans-hint";
+        hint.textContent = "✓ " + rawAns;
+        el.insertAdjacentElement("afterend", hint);
+        if (notifyToast) showGrammarToast(false, "✗ Đáp án: " + rawAns, 1600);
+      }
+      return isRight;
+    }
+
+    window.checkPracticeAnswers = function() {
+      const body = document.getElementById("practiceBody");
+      if (!body) return;
+      body.querySelectorAll(".ans-hint").forEach(e => e.remove());
+
+      let total = 0, correct = 0;
+      const fields = body.querySelectorAll("[data-answer]");
+
+      fields.forEach(el => {
+        total++;
+        if (checkSingleField(el, false)) correct++;
+      });
+
+      // Tự động mở khung Giải thích chi tiết (nếu có) sau khi bấm Kiểm tra
+      const expCollapse = body.querySelector("#gproblemexplanation, .g-problem-explanation-wrapper .collapse");
+      if (expCollapse) expCollapse.classList.add("show");
+
+      const banner = document.getElementById("scoreBanner");
+      if (banner && total > 0) {
+        banner.style.display = "block";
+        const pct = Math.round((correct / total) * 100);
+        const isGood = pct >= 80;
+        banner.style.background = isGood ? "#dcfce7" : "#fee2e2";
+        banner.style.color = isGood ? "#15803d" : "#b91c1c";
+        const curLesson = ITEMS.find(x => x.id === activeId);
+        if (isGood && curLesson && !completedMap[curLesson.id]) {
+          toggleDone(curLesson.id);
+          banner.textContent = `Xuất sắc! Đúng ${correct}/${total} câu (${pct}%) — Đã tự động hoàn thành bài học!`;
+          showGrammarToast(true, `Đạt ${pct}% — Đã tự động hoàn thành bài học!`, 2200);
+        } else {
+          banner.textContent = `Đúng ${correct}/${total} câu (${pct}%)`;
+          showGrammarToast(isGood, `Đúng ${correct}/${total} câu (${pct}%)`, 1800);
+        }
+      }
+    };
+
+    window.showPracticeAnswers = function() {
+      const body = document.getElementById("practiceBody");
+      if (!body) return;
+      body.querySelectorAll(".ans-hint").forEach(e => e.remove());
+
+      const fields = body.querySelectorAll("[data-answer]");
+      fields.forEach(el => {
+        const rawAns = el.getAttribute("data-answer") || "";
+        if (el.tagName === "SELECT") {
+          const opts = Array.from(el.options);
+          const matchOpt = opts.find(o => o.value.trim().toLowerCase() === rawAns.trim().toLowerCase() || o.textContent.trim().toLowerCase() === rawAns.trim().toLowerCase());
+          if (matchOpt) el.value = matchOpt.value;
+        } else {
+          el.value = rawAns.trim();
+        }
+        el.classList.remove("ans-wrong");
+        el.classList.add("ans-correct");
+      });
+
+      const expCollapse = body.querySelector("#gproblemexplanation, .g-problem-explanation-wrapper .collapse");
+      if (expCollapse) expCollapse.classList.add("show");
+
+      const banner = document.getElementById("scoreBanner");
+      const msg = expCollapse
+        ? `Đã điền đáp án chuẩn (${fields.length} câu) và mở Giải thích chi tiết bên dưới!`
+        : `Đã điền đáp án chuẩn cho toàn bộ ${fields.length} câu.`;
+      if (banner) {
+        banner.style.display = "block";
+        banner.style.background = "#e0f2fe";
+        banner.style.color = "#0369a1";
+        banner.textContent = msg;
+      }
+      if (typeof showGrammarToast === "function") {
+        showGrammarToast(true, expCollapse ? "Đã hiện đáp án & giải thích" : "Đã điền đáp án chuẩn", 1800);
+      }
+    };
+
+    window.clearPracticeAnswers = function() {
+      const body = document.getElementById("practiceBody");
+      if (!body) return;
+      body.querySelectorAll(".ans-hint").forEach(e => e.remove());
+      body.querySelectorAll("[data-answer]").forEach(el => {
+        el.value = "";
+        el.classList.remove("ans-correct", "ans-wrong");
+      });
+      const banner = document.getElementById("scoreBanner");
+      if (banner) banner.style.display = "none";
+    };
+
+    let activeCheatSheetTab = "";
+    function renderCheatSheetContent(tabKey) {
+      const host = document.getElementById("cheatSheetHost");
+      const sidecar = window.LINGUAPATH_GRAMMAR_SIDECAR;
+      if (!host || !sidecar || !sidecar.cheatSheets) return;
+      const units = Object.keys(sidecar.cheatSheets);
+      const curLesson = ITEMS.find(x => x.id === activeId);
+      const mappedUnit = curLesson ? (UNIT_CHEATSHEET_ALIAS[curLesson.unitTitle] || curLesson.unitTitle) : "";
+      const key = tabKey || activeCheatSheetTab || (mappedUnit && sidecar.cheatSheets[mappedUnit] ? mappedUnit : units[0]);
+      activeCheatSheetTab = key;
+
+      const tabsHtml = units.map(u => {
+        const label = UNIT_SHORT[u] || u.replace("[Grammar] ", "");
+        const uEsc = u.replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+        return `<button type="button" class="g-cs-tab ${key === u ? "active" : ""}" onclick="renderCheatSheetContent('${uEsc}')">${label}</button>`;
+      }).join("") + `<button type="button" class="g-cs-tab ${key === "PITFALLS" ? "active" : ""}" onclick="renderCheatSheetContent('PITFALLS')">Lỗi hay mất điểm IELTS</button>`;
+
+      let bodyHtml = "";
+      if (key === "PITFALLS") {
+        const pfList = sidecar.ieltsPitfalls || [];
+        const rows = pfList.map(p => `
+          <tr>
+            <td><strong>${p.category}</strong></td>
+            <td>${p.rule}</td>
+            <td><span class="g-pf-wrong">${p.wrong}</span><span class="g-pf-right">${p.right}</span></td>
+          </tr>`).join("");
+        bodyHtml = `<p class="g-cs-summary">${pfList.length} lỗi ngữ pháp kinh điển khiến thí sinh IELTS Writing &amp; Speaking bị kẹt ở Band 6.0–6.5.</p>
+          <div style="overflow-x:auto;"><table class="g-pitfall-table"><thead><tr><th>Chủ điểm lỗi</th><th>Quy tắc vàng</th><th>Sai &rarr; Đúng</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      } else {
+        const cs = sidecar.cheatSheets[key] || sidecar.cheatSheets[units[0]];
+        const nodesHtml = (cs.nodes || []).map(n => `
+          <div class="g-cs-node">
+            <h4>${svgIcon("sparkle", 13)}<span>${n.group}</span></h4>
+            <ul>${(n.formulas || []).map(f => `<li>${f}</li>`).join("")}</ul>
+          </div>`).join("");
+        bodyHtml = `<p class="g-cs-summary"><strong>${cs.shortTitle}:</strong> ${cs.summary}</p><div class="g-cs-grid">${nodesHtml}</div>`;
+      }
+
+      host.innerHTML = `<div class="g-cs-panel">
+        <div class="g-cs-head">
+          <div class="g-cs-title">${svgIcon("layers", 15)}<span>Cheat Sheet / Mind Map Ngữ pháp IELTS</span></div>
+          <button type="button" class="btn btn-done" style="padding:4px 10px;font-size:12px;" onclick="toggleCheatSheetPanel(false)">${svgIcon("close", 13)}<span>Đóng</span></button>
+        </div>
+        <div class="g-cs-tabs">${tabsHtml}</div>
+        ${bodyHtml}
+      </div>`;
+    }
+    window.renderCheatSheetContent = renderCheatSheetContent;
+    window.toggleCheatSheetPanel = function(forceOpen, tabKey) {
+      const modal = document.getElementById("cheatSheetModal");
+      const btn = document.getElementById("btnToggleCheatSheet");
+      const topBtn = document.getElementById("btnTopbarCheatSheet");
+      if (!modal) return;
+      const isOpen = modal.classList.contains("open");
+      const shouldOpen = typeof forceOpen === "boolean" ? forceOpen : !isOpen;
+      if (shouldOpen) {
+        renderCheatSheetContent(tabKey);
+        modal.classList.add("open");
+        document.body.style.overflow = "hidden";
+        if (btn) btn.classList.add("active");
+        if (topBtn) topBtn.classList.add("active");
+      } else {
+        modal.classList.remove("open");
+        document.body.style.overflow = "";
+        if (btn) btn.classList.remove("active");
+        if (topBtn) topBtn.classList.remove("active");
+      }
+    };
+    window.openUnitCheatSheet = function(unitTitle) {
+      window.toggleMenu(false);
+      window.toggleCheatSheetPanel(true, unitTitle);
+    };
+    (function bindCheatSheetModalEvents() {
+      const modal = document.getElementById("cheatSheetModal");
+      if (modal) {
+        modal.addEventListener("click", function(e) {
+          if (e.target === modal) window.toggleCheatSheetPanel(false);
+        });
+      }
+      document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") {
+          const m = document.getElementById("cheatSheetModal");
+          if (m && m.classList.contains("open")) window.toggleCheatSheetPanel(false);
+        }
+      });
+    })();
+
+    window.togglePdf = function() {
+      const wrap = document.getElementById("pdfWrapper");
+      const frame = document.getElementById("pdfFrame");
+      const btn = document.getElementById("btnTogglePdf");
+      if (!wrap || !frame) return;
+      const isHidden = (wrap.style.display === "none" || !wrap.style.display);
+      if (isHidden) {
+        wrap.style.display = "block";
+        const isMobileFrameHidden = window.innerWidth <= 1024 || window.getComputedStyle(frame).display === "none" || (window.matchMedia && window.matchMedia("(pointer: coarse)").matches);
+        if (!isMobileFrameHidden && (!frame.src || frame.src === "about:blank" || frame.src === window.location.href)) {
+          const ds = frame.getAttribute("data-src");
+          if (ds) frame.src = ds;
+        }
+        if (btn) btn.innerHTML = svgIcon("layers", 14) + "<span>Ẩn Slide PDF</span>";
+        try { wrap.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); } catch(e) {}
+      } else {
+        wrap.style.display = "none";
+        if (btn) btn.innerHTML = svgIcon("layers", 14) + "<span>Xem Slide PDF</span>";
+      }
+    };
+
+    let grammarSearchTimer = null;
+    window.clearGrammarSearch = function () {
+      searchInput.value = "";
+      currentTierFilter = "ALL";
+      currentSkillFilter = "ALL";
+      if (window.S4UI && typeof window.S4UI.syncSearchClear === "function") window.S4UI.syncSearchClear(searchInput);
+      try { searchInput.focus({ preventScroll: true }); } catch (e) {}
+      renderSidebar("");
+    };
+    if (window.S4UI && typeof window.S4UI.bindSearchBar === "function") {
+      window.S4UI.bindSearchBar({
+        input: searchInput,
+        clearBtn: "searchInput_clear",
+        searchBtn: "searchInput_btn",
+        delay: 180,
+        onSearch: (val) => { clearTimeout(grammarSearchTimer); renderSidebar(val); }
+      });
+    } else {
+      searchInput.oninput = () => {
+        clearTimeout(grammarSearchTimer);
+        grammarSearchTimer = setTimeout(() => renderSidebar(searchInput.value), 180);
+      };
+    }
+    let initialGrammarQ = "";
+    try {
+      const sp = new URLSearchParams(window.location.search);
+      const reqId = (sp.get("id") || "").trim();
+      if (reqId) {
+        const found = ITEMS.find(x => x.id === reqId);
+        if (found) {
+          activeId = found.id;
+          try { localStorage.setItem("s4_grammar_last", found.id); } catch (e) {}
+          openSections.add(found.unitTitle + "||" + found.sectionName);
+        }
+      }
+      const reqQ = (sp.get("q") || "").trim();
+      if (reqQ) {
+        initialGrammarQ = reqQ;
+        searchInput.value = reqQ;
+        if (window.S4UI && typeof window.S4UI.syncSearchClear === "function") window.S4UI.syncSearchClear(searchInput);
+      }
+    } catch (e) {}
+    renderSidebar(initialGrammarQ);
+    if (activeId) selectItem(activeId);
+  </script>
+  <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
+</body>
+</html>

@@ -1,0 +1,1448 @@
+<!DOCTYPE html>
+<html lang="vi" data-glass-tier="portal" data-course="ielts">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" id="metaThemeColor" content="#0d1813">
+  <script>
+  (function () {
+    try {
+      var s = localStorage.getItem("s4_theme_style");
+      if (s === null) { s = "ghibli"; localStorage.setItem("s4_theme_style", "ghibli"); }
+      var d = localStorage.getItem("s4_vocab_dark");
+      if (d === null) { d = "1"; localStorage.setItem("s4_vocab_dark", "1"); }
+      var isDark = !(d === "0" || d === "false");
+      var cl = document.documentElement.classList;
+      if (s === "ghibli") cl.add("theme-ghibli"); else cl.remove("theme-ghibli");
+      if (isDark) cl.add("dark"); else cl.remove("dark");
+      var mt = document.getElementById("metaThemeColor");
+      if (mt) mt.setAttribute("content", isDark ? (s === "ghibli" ? "#0d1813" : "#0b1120") : (s === "ghibli" ? "#efe8d5" : "#eaf1fb"));
+      function syncSafeTop() {
+        var ua = navigator.userAgent || "";
+        var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var isPortrait = window.innerHeight >= window.innerWidth;
+        var maxDim = Math.max(window.screen.height || 0, window.screen.width || 0);
+        var isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || (isIOS && isPortrait && Math.abs(window.innerHeight - maxDim) < 28);
+        document.documentElement.style.setProperty("--s4-safe-top", (isIOS && isStandalone && isPortrait) ? (maxDim >= 812 ? "50px" : "24px") : "0px");
+      }
+      syncSafeTop();
+      window.addEventListener("resize", syncSafeTop);
+      window.addEventListener("orientationchange", function () { setTimeout(syncSafeTop, 80); });
+    } catch (e) {}
+  })();
+  </script>
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LinguaPath">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <title>LinguaPath — Nền tảng Tự học Đa ngôn ngữ</title>
+  <link rel="prefetch" href="ielts/listening/data/listening_manifest.js">
+  <link rel="prefetch" href="ielts/reading/data/reading_manifest.js">
+  <link rel="stylesheet" href="assets/s4-ui.css?v=71">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="assets/ghibli/ghibli-theme.css?v=32">
+
+  <style>
+    @media (prefers-reduced-motion: no-preference) {
+      @view-transition { navigation: auto; }
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      overscroll-behavior-x: none;
+      touch-action: pan-y;
+      min-height: 100vh;
+      background: transparent !important;
+      color: var(--lg-ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    html.theme-ghibli, html.theme-ghibli body {
+      font-family: 'Quicksand', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
+    }
+
+    /* Tích hợp #s4UserTopBar của auth.js vào thẳng 1 hàng .lp-topbar */
+    #s4UserTopBar {
+      position: static !important;
+      top: auto !important;
+      width: auto !important;
+      max-width: none !important;
+      padding: 0 !important;
+      margin: 0 !important;
+      background: transparent !important;
+      backdrop-filter: none !important;
+      -webkit-backdrop-filter: none !important;
+      border: none !important;
+      box-shadow: none !important;
+      display: inline-flex !important;
+      align-items: center;
+      gap: 6px;
+      flex: 0 1 auto;
+      min-width: 0;
+      z-index: auto !important;
+    }
+    #s4UserTopBar:not(:has(.s4-profile-trigger)) .s4-user-left {
+      display: none !important;
+    }
+    #s4UserTopBar .s4-user-left {
+      flex: 0 1 auto !important;
+      min-width: 0;
+      gap: 6px;
+    }
+    #s4UserTopBar .s4-user-right {
+      display: inline-flex !important;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    #s4UserTopBar .s4-profile-trigger {
+      height: 36px;
+      padding: 0 10px 0 4px;
+      border-radius: 999px;
+      background: var(--lg-wash) !important;
+      border: 1px solid var(--lg-hairline) !important;
+      color: var(--lg-ink) !important;
+      max-width: 155px;
+      font-size: 12.5px;
+    }
+    #s4UserTopBar .s4-top-btn {
+      height: 36px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--lg-wash) !important;
+      border: 1px solid var(--lg-hairline) !important;
+      color: var(--lg-ink) !important;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      font-size: 12.5px;
+      font-weight: 800;
+      line-height: 1;
+      text-shadow: none;
+    }
+    #s4UserTopBar .s4-top-btn:hover {
+      background: var(--lg-wash-hover) !important;
+      border-color: var(--lg-accent) !important;
+    }
+    #s4UserTopBar .s4-top-btn.donate {
+      background: var(--lg-rose-soft) !important;
+      color: var(--lg-rose) !important;
+      border-color: rgba(225, 29, 72, 0.24) !important;
+      box-shadow: none !important;
+    }
+    #s4UserTopBar .s4-top-btn.gold {
+      background: var(--lg-amber-soft) !important;
+      color: var(--lg-amber) !important;
+      border-color: rgba(217, 119, 6, 0.28) !important;
+    }
+
+    .lp-brand-logo {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.16);
+      flex-shrink: 0;
+      object-fit: cover;
+    }
+    .lp-gs-kbd {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 5px;
+      border-radius: 5px;
+      background: var(--lg-seg-track);
+      color: var(--lg-ink-sub);
+      line-height: 1.1;
+    }
+
+    .sec-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.55px;
+      color: var(--lg-ink);
+      margin: 18px 0 10px 0;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--lg-surface-strong);
+      backdrop-filter: var(--lg-blur);
+      -webkit-backdrop-filter: var(--lg-blur);
+      border: 1px solid var(--lg-hairline);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .sec-title svg { color: var(--lg-accent); flex-shrink: 0; }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    #viewPortal .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .course-card {
+      border-radius: 24px !important;
+      padding: 18px;
+      text-decoration: none;
+      color: var(--lg-ink);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s ease, border-color 0.2s ease;
+      position: relative;
+      overflow: hidden;
+      min-width: 0;
+      cursor: pointer;
+    }
+    .course-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--lg-accent) !important;
+    }
+    .course-card:active { transform: scale(0.985); }
+    .course-card.locked { opacity: 0.84; }
+    .course-card.roadmap-featured {
+      border-color: rgba(37, 99, 235, 0.38) !important;
+      margin-bottom: 16px;
+    }
+    html.theme-ghibli .course-card.roadmap-featured {
+      border-color: rgba(45, 106, 79, 0.42) !important;
+    }
+    html.dark .course-card.roadmap-featured {
+      border-color: rgba(96, 165, 250, 0.36) !important;
+    }
+    html.theme-ghibli.dark .course-card.roadmap-featured {
+      border-color: rgba(82, 183, 136, 0.42) !important;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 13px;
+      min-width: 0;
+    }
+    .card-top > div:not(.card-icon) { min-width: 0; flex: 1; }
+    .card-icon {
+      width: 46px;
+      height: 46px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .card-icon.tone-blue { background: rgba(37, 99, 235, 0.14); color: #1d4ed8; }
+    .card-icon.tone-red { background: rgba(220, 38, 38, 0.14); color: #dc2626; }
+    .card-icon.tone-amber { background: rgba(217, 119, 6, 0.14); color: #b45309; }
+    .card-icon.tone-crimson { background: rgba(185, 28, 28, 0.14); color: #b91c1c; }
+    .card-icon.tone-teal { background: rgba(13, 148, 136, 0.14); color: #0f766e; }
+    .card-icon.tone-green { background: rgba(21, 128, 61, 0.14); color: #15803d; }
+    .card-icon.tone-purple { background: rgba(126, 34, 206, 0.14); color: #7e22ce; }
+    .card-icon.tone-rose { background: rgba(225, 29, 72, 0.14); color: #be123c; }
+    html.dark .card-icon.tone-blue { background: rgba(59, 130, 246, 0.22); color: #93c5fd; }
+    html.dark .card-icon.tone-red { background: rgba(239, 68, 68, 0.22); color: #fca5a5; }
+    html.dark .card-icon.tone-amber { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+    html.dark .card-icon.tone-crimson { background: rgba(248, 113, 113, 0.22); color: #fca5a5; }
+    html.dark .card-icon.tone-teal { background: rgba(20, 184, 166, 0.22); color: #5eead4; }
+    html.dark .card-icon.tone-green { background: rgba(34, 197, 94, 0.22); color: #86efac; }
+    html.dark .card-icon.tone-purple { background: rgba(168, 85, 247, 0.22); color: #d8b4fe; }
+    html.dark .card-icon.tone-rose { background: rgba(244, 63, 94, 0.22); color: #fda4af; }
+
+    .card-tag {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.25px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      margin-bottom: 5px;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .tag-blue { background: rgba(37, 99, 235, 0.13); color: #1d4ed8; }
+    .tag-red { background: rgba(220, 38, 38, 0.13); color: #dc2626; }
+    .tag-amber { background: rgba(217, 119, 6, 0.14); color: #b45309; }
+    .tag-crimson { background: rgba(185, 28, 28, 0.13); color: #b91c1c; }
+    .tag-teal { background: rgba(13, 148, 136, 0.13); color: #0f766e; }
+    .tag-green { background: rgba(21, 128, 61, 0.13); color: #15803d; }
+    .tag-purple { background: rgba(126, 34, 206, 0.13); color: #7e22ce; }
+    .tag-rose { background: rgba(225, 29, 72, 0.13); color: #be123c; }
+    html.dark .tag-blue { background: rgba(59, 130, 246, 0.20); color: #93c5fd; }
+    html.dark .tag-red { background: rgba(239, 68, 68, 0.20); color: #fca5a5; }
+    html.dark .tag-amber { background: rgba(245, 158, 11, 0.20); color: #fcd34d; }
+    html.dark .tag-crimson { background: rgba(248, 113, 113, 0.20); color: #fca5a5; }
+    html.dark .tag-teal { background: rgba(20, 184, 166, 0.20); color: #5eead4; }
+    html.dark .tag-green { background: rgba(34, 197, 94, 0.20); color: #86efac; }
+    html.dark .tag-purple { background: rgba(168, 85, 247, 0.20); color: #d8b4fe; }
+    html.dark .tag-rose { background: rgba(244, 63, 94, 0.20); color: #fda4af; }
+
+    .card-title {
+      font-size: 16.5px;
+      font-weight: 800;
+      margin: 0 0 4px 0;
+      color: var(--lg-ink);
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--lg-ink-sub);
+      line-height: 1.42;
+      margin: 0;
+    }
+    .card-footer {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--lg-divider);
+    }
+    .prog-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--lg-ink-muted);
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+    .prog-row > span:first-child {
+      min-width: 0;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .prog-cta {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      flex-shrink: 0;
+      font-weight: 800;
+    }
+
+    .lp-backup-bar {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-top: 24px;
+    }
+    .lp-backup-bar .lp-ghost-btn {
+      padding: 7px 14px;
+      font-size: 12.5px;
+      background: var(--lg-surface);
+      backdrop-filter: var(--lg-blur);
+      -webkit-backdrop-filter: var(--lg-blur);
+    }
+    .lp-backup-bar .lp-ghost-btn.danger {
+      color: var(--lg-rose);
+      border-color: rgba(225, 29, 72, 0.28);
+    }
+
+    .lp-offline-drawer {
+      margin-top: 22px;
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .lp-offline-sum {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 15px;
+      cursor: pointer;
+      user-select: none;
+    }
+    .lp-offline-sum::-webkit-details-marker { display: none; }
+    .lp-offline-sum-left {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      min-width: 0;
+    }
+    .lp-offline-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(13, 148, 136, 0.13);
+      color: #0d9488;
+    }
+    html.dark .lp-offline-ico {
+      background: rgba(45, 212, 191, 0.15);
+      color: #2dd4bf;
+    }
+    .lp-offline-head-txt { min-width: 0; }
+    .lp-offline-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--lg-ink);
+      line-height: 1.25;
+    }
+    .lp-offline-sub {
+      font-size: 12px;
+      color: var(--lg-ink-muted);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+    .lp-offline-chev {
+      color: var(--lg-ink-muted);
+      flex-shrink: 0;
+      transition: transform 0.2s ease;
+    }
+    .lp-offline-drawer[open] .lp-offline-chev {
+      transform: rotate(180deg);
+    }
+    .lp-offline-body {
+      padding: 0 15px 12px;
+      border-top: 1px solid var(--lg-divider);
+    }
+    .lp-offline-note {
+      font-size: 12px;
+      color: var(--lg-ink-sub);
+      line-height: 1.45;
+      margin: 10px 0 6px;
+    }
+    .lp-offline-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px 14px;
+    }
+    .lp-offline-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 0;
+      border-top: 1px solid var(--lg-divider);
+    }
+    .lp-offline-meta { min-width: 0; flex: 1; }
+    .lp-offline-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--lg-ink);
+      line-height: 1.3;
+    }
+    .lp-offline-status {
+      display: block;
+      font-size: 11.5px;
+      color: var(--lg-ink-muted);
+      line-height: 1.35;
+      margin-top: 2px;
+    }
+    .lp-offline-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--lg-divider);
+      background: rgba(255, 255, 255, 0.36);
+      color: var(--lg-ink);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 700;
+      white-space: nowrap;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+    }
+    html.dark .lp-offline-btn {
+      background: rgba(255, 255, 255, 0.07);
+    }
+    .lp-offline-btn:hover:not(:disabled) {
+      border-color: rgba(13, 148, 136, 0.45);
+      background: rgba(13, 148, 136, 0.12);
+    }
+    .lp-offline-btn.is-ready {
+      color: #0d9488;
+      border-color: rgba(13, 148, 136, 0.38);
+      background: rgba(13, 148, 136, 0.1);
+    }
+    html.dark .lp-offline-btn.is-ready {
+      color: #2dd4bf;
+      border-color: rgba(45, 212, 191, 0.35);
+      background: rgba(45, 212, 191, 0.12);
+    }
+    .lp-offline-btn:disabled { opacity: 0.6; cursor: wait; }
+
+    @keyframes layerFadeUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .view-layer { display: none; }
+    .view-layer.active { display: block; animation: layerFadeUp 0.24s cubic-bezier(0.22, 1, 0.36, 1); }
+
+    @media (max-width: 720px) {
+      .lp-gs-lbl, .lp-gs-kbd { display: none !important; }
+      #s4UserTopBar .s4-top-btn.donate,
+      #s4UserTopBar .s4-top-btn[onclick*="openInstallModal"] {
+        font-size: 0 !important;
+        gap: 0 !important;
+        width: 34px;
+        min-width: 34px;
+        padding: 0 !important;
+      }
+      #s4UserTopBar .s4-role-badge { display: none !important; }
+      #s4UserTopBar .s4-profile-trigger { max-width: 112px; padding: 0 8px 0 4px; }
+    }
+    @media (max-width: 580px) {
+      .lp-shell {
+        padding:
+          calc(8px + var(--s4-safe-top, 0px))
+          calc(8px + env(safe-area-inset-right, 0px))
+          calc(78px + env(safe-area-inset-bottom, 0px))
+          calc(8px + env(safe-area-inset-left, 0px));
+      }
+      .lp-topbar { gap: 6px; padding: 6px 8px; border-radius: 18px; min-height: 46px; }
+      .lp-top-left { gap: 5px; min-width: 0; overflow: hidden; }
+      .lp-brand { gap: 6px; min-width: 0; flex: 0 1 auto; overflow: hidden; }
+      .lp-top-actions { gap: 4px; min-width: 0; flex-shrink: 0; }
+      .lp-brand-logo { width: 26px; height: 26px; border-radius: 8px; }
+      .lp-brand-title { font-size: 14px; letter-spacing: -0.25px; overflow: hidden; text-overflow: ellipsis; }
+      .lp-back-pill { height: 30px; padding: 0 8px; font-size: 11.5px; gap: 3px; }
+      .lp-icon-btn { height: 30px; min-width: 30px; width: 30px; padding: 0; }
+      #s4UserTopBar { gap: 4px; min-width: 0; }
+      #s4UserTopBar .s4-user-right { gap: 4px; }
+      #s4UserTopBar .s4-top-btn { height: 30px; padding: 0 8px; font-size: 11.5px; gap: 4px; }
+      #s4UserTopBar .s4-top-btn.donate,
+      #s4UserTopBar .s4-top-btn[onclick*="openInstallModal"] {
+        width: 30px;
+        min-width: 30px;
+      }
+      #s4UserTopBar .s4-top-btn.gold { display: none !important; }
+      #s4UserTopBar .s4-profile-trigger { height: 30px; max-width: 86px; padding: 0 6px 0 3px; font-size: 11.5px; }
+      body.in-ielts-view .lp-brand-logo { display: none; }
+      body.in-ielts-view .lp-brand-title { font-size: 14px; }
+      body.in-ielts-view #s4UserTopBar .s4-top-btn[onclick*="openInstallModal"] { display: none !important; }
+      body.in-ielts-view #s4UserTopBar:has(.s4-profile-trigger) .s4-top-btn.donate { display: none !important; }
+      .grid, #viewPortal .grid { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+      .course-card { padding: 15px; border-radius: 20px !important; }
+      .lp-offline-list { grid-template-columns: minmax(0, 1fr); gap: 0; }
+      .lp-offline-sum { padding: 11px 13px; }
+      .lp-offline-body { padding: 0 13px 10px; }
+    }
+    @media (max-width: 440px) {
+      #s4UserTopBar .s4-profile-trigger {
+        width: 30px !important;
+        min-width: 30px !important;
+        max-width: 30px !important;
+        padding: 0 !important;
+        justify-content: center;
+      }
+      #s4UserTopBar .s4-profile-name { display: none !important; }
+      #s4UserTopBar #s4MenuToggle {
+        width: 30px !important;
+        min-width: 30px !important;
+        padding: 0 !important;
+        font-size: 0 !important;
+        gap: 0 !important;
+      }
+      #s4UserTopBar #s4MenuToggle svg:last-of-type { display: none !important; }
+    }
+    @media (max-width: 375px) {
+      #s4UserTopBar .s4-top-btn[onclick*="openInstallModal"] { display: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="ghibliBackdropLayer" class="ghibli-backdrop-layer"></div>
+  <div class="lp-aurora-layer" aria-hidden="true"></div>
+
+  <div class="lp-shell">
+    <header class="lp-topbar lp-glass">
+      <div class="lp-top-left">
+        <button type="button" class="lp-back-pill" id="btnBackPortal" style="display:none;" onclick="openPortal()" title="Về tất cả khóa học">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>Khóa học</span>
+        </button>
+        <div class="lp-brand">
+          <img class="lp-brand-logo" src="icon-192.png" alt="LinguaPath">
+          <div class="lp-brand-text">
+            <h1 class="lp-brand-title" id="heroTitle">LinguaPath</h1>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-top-actions">
+        <button type="button" class="lp-icon-btn lp-gs-trigger" id="btnGlobalSearch" onclick="window.openGlobalSearchModal && window.openGlobalSearchModal()" title="Tra cứu toàn cục (Ctrl+K)" aria-label="Tra cứu toàn cục">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          <span class="lp-gs-lbl">Tra cứu</span>
+          <kbd class="lp-gs-kbd">Ctrl+K</kbd>
+        </button>
+        <div id="s4UserTopBar"></div>
+        <button type="button" class="lp-icon-btn" id="homeDarkBtn" data-lp-theme-toggle="1" title="Đổi giao diện Sáng/Tối" aria-label="Đổi giao diện Sáng/Tối"></button>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         TẦNG 1: TRANG ĐẦU TIÊN - DANH SÁCH KHÓA HỌC LỚN
+         ===================================================================== -->
+    <div id="viewPortal" class="view-layer active">
+      <div class="sec-title" style="margin-top:4px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+        <span>Khóa học</span>
+      </div>
+      <div class="grid">
+        <!-- 1. KHÓA HỌC IELTS -->
+        <a class="course-card lp-glass" href="#ielts" onclick="event.preventDefault();openCourse('ielts')">
+          <div class="card-top">
+            <div class="card-icon tone-blue" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+            </div>
+            <div>
+              <span class="card-tag tag-blue">IELTS • 6 PHÂN HỆ</span>
+              <h3 class="card-title">IELTS</h3>
+              <p class="card-desc">16,565 từ SRS, 156 bài ngữ pháp &amp; phòng thi CBT.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="prog-row">
+              <span id="portalIeltsSummary">Tiến độ: 0%</span>
+              <span class="prog-cta" style="color:var(--lg-accent);">Vào học <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            </div>
+            <div class="lp-prog-bar"><div class="lp-prog-fill" id="portalIeltsBar" style="width:0%;background:#2563eb;"></div></div>
+          </div>
+        </a>
+
+        <!-- 2. KHÓA HỌC TED TALKS -->
+        <a class="course-card lp-glass" href="tedtalks/index.html">
+          <div class="card-top">
+            <div class="card-icon tone-red" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="3"/><polygon points="10 9 15 12 10 15 10 9"/></svg>
+            </div>
+            <div>
+              <span class="card-tag tag-red">202 VIDEO SONG NGỮ</span>
+              <h3 class="card-title">TED Talks</h3>
+              <p class="card-desc">Dictation, phụ đề Anh–Việt &amp; luyện nói Shadowing.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="prog-row">
+              <span id="portalTedSummary">Tiến độ: 0% (0/202 bài)</span>
+              <span class="prog-cta" style="color:#dc2626;">Vào học <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            </div>
+            <div class="lp-prog-bar"><div class="lp-prog-fill" id="portalTedBar" style="width:0%;background:#dc2626;"></div></div>
+          </div>
+        </a>
+
+        <!-- 3. KHÓA HỌC TOEIC -->
+        <a class="course-card lp-glass" href="toeic/index.html">
+          <div class="card-top">
+            <div class="card-icon tone-amber" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect width="20" height="14" x="2" y="7" rx="2" ry="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            </div>
+            <div>
+              <span class="card-tag tag-amber">TOEIC 0–990 • 3,470 TỪ SRS</span>
+              <h3 class="card-title">TOEIC</h3>
+              <p class="card-desc">Lộ trình 0 → 990, từ vựng SRS, Nghe–Đọc ETS &amp; Speaking–Writing 0–200.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="prog-row">
+              <span id="portalToeicSummary">Tiến độ: 0% (0 từ • 0/210 bài)</span>
+              <span class="prog-cta" style="color:#d97706;">Vào học <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            </div>
+            <div class="lp-prog-bar"><div class="lp-prog-fill" id="portalToeicBar" style="width:0%;background:#d97706;"></div></div>
+          </div>
+        </a>
+
+        <!-- 4. KHÓA HỌC HSK -->
+        <a class="course-card lp-glass" href="hsk/index.html">
+          <div class="card-top">
+            <div class="card-icon tone-crimson" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M12 3v18"/><path d="M7 11h10v7H7z"/></svg>
+            </div>
+            <div>
+              <span class="card-tag tag-crimson">HSK 1–6 &amp; 3.0 • 5,212 TỪ SRS</span>
+              <h3 class="card-title">HSK</h3>
+              <p class="card-desc">Bài giảng Pinyin → HSK 6, SRS Hán–Việt &amp; Mock.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="prog-row">
+              <span id="portalHskSummary">Tiến độ: 0% (0 từ • 0/976 bài)</span>
+              <span class="prog-cta" style="color:#dc2626;">Vào học <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            </div>
+            <div class="lp-prog-bar"><div class="lp-prog-fill" id="portalHskBar" style="width:0%;background:#dc2626;"></div></div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         TẦNG 2: KHÓA HỌC IELTS CHÍNH
+         ===================================================================== -->
+    <div id="viewCourse_ielts" class="view-layer">
+      <div class="lp-summary-strip lp-glass" aria-label="Thống kê tiến độ IELTS">
+        <div class="lp-sum-cell">
+          <div class="lp-sum-num" id="statVocabLearned">0 / 16,565</div>
+          <div class="lp-sum-lbl" id="statVocabLabel">Từ vựng SRS đã học</div>
+        </div>
+        <a class="lp-sum-cell clickable" id="statDueLink" href="ielts/vocab/index.html?topic=ALL_DUE&amp;from=roadmap" title="Mở ôn tập các từ SRS đến hạn">
+          <div class="lp-sum-num is-due" id="statVocabDue">0</div>
+          <div class="lp-sum-lbl" id="statDueLabel">Từ cần ôn hôm nay</div>
+        </a>
+        <div class="lp-sum-cell">
+          <div class="lp-sum-num is-stage" id="statGrammarDone">0 / 5,609</div>
+          <div class="lp-sum-lbl" id="statLessonsLabel">Bài học hoàn thành</div>
+        </div>
+      </div>
+
+      <div class="sec-title" style="margin-top:4px;">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        <span>Lộ trình đề xuất</span>
+      </div>
+      <a class="course-card lp-glass roadmap-featured" href="ielts/roadmap/index.html">
+        <div class="card-top">
+          <div class="card-icon tone-blue" aria-hidden="true">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+          </div>
+          <div>
+            <span class="card-tag tag-blue" id="ieltsRoadmapStageTag">MỐC 0 (A0) + 5 MỐC ACADEMIC</span>
+            <h3 class="card-title">Lộ Trình Học IELTS Academic Từng Bước</h3>
+            <p class="card-desc">Bắt đầu từ số 0 (Pre-IELTS A0–A2) hoặc thẳng IELTS 3.5 → 8.0+.</p>
+          </div>
+        </div>
+        <div class="card-footer">
+          <div class="prog-row">
+            <span id="ieltsRoadmapSummary">Tiến độ lộ trình: 0% • Đang ở Mốc 1</span>
+            <span class="prog-cta" style="color:var(--lg-accent);">Mở lộ trình <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+          </div>
+          <div class="lp-prog-bar"><div class="lp-prog-fill" id="ieltsRoadmapBar" style="width:0%;background:linear-gradient(90deg,#2563eb,#0d9488);"></div></div>
+        </div>
+      </a>
+
+      <div class="sec-title">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>Nền tảng</span>
+      </div>
+      <div class="grid">
+        <a class="course-card lp-glass" href="ielts/foundation/index.html">
+          <div class="card-top">
+            <div class="card-icon tone-teal" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-9"/><path d="M15.14 8.86a4.5 4.5 0 0 1 6.36 0 4.5 4.5 0 0 1-6.36 6.36L12 12l3.14-3.14Z"/><path d="M8.86 8.86a4.5 4.5 0 0 0-6.36 0 4.5 4.5 0 0 0 6.36 6.36L12 12 8.86 8.86Z"/></svg>
+            </div>
+            <div>
+              <span class="card-tag tag-teal">MỐC 0 • A0 → A2 • 64 TỪ SRS</span>
+              <h3 class="card-title">Nhập môn Tiếng Anh</h3>
+              <p class="card-desc">4 cụm hội thoại nghe chậm, ghép câu đơn &amp; bài kiểm tra trước IELTS.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="prog-row">
+              <span id="foundationPctText">Đã xong: 0/5 mục (0%)</span>
+              <span class="prog-cta" style="color:#0d9488;">Vào học <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            </div>
+            <div class="lp-prog-bar"><div class="lp-prog-fill" id="foundationProgFill" style="width:0%;background:#0d9488;"></div></div>
+          </div>
+        </a>
+
+        <a class="course-card lp-glass" href="ielts/vocab/index.html">
+          <div class="card-top">
+            <div class="card-icon tone-blue" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg>
+            </div>
+            <div>
+              <span class="card-tag tag-blue">26 CHỦ ĐỀ • 2,206 TỪ</span>
+              <h3 class="card-title">IELTS Vocabulary</h3>
+              <p class="card-desc">Flashcard SRS 4 chế độ, ảnh minh họa &amp; phát âm UK/US.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="prog-row">
+              <span id="vocabPctText">Đã học: 0/2,206 từ SRS (0%)</span>
+              <span class="prog-cta" style="color:#2563eb;">Vào học <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            </div>
+            <div class="lp-prog-bar"><div class="lp-prog-fill" id="vocabProgFill" style="width:0%;background:#2563eb;"></div></div>
+          </div>
+        </a>
+
+        <a class="course-card lp-glass" href="ielts/grammar/index.html">
+          <div class="card-top">
+            <div class="card-icon tone-teal" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/></svg>
+            </div>
+            <div>
+              <span class="card-tag tag-teal">5 TẦNG • 156 BÀI</span>
+              <h3 class="card-title">IELTS Grammar</h3>
+              <p class="card-desc">Video bài giảng, Slide PDF &amp; bài tập tự chấm.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="prog-row">
+              <span id="grammarPctText">Đã học: 0/156 bài (0%)</span>
+              <span class="prog-cta" style="color:#0d9488;">Vào học <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            </div>
+            <div class="lp-prog-bar"><div class="lp-prog-fill" id="grammarProgFill" style="width:0%;background:#0d9488;"></div></div>
+          </div>
+        </a>
+      </div>
+
+      <div class="sec-title">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/></svg>
+        <span>4 Kỹ Năng</span>
+      </div>
+      <div class="grid">
+        <a class="course-card lp-glass" href="ielts/listening/index.html">
+          <div class="card-top">
+            <div class="card-icon tone-amber" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3Z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3Z"/></svg>
+            </div>
+            <div>
+              <span class="card-tag tag-amber">1,482 BÀI • 2,176 TỪ SRS</span>
+              <h3 class="card-title">IELTS Intensive Listening</h3>
+              <p class="card-desc">Từ vựng SRS, 670 Dictation, 775 video &amp; 133 đề CBT.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="prog-row">
+              <span id="listeningPctText">Đã học: 0/1,482 bài • 0/2,176 từ SRS</span>
+              <span class="prog-cta" style="color:#d97706;">Vào học <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            </div>
+            <div class="lp-prog-bar"><div class="lp-prog-fill" id="listeningProgFill" style="width:0%;background:#d97706;"></div></div>
+          </div>
+        </a>
+
+        <a class="course-card lp-glass" href="ielts/reading/index.html">
+          <div class="card-top">
+            <div class="card-icon tone-green" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+            </div>
+            <div>
+              <span class="card-tag tag-green">1,220 BÀI • 2,969 TỪ SRS</span>
+              <h3 class="card-title">IELTS Intensive Reading</h3>
+              <p class="card-desc">Từ vựng SRS, 318 bài đọc song ngữ &amp; 184 đề CBT.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="prog-row">
+              <span id="readingPctText">Đã học: 0/1,220 bài • 0/2,969 từ SRS</span>
+              <span class="prog-cta" style="color:#15803d;">Vào học <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            </div>
+            <div class="lp-prog-bar"><div class="lp-prog-fill" id="readingProgFill" style="width:0%;background:#15803d;"></div></div>
+          </div>
+        </a>
+
+        <a class="course-card lp-glass" href="ielts/writing/index.html">
+          <div class="card-top">
+            <div class="card-icon tone-purple" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            </div>
+            <div>
+              <span class="card-tag tag-purple">261 BÀI • 1,183 ĐỀ CBT</span>
+              <h3 class="card-title">IELTS Intensive Writing</h3>
+              <p class="card-desc">Bài giảng, bài mẫu Simon 8.0+ &amp; phòng thi CBT AI.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="prog-row">
+              <span id="writingPctText">Đã học: 0/261 bài (0%)</span>
+              <span class="prog-cta" style="color:#7e22ce;">Vào học <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            </div>
+            <div class="lp-prog-bar"><div class="lp-prog-fill" id="writingProgFill" style="width:0%;background:#7e22ce;"></div></div>
+          </div>
+        </a>
+
+        <a class="course-card lp-glass" href="ielts/speaking/index.html">
+          <div class="card-top">
+            <div class="card-icon tone-rose" aria-hidden="true">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            </div>
+            <div>
+              <span class="card-tag tag-rose">2,490 BÀI • 9,214 TỪ SRS</span>
+              <h3 class="card-title">IELTS Intensive Speaking</h3>
+              <p class="card-desc">Phát âm IPA, Part 1–2–3, 1,084 đề CBT &amp; ghi âm AI.</p>
+            </div>
+          </div>
+          <div class="card-footer">
+            <div class="prog-row">
+              <span id="speakingPctText">Đã học: 0/2,490 bài • 0/9,214 từ SRS</span>
+              <span class="prog-cta" style="color:#e11d48;">Vào học <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg></span>
+            </div>
+            <div class="lp-prog-bar"><div class="lp-prog-fill" id="speakingProgFill" style="width:0%;background:#e11d48;"></div></div>
+          </div>
+        </a>
+      </div>
+    </div>
+
+    <details id="lpOfflineDrawer" class="lp-offline-drawer lp-glass">
+      <summary class="lp-offline-sum">
+        <span class="lp-offline-sum-left">
+          <span class="lp-offline-ico" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 13v8"/><path d="m8 17 4 4 4-4"/><path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/></svg>
+          </span>
+          <span class="lp-offline-head-txt">
+            <span class="lp-offline-title" style="display:block;">Gói học ngoại tuyến (Offline)</span>
+            <span class="lp-offline-sub" style="display:block;">Tải sẵn bài giảng, bài tập và transcript để mở khi không có mạng</span>
+          </span>
+        </span>
+        <svg class="lp-offline-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+      </summary>
+      <div class="lp-offline-body">
+        <p class="lp-offline-note">Các gói chỉ lưu học liệu chữ và bài tập cục bộ. File âm thanh ngoài (mp3/video) có thể vẫn cần kết nối mạng.</p>
+        <div class="lp-offline-list">
+          <div class="lp-offline-row" data-offline-item>
+            <div class="lp-offline-meta">
+              <div class="lp-offline-name">IELTS Mốc 0 (Foundation)</div>
+              <span class="lp-offline-status" data-offline-status role="status">4 cụm hội thoại A0–A2 &amp; Nghe nhập môn</span>
+            </div>
+            <button type="button" class="lp-offline-btn" data-offline-compact="1" data-offline-pack="foundation"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-offline-label>Tải gói</span></button>
+          </div>
+          <div class="lp-offline-row" data-offline-item>
+            <div class="lp-offline-meta">
+              <div class="lp-offline-name">HSK &amp; Pinyin cốt lõi</div>
+              <span class="lp-offline-status" data-offline-status role="status">Bài giảng thanh điệu, Pinyin, HSK 3.0 &amp; đề thi thử</span>
+            </div>
+            <button type="button" class="lp-offline-btn" data-offline-compact="1" data-offline-pack="hsk"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-offline-label>Tải gói</span></button>
+          </div>
+          <div class="lp-offline-row" data-offline-item>
+            <div class="lp-offline-meta">
+              <div class="lp-offline-name">IELTS Speaking</div>
+              <span class="lp-offline-status" data-offline-status role="status">Kho câu hỏi Studio &amp; bài mẫu Part 1–3</span>
+            </div>
+            <button type="button" class="lp-offline-btn" data-offline-compact="1" data-offline-pack="speaking"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-offline-label>Tải gói</span></button>
+          </div>
+          <div class="lp-offline-row" data-offline-item>
+            <div class="lp-offline-meta">
+              <div class="lp-offline-name">TED Talks Transcript</div>
+              <span class="lp-offline-status" data-offline-status role="status">Phụ đề song ngữ Anh–Việt (202 bài)</span>
+            </div>
+            <button type="button" class="lp-offline-btn" data-offline-compact="1" data-offline-pack="ted"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-offline-label>Tải gói</span></button>
+          </div>
+          <div class="lp-offline-row" data-offline-item>
+            <div class="lp-offline-meta">
+              <div class="lp-offline-name">TOEIC 0–990 cốt lõi</div>
+              <span class="lp-offline-status" data-offline-status role="status">3,470 từ SRS, 56 chuyên đề ngữ pháp &amp; danh mục đề ETS</span>
+            </div>
+            <button type="button" class="lp-offline-btn" data-offline-compact="1" data-offline-pack="toeic"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg><span data-offline-label>Tải gói</span></button>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <div id="globalBackupToolbar" class="lp-backup-bar">
+      <button type="button" class="lp-ghost-btn" onclick="backupAll()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+        <span>Sao lưu</span>
+      </button>
+      <button type="button" class="lp-ghost-btn" onclick="document.getElementById('restoreFile').click()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+        <span>Khôi phục</span>
+      </button>
+      <button type="button" class="lp-ghost-btn danger" onclick="resetAll()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+        <span>Đặt lại tiến độ</span>
+      </button>
+      <input type="file" id="restoreFile" accept=".json" style="display:none" onchange="restoreAll(event)">
+    </div>
+  </div>
+
+  <script src="ielts/roadmap/roadmap_data.js?v=4"></script>
+  <script src="ielts/roadmap/roadmap.js?v=4"></script>
+  <script src="assets/s4-ui.js?v=69"></script>
+  <script>
+    function syncHomeDarkButton() {
+      const btn = document.getElementById("homeDarkBtn");
+      if (!btn) return;
+      const isDark = document.documentElement.classList.contains("dark");
+      if (window.S4UI && typeof window.S4UI.renderThemeButton === "function") {
+        window.S4UI.renderThemeButton(btn, isDark);
+      } else {
+        btn.innerHTML = isDark
+          ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>'
+          : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>';
+      }
+    }
+
+    function toggleDark() {
+      if (window.toggleDarkModeOnly) {
+        window.toggleDarkModeOnly();
+      } else {
+        const isDark = !document.documentElement.classList.contains("dark");
+        document.documentElement.classList.toggle("dark", isDark);
+        if (document.body) document.body.classList.toggle("dark", isDark);
+        localStorage.setItem("s4_vocab_dark", isDark ? "1" : "0");
+        const mt = document.getElementById("metaThemeColor");
+        if (mt) mt.setAttribute("content", isDark ? "#0b1120" : "#eaf1fb");
+      }
+      syncHomeDarkButton();
+    }
+
+    function applyViewFromHash() {
+      const hash = (location.hash || "").replace(/^#/, "").toLowerCase();
+      const portalEl = document.getElementById("viewPortal");
+      const ieltsEl = document.getElementById("viewCourse_ielts");
+      const btnBack = document.getElementById("btnBackPortal");
+      const titleEl = document.getElementById("heroTitle");
+
+      if (hash === "ielts") {
+        portalEl.classList.remove("active");
+        ieltsEl.classList.add("active");
+        btnBack.style.display = "inline-flex";
+        if (titleEl) titleEl.textContent = "IELTS";
+        if (document.body) document.body.classList.add("in-ielts-view");
+      } else {
+        ieltsEl.classList.remove("active");
+        portalEl.classList.add("active");
+        btnBack.style.display = "none";
+        if (titleEl) titleEl.textContent = "LinguaPath";
+        if (document.body) document.body.classList.remove("in-ielts-view");
+      }
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+
+    function openCourse(courseKey) {
+      const targetHash = "#" + String(courseKey || "").replace(/^#/, "");
+      if (location.hash.toLowerCase() !== targetHash.toLowerCase()) {
+        location.hash = targetHash;
+      } else {
+        applyViewFromHash();
+      }
+    }
+
+    function openPortal() {
+      if (location.hash) {
+        history.pushState({ view: "portal" }, document.title, window.location.pathname + window.location.search);
+      }
+      applyViewFromHash();
+    }
+
+    window.addEventListener("hashchange", applyViewFromHash);
+    window.addEventListener("popstate", applyViewFromHash);
+
+    function updateDashboardStats() {
+      try {
+        const safeJson = (k, fb) => {
+          try {
+            const raw = localStorage.getItem(k);
+            if (!raw) return fb;
+            const parsed = JSON.parse(raw);
+            return parsed !== null && typeof parsed === "object" ? parsed : fb;
+          } catch (e) {
+            return fb;
+          }
+        };
+
+        const now = Date.now();
+        const countSrsEntries = (srsObj, maxVocabIdx) => {
+          const map = srsObj && typeof srsObj === "object" && !Array.isArray(srsObj) ? srsObj : {};
+          let learned = 0, ignored = 0, mastered = 0, due = 0;
+          Object.keys(map).forEach(k => {
+            if (maxVocabIdx && (!/^w_(0|[1-9]\d*)$/.test(k) || Number(k.slice(2)) >= maxVocabIdx)) return;
+            const st = map[k];
+            if (!st || typeof st !== "object" || Array.isArray(st)) return;
+            if (st.ignored) { ignored++; return; }
+            if (st.reps > 0 || st.due || st.lastReview || /^w_\d+$/.test(k)) {
+              learned++;
+              if (now >= Number(st.due || 0)) due++;
+              else if (Number(st.interval || 0) >= 7) mastered++;
+            }
+          });
+          return { learned, ignored, mastered, due, totalDone: learned + ignored };
+        };
+
+        const fndDone = safeJson("lp_ielts_foundation_done_v1", {});
+        const fndIds = ["m0_c1", "m0_c2", "m0_c3", "m0_c4", "m0_check_v2"];
+        const fndCount = fndIds.filter(id => Boolean(fndDone[id])).length;
+        const fndSrsStat = countSrsEntries(safeJson("lp_ielts_foundation_srs_v1", {}));
+        const fndPct = Math.min(100, Math.round((fndCount / 5) * 100));
+        const fndTextEl = document.getElementById("foundationPctText");
+        const fndFillEl = document.getElementById("foundationProgFill");
+        if (fndTextEl) fndTextEl.textContent = "Đã xong: " + fndCount + "/5 mục • " + fndSrsStat.totalDone + "/64 từ SRS (" + fndPct + "%)";
+        if (fndFillEl) fndFillEl.style.width = fndPct + "%";
+
+        const vocabSrsStat = countSrsEntries(safeJson("s4_vocab_srs_v1", {}), 2206);
+        const dueCount = vocabSrsStat.due;
+        const totalDoneCount = vocabSrsStat.totalDone;
+        const vPct = Math.min(100, Math.round((totalDoneCount / 2206) * 100));
+
+        document.getElementById("vocabPctText").textContent = "Đã học: " + totalDoneCount.toLocaleString("en-US") + "/2,206 từ SRS (" + vPct + "%)";
+        document.getElementById("vocabProgFill").style.width = vPct + "%";
+
+        const gDone = safeJson("s4_grammar_done", {});
+        const gCount = Object.values(gDone).filter(Boolean).length;
+        const gPct = Math.min(100, Math.round((gCount / 156) * 100));
+        document.getElementById("grammarPctText").textContent = "Đã học: " + gCount + "/156 bài (" + gPct + "%)";
+        document.getElementById("grammarProgFill").style.width = gPct + "%";
+
+        const lisDoneRaw = safeJson("s4_listening_done", []);
+        const lisCount = Array.isArray(lisDoneRaw) ? lisDoneRaw.length : Object.values(lisDoneRaw).filter(Boolean).length;
+        const lisSrsStat = countSrsEntries(safeJson("s4_listening_srs_v1", {}));
+        const lisWords = lisSrsStat.totalDone;
+        const lisDue = lisSrsStat.due;
+        const lisPct = Math.min(100, Math.round(((lisCount + lisWords) / (1482 + 2176)) * 100));
+        const lisTextEl = document.getElementById("listeningPctText");
+        const lisFillEl = document.getElementById("listeningProgFill");
+        if (lisTextEl) lisTextEl.textContent = "Đã học: " + lisCount.toLocaleString("en-US") + "/1,482 bài • " + lisWords.toLocaleString("en-US") + "/2,176 từ SRS";
+        if (lisFillEl) lisFillEl.style.width = lisPct + "%";
+
+        const readDoneRaw = safeJson("s4_reading_done", []);
+        const readCount = Array.isArray(readDoneRaw) ? readDoneRaw.length : Object.values(readDoneRaw).filter(Boolean).length;
+        const readSrsStat = countSrsEntries(safeJson("s4_reading_srs_v1", {}));
+        const readWords = readSrsStat.totalDone;
+        const readDue = readSrsStat.due;
+        const readPct = Math.min(100, Math.round(((readCount + readWords) / (1220 + 2969)) * 100));
+        const readTextEl = document.getElementById("readingPctText");
+        const readFillEl = document.getElementById("readingProgFill");
+        if (readTextEl) readTextEl.textContent = "Đã học: " + readCount.toLocaleString("en-US") + "/1,220 bài • " + readWords.toLocaleString("en-US") + "/2,969 từ SRS";
+        if (readFillEl) readFillEl.style.width = readPct + "%";
+
+        const writingDoneRaw = safeJson("s4_writing_done", []);
+        const writingDoneIds = Array.isArray(writingDoneRaw)
+          ? writingDoneRaw.filter(Boolean)
+          : Object.keys(writingDoneRaw || {}).filter(k => writingDoneRaw[k]);
+        const writingCount = writingDoneIds.filter(id => /^writing_u[1-5]_\d+$/.test(String(id)) || /^writing_pz_(?:[1-3]|part_|pair_)/.test(String(id))).length;
+        const writingPct = Math.min(100, Math.round((writingCount / 261) * 100));
+        const writingTextEl = document.getElementById("writingPctText");
+        const writingFillEl = document.getElementById("writingProgFill");
+        if (writingTextEl) writingTextEl.textContent = "Đã học: " + writingCount + "/261 bài (" + writingPct + "%)";
+        if (writingFillEl) writingFillEl.style.width = writingPct + "%";
+
+        const speakDoneRaw = safeJson("lp_speaking_done_v1", []);
+        const speakCount = Array.isArray(speakDoneRaw) ? speakDoneRaw.length : Object.values(speakDoneRaw).filter(Boolean).length;
+        const speakSrsStat = countSrsEntries(safeJson("lp_speaking_vocab_srs_v1", {}));
+        const speakWords = speakSrsStat.totalDone;
+        const speakDue = speakSrsStat.due;
+        const speakPct = Math.min(100, Math.round(((speakCount + speakWords) / (2490 + 9214)) * 100));
+        const speakTextEl = document.getElementById("speakingPctText");
+        const speakFillEl = document.getElementById("speakingProgFill");
+        if (speakTextEl) speakTextEl.textContent = "Đã học: " + speakCount.toLocaleString("en-US") + "/2,490 bài • " + speakWords.toLocaleString("en-US") + "/9,214 từ SRS";
+        if (speakFillEl) speakFillEl.style.width = speakPct + "%";
+
+        const totalAllWords = totalDoneCount + lisWords + readWords + speakWords;
+        const totalAllDue = dueCount + lisDue + readDue + speakDue;
+        const totalAllLessons = gCount + lisCount + readCount + writingCount + speakCount;
+
+        document.getElementById("statVocabLearned").textContent = totalAllWords.toLocaleString("en-US") + " / 16,565";
+        document.getElementById("statVocabDue").textContent = totalAllDue.toLocaleString("en-US");
+        document.getElementById("statGrammarDone").textContent = totalAllLessons.toLocaleString("en-US") + " / 5,609";
+
+        const overallIeltsPct = Math.min(100, Math.round(((totalAllWords + totalAllLessons) / (2206 + 156 + 1482 + 1220 + 261 + 2490 + 2176 + 2969 + 9214)) * 100));
+        document.getElementById("portalIeltsSummary").textContent = "Tiến độ: " + overallIeltsPct + "% (" + totalAllWords.toLocaleString("en-US") + " từ • " + totalAllLessons.toLocaleString("en-US") + " bài)";
+        document.getElementById("portalIeltsBar").style.width = overallIeltsPct + "%";
+
+        if (window.LPIeltsRoadmap && typeof window.LPIeltsRoadmap.evaluateRoadmap === "function") {
+          const rm = window.LPIeltsRoadmap.evaluateRoadmap({ urlPrefix: "" });
+          if (rm) {
+            const rmTag = document.getElementById("ieltsRoadmapStageTag");
+            const rmSum = document.getElementById("ieltsRoadmapSummary");
+            const rmBar = document.getElementById("ieltsRoadmapBar");
+            const dueLink = document.getElementById("statDueLink");
+            const dueLbl = document.getElementById("statDueLabel");
+            if (rmTag && rm.activeStage) {
+              rmTag.textContent = "MỐC " + rm.activeStage.order + "/5 • " + rm.activeStage.bandRange.toUpperCase() + " • " + rm.pace.dailyDesc.toUpperCase();
+            }
+            if (rmSum) {
+              rmSum.textContent = "Tiến độ lộ trình: " + rm.overallPct + "% (" + rm.completedTasks + "/" + rm.totalTasks + " học phần"
+                + (rm.activeStage ? " • Mốc " + rm.activeStage.order : "") + ")";
+            }
+            if (rmBar) rmBar.style.width = rm.overallPct + "%";
+            if (dueLink && rm.dueTargetUrl) {
+              dueLink.href = rm.dueTargetUrl;
+              dueLink.title = rm.dueWordsTotal > 0 ? ("Mở ôn SRS: " + rm.dueSummaryHint) : "Mở ôn tập từ SRS đến hạn";
+            }
+            if (dueLbl) {
+              dueLbl.textContent = rm.dueWordsTotal > 0 ? rm.dueSummaryHint : "Từ cần ôn hôm nay";
+            }
+          }
+        }
+
+        const tedDone = safeJson("s4_ted_done", {});
+        const tedCount = Object.values(tedDone).filter(Boolean).length;
+        const tedPct = Math.min(100, Math.round((tedCount / 202) * 100));
+        const tedSumEl = document.getElementById("portalTedSummary");
+        const tedBarEl = document.getElementById("portalTedBar");
+        if (tedSumEl) tedSumEl.textContent = "Tiến độ: " + tedPct + "% (" + tedCount + "/202 bài)";
+        if (tedBarEl) tedBarEl.style.width = tedPct + "%";
+
+        const hskSrs = safeJson("lp_hsk_vocab_srs_v1", {});
+        const hskWords = Object.values(hskSrs).filter(st => st && typeof st === "object" && (st.ignored || st.reps > 0)).length;
+        const hskLessons = Object.values(safeJson("lp_hsk_lessons_done_v1", {})).filter(Boolean).length;
+        const hskGrammar = Object.values(safeJson("lp_hsk_grammar_done_v1", {})).filter(Boolean).length;
+        const hskWritingRaw = safeJson("lp_hsk_writing_done_v1", {});
+        const hskWCaps = { chars: 160, radicals: 214, reorder: 40, pinyinWrite: 40, makeSentence: 40, essays: 20 };
+        const hskWriting = Object.keys(hskWCaps).reduce((sum, bk) => {
+          const b = hskWritingRaw && hskWritingRaw[bk];
+          const cnt = b && typeof b === "object" ? Object.values(b).filter(Boolean).length : 0;
+          return sum + Math.min(hskWCaps[bk], cnt);
+        }, 0);
+        const hskListening = Object.values(safeJson("lp_hsk_listening_done_v1", {})).filter(Boolean).length;
+        const hskReading = Object.values(safeJson("lp_hsk_reading_done_v1", {})).filter(Boolean).length;
+        const hskSpeaking = Object.values(safeJson("lp_hsk_speaking_done_v1", {})).filter(Boolean).length;
+        const hskMockRes = safeJson("lp_hsk_mock_results_v1", {});
+        const hskBestById = hskMockRes && hskMockRes.bestById && typeof hskMockRes.bestById === "object" ? hskMockRes.bestById : {};
+        const hskkMockRes = safeJson("lp_hskk_mock_results_v1", {});
+        const hskkBestById = hskkMockRes && hskkMockRes.bestById && typeof hskkMockRes.bestById === "object" ? hskkMockRes.bestById : {};
+        const hskMockPassed = Math.min(60,
+          Object.values(hskBestById).filter(r => r && typeof r === "object" && r.passed === true).length +
+          Object.values(hskkBestById).filter(r => r && typeof r === "object" && r.passed === true).length
+        );
+        const hskDoneItems = hskLessons + hskGrammar + hskWriting + hskListening + hskReading + hskSpeaking + hskMockPassed;
+        const hskPct = Math.min(100, Math.round(((hskWords + hskDoneItems * 10) / (5212 + 976 * 10)) * 100));
+        const hskSumEl = document.getElementById("portalHskSummary");
+        const hskBarEl = document.getElementById("portalHskBar");
+        if (hskSumEl) hskSumEl.textContent = "Tiến độ: " + hskPct + "% (" + hskWords.toLocaleString("en-US") + " từ • " + hskDoneItems + "/976 bài)";
+        if (hskBarEl) hskBarEl.style.width = hskPct + "%";
+
+        const toeicSrs = safeJson("lp_toeic_vocab_srs_v1", {});
+        const toeicWords = Object.values(toeicSrs).filter(st => st && typeof st === "object" && (st.ignored || st.reps > 0)).length;
+        const toeicGrammar = Math.min(56, Object.values(safeJson("lp_toeic_grammar_done_v1", {})).filter(Boolean).length);
+        const toeicListening = Math.min(54, Object.values(safeJson("lp_toeic_listening_done_v1", {})).filter(Boolean).length);
+        const toeicReading = Math.min(46, Object.values(safeJson("lp_toeic_reading_done_v1", {})).filter(Boolean).length);
+        const toeicMockRaw = safeJson("lp_toeic_mock_submissions_v1", []);
+        const toeicMockList = Array.isArray(toeicMockRaw)
+          ? toeicMockRaw
+          : (toeicMockRaw && typeof toeicMockRaw === "object"
+            ? Object.keys(toeicMockRaw.bestById && typeof toeicMockRaw.bestById === "object" ? toeicMockRaw.bestById : toeicMockRaw).map(k => {
+                const src = (toeicMockRaw.bestById && typeof toeicMockRaw.bestById === "object") ? toeicMockRaw.bestById : toeicMockRaw;
+                return Object.assign({ testId: k }, src[k] || {});
+              })
+            : []);
+        const toeicMockPassedSet = new Set();
+        toeicMockList.forEach((r, idx) => {
+          if (!r || typeof r !== "object") return;
+          const sc = Number(r.totalScore != null ? r.totalScore : (r.score != null ? r.score : NaN));
+          if (r.passed === true || (Number.isFinite(sc) && sc >= 350)) {
+            toeicMockPassedSet.add(String(r.testId || r.id || idx));
+          }
+        });
+        const toeicMockPassed = Math.min(20, toeicMockPassedSet.size);
+        const toeicSW = Math.min(34, Object.values(safeJson("lp_toeic_sw_done_v1", {})).filter(Boolean).length);
+        const toeicDoneItems = toeicGrammar + toeicListening + toeicReading + toeicMockPassed + toeicSW;
+        const toeicPct = Math.min(100, Math.round(((toeicWords + toeicDoneItems * 10) / (3470 + 210 * 10)) * 100));
+        const toeicSumEl = document.getElementById("portalToeicSummary");
+        const toeicBarEl = document.getElementById("portalToeicBar");
+        if (toeicSumEl) toeicSumEl.textContent = "Tiến độ: " + toeicPct + "% (" + toeicWords.toLocaleString("en-US") + " từ • " + toeicDoneItems + "/210 bài)";
+        if (toeicBarEl) toeicBarEl.style.width = toeicPct + "%";
+      } catch (e) {}
+    }
+
+    window.addEventListener("pageshow", () => {
+      applyViewFromHash();
+      updateDashboardStats();
+      syncHomeDarkButton();
+    });
+    window.addEventListener("focus", updateDashboardStats);
+    window.addEventListener("storage", updateDashboardStats);
+
+    const EXTRA_BACKUP_KEYS = [
+      "lp_submissions_history", "lp_reading_submissions_v1", "lp_listening_submissions_v1",
+      "lp_speaking_done_v1", "lp_speaking_last_v1", "lp_speaking_notes_v1",
+      "lp_speaking_submissions_v1", "lp_speaking_prefs_v1",
+      "lp_speaking_vocab_srs_v1", "lp_speaking_vocab_days_v1",
+      "lp_speaking_vocab_settings_v1", "lp_speaking_vocab_session_v1",
+      "lp_hsk_vocab_srs_v1", "lp_hsk_vocab_days_v1",
+      "lp_hsk_vocab_settings_v1", "lp_hsk_vocab_session_v1",
+      "lp_hsk_lessons_done_v1", "lp_hsk_lessons_last_v1", "lp_hsk_workbook_done_v1",
+      "lp_hsk_grammar_done_v1", "lp_hsk_grammar_last_v1", "lp_hsk_mw_done_v1",
+      "lp_hsk_writing_done_v1", "lp_hsk_writing_drafts_v1",
+      "lp_hsk_listening_done_v1", "lp_hsk_listening_last_v1",
+      "lp_hsk_reading_done_v1", "lp_hsk_reading_last_v1",
+      "lp_hsk_speaking_done_v1", "lp_hsk_mock_results_v1", "lp_hskk_mock_results_v1",
+      "lp_hsk_shooter_best_v1", "lp_hsk_shooter_prefs_v1",
+      "lp_hsk_roadmap_v1", "lp_ted_shadow_lang",
+      "lp_ielts_roadmap_v1", "lp_ielts_foundation_done_v1", "lp_ielts_foundation_srs_v1"
+    ];
+    function isAppProgressKey(k) {
+      if (EXTRA_BACKUP_KEYS.includes(k) || k.startsWith("lp_pz_draft_") || k.startsWith("lp_toeic_")) return true;
+      if (!k.startsWith("s4_") || k.startsWith("s4_auth_")) return false;
+      if (k === "s4_vocab_dark" || k === "s4_theme_style" || k === "s4_dock_min" || k.startsWith("s4_ghibli_")) return false;
+      if (k.endsWith("_last_rendered_html") || k.endsWith("_last_sidebar_html") || k.endsWith("_last_lesson_cache")) return false;
+      return true;
+    }
+    const HTML_CACHE_KEYS = [
+      "s4_listen_last_rendered_html", "s4_listen_last_sidebar_html", "s4_listen_last_lesson_cache",
+      "s4_read_last_rendered_html", "s4_read_last_sidebar_html", "s4_read_last_lesson_cache"
+    ];
+    function appKeys() {
+      return Object.keys(localStorage).filter(isAppProgressKey);
+    }
+    function backupAll() {
+      const data = { app: "study4-all", version: 1, exportedAt: new Date().toISOString(), items: {} };
+      appKeys().forEach(k => data.items[k] = localStorage.getItem(k));
+      const a = document.createElement("a");
+      const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
+      a.href = url;
+      a.download = "LinguaPath_Backup_" + new Date().toISOString().slice(0, 10) + ".json";
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 10000);
+      if (window.S4UI && typeof window.S4UI.toast === "function") {
+        window.S4UI.toast("success", "Đã tải xuống file sao lưu tiến độ.");
+      }
+    }
+    function restoreAll(ev) {
+      const f = ev.target.files && ev.target.files[0];
+      ev.target.value = "";
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          const obj = JSON.parse(r.result);
+          if (obj.app !== "study4-all" || !obj.items) throw new Error("invalid");
+          const doRestore = async () => {
+            const validItems = {};
+            Object.keys(obj.items).forEach(k => {
+              if (isAppProgressKey(k)) validItems[k] = obj.items[k];
+            });
+            HTML_CACHE_KEYS.forEach(k => localStorage.removeItem(k));
+            let cloudRes = { ok: true };
+            if (window.S4Auth && typeof window.S4Auth.replaceLocalProgress === "function") {
+              cloudRes = await window.S4Auth.replaceLocalProgress(validItems, { resetTombstones: true, syncNow: true });
+            } else {
+              appKeys().forEach(k => localStorage.removeItem(k));
+              Object.keys(validItems).forEach(k => localStorage.setItem(k, validItems[k]));
+              if (window.S4Auth && typeof window.S4Auth.allowOverwriteOnce === "function") window.S4Auth.allowOverwriteOnce("all");
+            }
+            updateDashboardStats();
+            if (window.S4UI) {
+              if (cloudRes && cloudRes.ok === false) {
+                window.S4UI.toast("warn", "Đã khôi phục trên máy, nhưng chưa đẩy được lên Cloud: " + cloudRes.error);
+              } else {
+                window.S4UI.toast("success", "Đã khôi phục tiến độ và đồng bộ lên Cloud.");
+              }
+            }
+          };
+          if (window.S4UI) {
+            window.S4UI.confirm("Dữ liệu học hiện tại sẽ bị thay bằng bản sao lưu. Tiếp tục?", {
+              title: "Khôi phục dữ liệu học",
+              tone: "warn",
+              confirmText: "Khôi phục"
+            }).then(ok => { if (ok) doRestore(); });
+          } else if (confirm("Dữ liệu học hiện tại sẽ bị thay bằng bản sao lưu. Tiếp tục?")) {
+            doRestore();
+          }
+        } catch (e) {
+          if (window.S4UI) window.S4UI.alert("File sao lưu không hợp lệ.", { tone: "danger", title: "Lỗi khôi phục" });
+          else alert("File sao lưu không hợp lệ.");
+        }
+      };
+      r.readAsText(f);
+    }
+    const SENSITIVE_LOCAL_KEYS = [
+      "lp_speaking_gemini_key_v1", "lp_ai_api_key_v1", "lp_ai_base_url_v1", "s4_fb_admin_auth_v1"
+    ];
+    function resetAll() {
+      const doReset = async () => {
+        if (window.S4Auth && typeof window.S4Auth.replaceLocalProgress === "function") {
+          await window.S4Auth.replaceLocalProgress({}, { resetTombstones: true, syncNow: true });
+        } else {
+          appKeys().forEach(k => localStorage.removeItem(k));
+          if (window.S4Auth && typeof window.S4Auth.allowOverwriteOnce === "function") window.S4Auth.allowOverwriteOnce("all");
+        }
+        HTML_CACHE_KEYS.forEach(k => localStorage.removeItem(k));
+        SENSITIVE_LOCAL_KEYS.forEach(k => {
+          try { localStorage.removeItem(k); } catch (e) {}
+          try { sessionStorage.removeItem(k); } catch (e) {}
+        });
+        updateDashboardStats();
+        if (window.S4UI) window.S4UI.toast("success", "Đã xóa toàn bộ tiến độ và khóa AI cá nhân trên thiết bị.");
+      };
+      if (window.S4UI) {
+        window.S4UI.confirm("Xóa TOÀN BỘ tiến độ học (Từ vựng + Grammar + Kỹ năng)?\nNên sao lưu trước. Hành động này không thể hoàn tác.", {
+          title: "Xóa toàn bộ tiến độ",
+          tone: "danger",
+          confirmText: "Xóa toàn bộ"
+        }).then(ok => { if (ok) doReset(); });
+      } else if (confirm("Xóa TOÀN BỘ tiến độ học (Từ vựng + Grammar)?\nNên sao lưu trước. Hành động này không thể hoàn tác.")) {
+        doReset();
+      }
+    }
+
+    function checkSkillFolder(ev, skillName) {
+      if (ev) ev.preventDefault();
+      const old = document.getElementById("s4ComingSoonModal");
+      if (old) {
+        if (typeof old._closeModal === "function") old._closeModal();
+        else old.remove();
+      }
+      const escLocal = s => (window.S4UI && typeof window.S4UI.escapeHtml === "function")
+        ? window.S4UI.escapeHtml(s)
+        : String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+      const safeName = escLocal(String(skillName || "Học phần").trim());
+      const iconClock = (window.S4UI && typeof window.S4UI.icon === "function")
+        ? window.S4UI.icon("clock", 26)
+        : '<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>';
+      const iconClose = (window.S4UI && typeof window.S4UI.icon === "function")
+        ? window.S4UI.icon("close", 15)
+        : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+      const iconHeart = (window.S4UI && typeof window.S4UI.icon === "function")
+        ? window.S4UI.icon("heart", 15)
+        : '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+
+      const wrap = document.createElement("div");
+      wrap.id = "s4ComingSoonModal";
+      wrap.style.cssText = "position:fixed;inset:0;background:rgba(15,23,42,0.68);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;z-index:10050;padding:16px;touch-action:none;";
+      wrap.innerHTML = `
+        <div role="dialog" aria-modal="true" aria-labelledby="s4CsTitle" style="position:relative;background:var(--lg-surface-strong);backdrop-filter:var(--lg-blur);-webkit-backdrop-filter:var(--lg-blur);color:var(--lg-ink);border:1px solid var(--lg-hairline);border-radius:22px;padding:22px 20px 18px;max-width:380px;width:100%;text-align:center;box-shadow:inset 0 1.5px 0 var(--lg-rim-top), 0 20px 50px rgba(0,0,0,0.34);">
+          <button type="button" id="s4CsClose" aria-label="Đóng" style="position:absolute;top:12px;right:12px;width:32px;height:32px;border-radius:999px;border:1px solid var(--lg-hairline);background:var(--lg-wash);color:var(--lg-ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;">${iconClose}</button>
+          <div style="width:52px;height:52px;border-radius:16px;background:var(--lg-amber-soft);color:var(--lg-amber);display:flex;align-items:center;justify-content:center;margin:0 auto 12px auto;">${iconClock}</div>
+          <h3 id="s4CsTitle" style="margin:0 0 6px 0;font-size:17.5px;font-weight:800;">${safeName} sắp ra mắt</h3>
+          <p style="margin:0 0 16px 0;font-size:13.5px;color:var(--lg-ink-sub);line-height:1.5;">
+            Nội dung đang được biên soạn và sẽ mở miễn phí sớm nhất.
+          </p>
+          <div style="display:flex;gap:8px;">
+            <button type="button" id="s4CsCancel" style="font-family:inherit;flex:1;padding:10px;border-radius:12px;border:1px solid var(--lg-hairline);background:var(--lg-wash);color:var(--lg-ink);font-weight:700;font-size:13.5px;cursor:pointer;">Đóng</button>
+            <button type="button" id="s4CsDonate" style="font-family:inherit;flex:1.5;padding:10px;border-radius:12px;border:none;background:linear-gradient(135deg,#ec4899,#e11d48);color:#fff;font-weight:800;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 4px 14px rgba(225,29,72,0.28);">${iconHeart}<span>Ủng hộ dự án</span></button>
+          </div>
+        </div>`;
+      const onKey = e => {
+        if (e.key === "Escape") {
+          e.preventDefault();
+          close();
+        }
+      };
+      const close = () => {
+        wrap.remove();
+        document.removeEventListener("keydown", onKey, true);
+      };
+      wrap._closeModal = close;
+      document.addEventListener("keydown", onKey, true);
+      wrap.addEventListener("click", e => { if (e.target === wrap) close(); });
+      document.body.appendChild(wrap);
+      wrap.querySelector("#s4CsClose").onclick = close;
+      wrap.querySelector("#s4CsCancel").onclick = close;
+      wrap.querySelector("#s4CsDonate").onclick = () => {
+        close();
+        if (window.S4Auth && typeof window.S4Auth.openDonateModal === "function") {
+          window.S4Auth.openDonateModal();
+        }
+      };
+      wrap.querySelector("#s4CsDonate").focus();
+      return false;
+    }
+
+    const darkBtnEl = document.getElementById("homeDarkBtn");
+    if (darkBtnEl) darkBtnEl.addEventListener("click", toggleDark);
+    if (typeof MutationObserver !== "undefined") {
+      new MutationObserver(syncHomeDarkButton).observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
+    }
+    syncHomeDarkButton();
+    updateDashboardStats();
+    applyViewFromHash();
+  </script>
+  <script src="assets/s4-global-search.js?v=5"></script>
+  <script src="assets/s4-offline.js"></script>
+  <script src="auth.js?v=39"></script>
+  <script src="assets/ghibli/ghibli-theme.js?v=27"></script>
+</body>
+</html>

@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="vi" data-glass-tier="study" data-course="ielts">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" id="metaThemeColor" content="#0d1813">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LinguaPath">
+  <link rel="manifest" href="../../manifest.json">
+  <link rel="icon" href="../../icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../icon-192.png">
+  <title>IELTS Intensive Speaking — LinguaPath</title>
+
+  <!-- Khởi tạo Theme & Safe Area đồng bộ chuẩn LinguaPath -->
+  <script>
+  (function () {
+    try {
+      var s = localStorage.getItem("s4_theme_style");
+      if (s === null) { s = "ghibli"; localStorage.setItem("s4_theme_style", "ghibli"); }
+      var d = localStorage.getItem("s4_vocab_dark");
+      if (d === null) { d = "1"; localStorage.setItem("s4_vocab_dark", "1"); }
+      var isDark = !(d === "0" || d === "false");
+      var cl = document.documentElement.classList;
+      if (s === "ghibli") cl.add("theme-ghibli"); else cl.remove("theme-ghibli");
+      if (isDark) cl.add("dark"); else cl.remove("dark");
+      var mt = document.getElementById("metaThemeColor");
+      if (mt) mt.setAttribute("content", isDark ? (s === "ghibli" ? "#0d1813" : "#0f172a") : (s === "ghibli" ? "#efe8d5" : "#f1f5f9"));
+      function syncSafeTop() {
+        var ua = navigator.userAgent || "";
+        var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var isPortrait = window.innerHeight >= window.innerWidth;
+        var maxDim = Math.max(window.screen.height || 0, window.screen.width || 0);
+        var isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || (isIOS && isPortrait && Math.abs(window.innerHeight - maxDim) < 28);
+        var topPx = (isIOS && isStandalone && isPortrait) ? (maxDim >= 812 ? "50px" : "24px") : "0px";
+        document.documentElement.style.setProperty("--s4-safe-top", topPx);
+        document.documentElement.style.setProperty("--s4-top-inset", "max(env(safe-area-inset-top, 0px), " + topPx + ")");
+      }
+      syncSafeTop();
+      window.addEventListener("resize", syncSafeTop);
+      window.addEventListener("orientationchange", function () { setTimeout(syncSafeTop, 80); });
+      window.toggleDark = function () {
+        if (window.toggleDarkModeOnly) {
+          window.toggleDarkModeOnly();
+        } else {
+          var curD = localStorage.getItem("s4_vocab_dark");
+          var nextDark = (curD === "0" || curD === "false");
+          localStorage.setItem("s4_vocab_dark", nextDark ? "1" : "0");
+          document.documentElement.classList.toggle("dark", nextDark);
+          if (document.body) document.body.classList.toggle("dark", nextDark);
+          var mtEl = document.getElementById("metaThemeColor");
+          if (mtEl) mtEl.setAttribute("content", nextDark ? "#0f172a" : "#f1f5f9");
+          if (window.S4UI && typeof window.S4UI.renderThemeButton === "function") {
+            document.querySelectorAll('[data-lp-theme-toggle="1"]').forEach(function (b) {
+              window.S4UI.renderThemeButton(b, nextDark);
+            });
+          }
+        }
+      };
+    } catch (e) {}
+  })();
+  </script>
+
+  <!-- Shared UI, Ghibli Theme & Speaking Styles -->
+  <link rel="stylesheet" href="../../assets/s4-ui.css?v=71">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
+  <link rel="stylesheet" href="speaking.css?v=10">
+</head>
+<body>
+  <div id="ghibliBackdropLayer" class="ghibli-backdrop-layer"></div>
+  <div class="lp-aurora-layer" aria-hidden="true"></div>
+
+  <!-- TOPBAR HEADER 1 HÀNG DUY NHẤT CHUẨN LINGUAPATH -->
+  <div class="sp-topbar-wrap">
+    <header class="lp-topbar lp-glass" id="spTopbar">
+      <div class="lp-top-left">
+        <button type="button" class="lp-icon-btn menu-toggle-btn" id="btnToggleSidebar" title="Thu gọn / Mở rộng danh sách bài bên trái" aria-label="Mục lục bài học" aria-expanded="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          <span class="s4-desk-sb-lbl lp-hide-xs">Ẩn mục lục</span>
+        </button>
+        <a href="../../index.html#ielts" class="lp-back-pill" id="lpBackBtn" title="Về Khóa học IELTS">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+          <span>IELTS</span>
+        </a>
+        <div class="lp-brand">
+          <div class="lp-brand-icon" aria-hidden="true">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          </div>
+          <div class="lp-brand-text">
+            <h1 class="lp-brand-title">Speaking</h1>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-top-actions">
+        <span class="prog-pill" id="topProgText"><span class="sp-prog-lbl">Đã học: </span>0/2490</span>
+        <button type="button" class="lp-icon-btn" id="btnOpenHistoryModal" title="Xem toàn bộ lịch sử bài nói &amp; chấm điểm">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          <span class="sp-hist-lbl">Lịch sử</span> (<span id="topHistoryCount">0</span>)
+        </button>
+        <button type="button" class="lp-icon-btn donate sp-donate-btn" id="btnSpeakingDonate" title="Ủng hộ dự án phi lợi nhuận">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+          <span class="lp-hide-xs">Ủng hộ</span>
+        </button>
+        <button type="button" class="lp-icon-btn dark-btn" id="btnSpeakingDark" data-lp-theme-toggle="1" title="Đổi giao diện Sáng/Tối" aria-label="Đổi giao diện Sáng/Tối">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+        </button>
+      </div>
+    </header>
+  </div>
+
+  <!-- WORKSPACE LAYOUT (SIDEBAR MỤC LỤC + MAIN AREA) -->
+  <div class="workspace" id="speakingWorkspace">
+    <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+    <!-- CỘT MỤC LỤC BÊN TRÁI (336px ĐỒNG BỘ CÁC PHÂN HỆ) -->
+    <aside class="sidebar" id="speakingSidebar">
+      <div class="sidebar-header">
+        <div class="search-row">
+          <div class="s4-search-group is-compact">
+            <div class="s4-search-field">
+              <input type="text" id="searchInput" class="search-input s4-search-input" placeholder="Tìm chủ đề, Cue Card, bộ đề..." autocomplete="off">
+              <button type="button" id="searchInput_clear" class="s4-search-clear" title="Xóa từ khóa" aria-label="Xóa từ khóa">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              </button>
+            </div>
+            <button type="button" id="searchInput_btn" class="s4-search-btn is-icon" title="Tìm kiếm" aria-label="Tìm kiếm">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            </button>
+          </div>
+          <button type="button" class="mini-btn" id="btnToggleAll">Thu gọn</button>
+          <button type="button" class="close-sidebar-btn" id="btnCloseSidebar" title="Đóng mục lục" aria-label="Đóng mục lục">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <div class="lesson-list" id="lessonList">
+        <!-- Render cây thư mục từ speaking.js -->
+      </div>
+    </aside>
+
+    <!-- KHU VỰC LÀM VIỆC CHÍNH -->
+    <main class="main-area" id="mainArea">
+
+      <!-- Thanh chuyển nhanh 5 Phân hệ -->
+      <nav class="top-switch lp-glass" id="topSwitch" role="tablist" aria-label="Phân hệ IELTS Speaking">
+        <button type="button" class="top-switch-btn" id="topBtn_u_1" data-unit="u_1" title="Collocations, Idioms &amp; Expressions Band 7.0–9.0 SRS">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5a3 3 0 1 0-5.997.125 4 4 0 0 0-2.526 5.77 4 4 0 0 0 .556 6.588A4 4 0 1 0 12 18Z"/><path d="M12 5a3 3 0 1 1 5.997.125 4 4 0 0 1 2.526 5.77 4 4 0 0 1-.556 6.588A4 4 0 1 1 12 18Z"/></svg>
+          <span>Vocab (88)</span>
+        </button>
+        <button type="button" class="top-switch-btn active" id="topBtn_u_2" data-unit="u_2" title="IELTS Speaking Part 1 Interview (376 chủ đề)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>Part 1 (376)</span>
+        </button>
+        <button type="button" class="top-switch-btn" id="topBtn_u_34" data-unit="u_34" title="IELTS Speaking Part 2 Cue Cards &amp; Part 3 Discussion (415 cặp đề)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>Part 2 &amp; 3 (415)</span>
+        </button>
+        <button type="button" class="top-switch-btn" id="topBtn_u_5" data-unit="u_5" title="Phát âm (78 bài / 139 drills) &amp; Video Chiến thuật (34 bài)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          <span>Phát âm &amp; CT (112)</span>
+        </button>
+        <button type="button" class="top-switch-btn sp-top-pz-btn" id="topBtn_u_6" data-unit="u_6" title="Phòng thi thử thật IELTS Practice Zone (1,084 bộ đề)">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          <span>Practice Zone (1,084)</span>
+        </button>
+      </nav>
+
+      <!-- 1. MÀN HÌNH TỪ VỰNG SRS (UNIT 1 - S4VocabEngine) -->
+      <div class="sp-view-shell" id="vocabContainer" style="display:none;">
+        <div class="sp-lesson-header lp-glass">
+          <div>
+            <div class="sp-lesson-unit-tag" id="vocabUnitTag">UNIT 1 • SPEAKING VOCAB &amp; IDIOMS SRS</div>
+            <h1 class="sp-lesson-title" id="vocabLessonTitle">1. Idioms: People &amp; Relationships</h1>
+          </div>
+          <div class="sp-header-actions">
+            <span class="s4-step-badge" id="vocabStepBadge">15 mục từ</span>
+            <button type="button" class="btn mini-btn" id="btnToggleVocabDone" onclick="window.toggleCurrentLessonDone && window.toggleCurrentLessonDone()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Đánh dấu đã học</span>
+            </button>
+            <button type="button" class="btn mini-btn" id="btnPrevSpVocab" onclick="window.openPrevLesson && window.openPrevLesson()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              <span>Bài trước</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btnNextSpVocab" onclick="window.openNextLesson && window.openNextLesson()">
+              <span>Bài tiếp theo</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="speakingVocabMount">
+          <!-- window.S4VocabEngine.mount('speakingVocabMount', ...) -->
+        </div>
+        <div class="lp-lesson-nav lp-glass">
+          <button type="button" class="btn mini-btn" id="btnPrevSpVocabBot" onclick="window.openPrevLesson && window.openPrevLesson()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Bài trước</span>
+          </button>
+          <button type="button" class="btn mini-btn" id="btnToggleVocabDoneBot" onclick="window.toggleCurrentLessonDone && window.toggleCurrentLessonDone()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Đánh dấu đã học</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="btnNextSpVocabBot" onclick="window.openNextLesson && window.openNextLesson()">
+            <span>Bài tiếp</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 2. MÀN HÌNH PHƯƠNG PHÁP & PHÁT ÂM (UNIT 5) -->
+      <div class="sp-view-shell" id="theoryContainer" style="display:none;">
+        <div class="sp-lesson-header lp-glass">
+          <div>
+            <div class="sp-lesson-unit-tag" id="theoryUnitTag">UNIT 5 • SPEAKING STRATEGY &amp; PRONUNCIATION</div>
+            <h1 class="sp-lesson-title" id="theoryLessonTitle">1. Hiểu đúng 4 Tiêu chí Chấm điểm IELTS Speaking</h1>
+          </div>
+          <div class="sp-header-actions">
+            <span class="s4-step-badge" id="theoryDurationTag">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>8 phút đọc</span>
+            </span>
+            <button type="button" class="btn mini-btn" id="btnToggleTheoryDone" onclick="window.toggleCurrentLessonDone && window.toggleCurrentLessonDone()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Đánh dấu đã học</span>
+            </button>
+            <button type="button" class="btn mini-btn" id="btnPrevSpTheory" onclick="window.openPrevLesson && window.openPrevLesson()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              <span>Bài trước</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btnNextSpTheory" onclick="window.openNextLesson && window.openNextLesson()">
+              <span>Bài tiếp theo</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+          </div>
+        </div>
+
+        <article class="sp-theory-card lp-glass" id="theoryHtmlBox">
+          <!-- Nội dung bài giảng học thuật -->
+        </article>
+
+        <section class="sp-checklist-card lp-glass" id="theoryChecklistBox">
+          <!-- Checklist hành động -->
+        </section>
+
+        <section class="sp-quiz-card lp-glass" id="theoryQuizBox">
+          <!-- Mini-quiz kiểm tra hiểu bài -->
+        </section>
+
+        <div class="lp-lesson-nav lp-glass">
+          <button type="button" class="btn mini-btn" id="btnPrevSpTheoryBot" onclick="window.openPrevLesson && window.openPrevLesson()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Bài trước</span>
+          </button>
+          <button type="button" class="btn mini-btn" id="btnToggleTheoryDoneBot" onclick="window.toggleCurrentLessonDone && window.toggleCurrentLessonDone()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Đánh dấu đã học</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="btnNextSpTheoryBot" onclick="window.openNextLesson && window.openNextLesson()">
+            <span>Bài tiếp</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 3. MÀN HÌNH SPEAKING STUDIO (PART 1 / PART 2 / PART 3 — UNITS 2, 3, 4) -->
+      <div class="sp-view-shell s4-speaking-shell" id="studioContainer">
+        <!-- Header bài học đang chọn -->
+        <div class="sp-lesson-header lp-glass">
+          <div>
+            <div class="sp-lesson-unit-tag" id="studioUnitTag">PART 1 • INTERVIEW TOPIC</div>
+            <h1 class="sp-lesson-title" id="studioLessonTitle">1. Work or Studies</h1>
+          </div>
+          <div class="sp-header-actions">
+            <!-- Chọn giọng đọc Examiner TTS -->
+            <div class="sp-accent-group" role="group" aria-label="Chọn giọng đọc mẫu">
+              <button type="button" class="sp-accent-btn active" data-accent="en-GB" onclick="window.setSpeakingVoiceAccent && window.setSpeakingVoiceAccent('en-GB')" title="Giọng Anh-Anh (UK)">UK</button>
+              <button type="button" class="sp-accent-btn" data-accent="en-AU" onclick="window.setSpeakingVoiceAccent && window.setSpeakingVoiceAccent('en-AU')" title="Giọng Anh-Úc (AU)">AU</button>
+              <button type="button" class="sp-accent-btn" data-accent="en-US" onclick="window.setSpeakingVoiceAccent && window.setSpeakingVoiceAccent('en-US')" title="Giọng Anh-Mỹ (US)">US</button>
+            </div>
+            <button type="button" class="btn mini-btn" id="btnToggleStudioDone" onclick="window.toggleCurrentLessonDone && window.toggleCurrentLessonDone()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+              <span>Đánh dấu hoàn thành</span>
+            </button>
+            <button type="button" class="btn mini-btn" id="btnPrevSpStudio" onclick="window.openPrevLesson && window.openPrevLesson()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+              <span>Bài trước</span>
+            </button>
+            <button type="button" class="btn mini-btn" id="btnNextSpStudio" onclick="window.openNextLesson && window.openNextLesson()">
+              <span>Bài tiếp theo</span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+            </button>
+            <button type="button" class="btn mini-btn" id="btnOpenToolkitStudio" onclick="window.openSpeakingToolkit && window.openSpeakingToolkit()" title="Mở Cẩm nang Công thức Speaking (Discourse Markers, 12 công thức Part 1, 7 khung Part 2, 25 từ phát âm)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>
+              <span>Cẩm nang Công thức</span>
+            </button>
+            <button type="button" class="btn btn-primary" onclick="window.openPracticeZoneFromStudio && window.openPracticeZoneFromStudio()" title="Thử sức ngay với Phòng Thi Thật Practice Zone">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+              <span>Thi thử thật</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Thanh chuyển 1 chạm giữa Part 2 Cue Card & Part 3 Discussion cùng chủ đề -->
+        <div class="sp-part-pair-bar lp-glass" id="studioPartPairBar" style="display:none;"></div>
+
+        <!-- Khung Đề bài & Cue Card Trọng tâm (Question Strip / Cue Card Box) -->
+        <section class="s4-speaking-prompt-card sp-prompt-card lp-glass" id="studioPromptCard"></section>
+
+        <!-- Thanh 5 Chế độ Luyện Speaking Studio -->
+        <nav class="s4-mode-pill-bar sp-mode-tabs lp-glass" id="lessonModeTabs" aria-label="Chế độ luyện Speaking">
+          <button type="button" class="sp-mode-btn active" id="modeBtn_sample" onclick="window.switchSpeakingMode && window.switchSpeakingMode('sample')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+            <span>1. Bài mẫu &amp; Từ vựng</span>
+          </button>
+          <button type="button" class="sp-mode-btn" id="modeBtn_shadowing" onclick="window.switchSpeakingMode && window.switchSpeakingMode('shadowing')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            <span>2. Shadowing Nói đuổi</span>
+          </button>
+          <button type="button" class="sp-mode-btn" id="modeBtn_drill" onclick="window.switchSpeakingMode && window.switchSpeakingMode('drill')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+            <span>3. Phản xạ Collocations</span>
+          </button>
+          <button type="button" class="sp-mode-btn" id="modeBtn_record" onclick="window.switchSpeakingMode && window.switchSpeakingMode('record')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+            <span>4. Ghi âm &amp; Nháp ý</span>
+          </button>
+          <button type="button" class="sp-mode-btn" id="modeBtn_review" onclick="window.switchSpeakingMode && window.switchSpeakingMode('review')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>5. Tự chấm 4 Tiêu chí &amp; AI</span>
+          </button>
+        </nav>
+
+        <!-- MODE 1: BÀI MẪU & CẤU TRÚC -->
+        <section class="sp-mode-pane lp-glass" id="paneModeSample">
+          <div class="sp-pane-toolbar">
+            <div class="sp-toolbar-cluster">
+              <button type="button" class="btn mini-btn active" id="btnToggleSampleVi" onclick="window.toggleSampleVietnamese && window.toggleSampleVietnamese()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/></svg>
+                <span>Hiện dịch tiếng Việt</span>
+              </button>
+              <button type="button" class="btn mini-btn active" id="btnToggleSampleRoles" onclick="window.toggleSampleRoles && window.toggleSampleRoles()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+                <span>Hiện nhãn cấu trúc</span>
+              </button>
+              <button type="button" class="btn mini-btn" id="btnPlayAllSample" onclick="window.playActiveSampleAudio && window.playActiveSampleAudio()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                <span>Nghe toàn bài mẫu</span>
+              </button>
+            </div>
+            <button type="button" class="btn mini-btn" onclick="window.copyActiveSampleText && window.copyActiveSampleText()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+              <span>Copy bài mẫu</span>
+            </button>
+          </div>
+          <div id="sampleContentBox" class="sp-sample-list">
+            <!-- Render đoạn mẫu song ngữ + Collocations highlight -->
+          </div>
+        </section>
+
+        <!-- MODE 2: SHADOWING NÓI ĐUỔI TỪNG CÂU -->
+        <section class="sp-mode-pane lp-glass" id="paneModeShadowing" style="display:none;">
+          <div class="sp-pane-toolbar">
+            <div class="sp-toolbar-cluster">
+              <span class="s4-step-badge" id="shadowStepBadge">Câu 1/1</span>
+              <div class="sp-speed-group" role="group" aria-label="Tốc độ phát Shadowing">
+                <button type="button" class="sp-speed-btn" data-rate="0.8" onclick="window.setShadowingSpeed && window.setShadowingSpeed(0.8)">0.8x</button>
+                <button type="button" class="sp-speed-btn active" data-rate="0.95" onclick="window.setShadowingSpeed && window.setShadowingSpeed(0.95)">0.95x</button>
+                <button type="button" class="sp-speed-btn" data-rate="1.05" onclick="window.setShadowingSpeed && window.setShadowingSpeed(1.05)">1.05x</button>
+                <button type="button" class="sp-speed-btn" data-rate="1.15" onclick="window.setShadowingSpeed && window.setShadowingSpeed(1.15)">1.15x</button>
+              </div>
+            </div>
+            <div class="sp-toolbar-cluster">
+              <button type="button" class="btn mini-btn" onclick="window.stepShadowSentence && window.stepShadowSentence(-1)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                <span>Câu trước</span>
+              </button>
+              <button type="button" class="btn mini-btn" onclick="window.stepShadowSentence && window.stepShadowSentence(1)">
+                <span>Câu tiếp</span>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+              </button>
+            </div>
+          </div>
+          <div id="shadowingBox" class="sp-shadow-card">
+            <!-- Render từ khớp CONTRACTION_MAP + TTS playback + Mic shadowing controls -->
+          </div>
+        </section>
+
+        <!-- MODE 3: LUYỆN PHẢN XẠ COLLOCATIONS -->
+        <section class="sp-mode-pane lp-glass" id="paneModeDrill" style="display:none;">
+          <div id="collocationDrillBox" class="sp-drill-card">
+            <!-- Render các bài điền khuyết Collocations 4 lựa chọn -->
+          </div>
+        </section>
+
+        <!-- MODE 4: TỰ GHI ÂM & GHI CHÚ PART 2 -->
+        <section class="sp-mode-pane lp-glass" id="paneModeRecord" style="display:none;">
+          <div id="recordStudioBox" class="sp-record-card">
+            <!-- Render đồng hồ chuẩn bị 60s, Notepad từ khóa, Recorder S4UI + Waveform + Audio Playback + Transcript/WPM -->
+          </div>
+        </section>
+
+        <!-- MODE 5: CHẤM 4 TIÊU CHÍ (FC, LR, GRA, PR) & AI PROMPT -->
+        <section class="sp-mode-pane lp-glass" id="paneModeReview" style="display:none;">
+          <div id="reviewStudioBox" class="sp-review-card">
+            <!-- Render Instant Analysis Metrics, Checklist 4 tiêu chí IELTS Speaking, AI Examiner Prompt Builder & Lưu lịch sử -->
+          </div>
+        </section>
+
+        <div class="lp-lesson-nav lp-glass">
+          <button type="button" class="btn mini-btn" id="btnPrevSpStudioBot" onclick="window.openPrevLesson && window.openPrevLesson()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+            <span>Bài trước</span>
+          </button>
+          <button type="button" class="btn mini-btn" id="btnToggleStudioDoneBot" onclick="window.toggleCurrentLessonDone && window.toggleCurrentLessonDone()">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+            <span>Đánh dấu hoàn thành</span>
+          </button>
+          <button type="button" class="btn btn-primary" id="btnNextSpStudioBot" onclick="window.openNextLesson && window.openNextLesson()">
+            <span>Bài tiếp</span>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 4. SẢNH PHÒNG THI THẬT PRACTICE ZONE (REAL-EXAM IELTS LOBBY — UNIT 6) -->
+      <div class="sp-pz-lobby" id="practiceZoneLobby" style="display:none;">
+        <div class="sp-lobby-inner">
+          <div class="sp-lobby-header lp-glass">
+            <div class="sp-lobby-badges">
+              <span class="sp-lobby-chip">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+                <span>IELTS PRACTICE ZONE</span>
+              </span>
+              <span class="sp-lobby-chip is-exam">CBT REAL EXAM</span>
+              <span class="sp-lobby-chip is-accent" id="lobbyExaminerBadge">UK Examiner</span>
+            </div>
+            <h1 class="sp-lobby-title" id="lobbyTestTitle">Recent IELTS Speaking Actual Test 01</h1>
+            <div class="sp-lobby-hero-actions">
+              <button type="button" class="btn btn-primary sp-start-exam-btn" id="btnEnterRealExam" onclick="window.startSpeakingPracticeExam && window.startSpeakingPracticeExam()">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                <span>Bước vào Phòng Thi Thật</span>
+              </button>
+              <button type="button" class="btn mini-btn sp-hero-sec-btn" id="btnPzPairFull" style="display:none;" onclick="window.pairAndStartFullPzExam && window.pairAndStartFullPzExam()" title="Ghép thêm phần thi còn thiếu để luyện đủ 3 Part chuẩn phòng thi thật">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/></svg>
+                <span>Ghép đủ 3 phần</span>
+              </button>
+              <button type="button" class="btn mini-btn sp-hero-sec-btn" onclick="window.startRandomSpeakingExam && window.startRandomSpeakingExam()" title="Ghép ngẫu nhiên 2 chủ đề Part 1 + 1 Cue Card Part 2 + 1 bộ Part 3 tương ứng">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                <span>Bốc đề Ngẫu Nhiên</span>
+              </button>
+              <button type="button" class="btn mini-btn sp-hero-sec-btn" id="btnOpenPzPicker" onclick="window.openSpeakingTestPicker && window.openSpeakingTestPicker()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/></svg>
+                <span>Kho 1,084 Bộ Đề</span>
+              </button>
+              <button type="button" class="btn mini-btn sp-hero-sec-btn" id="btnOpenToolkitLobby" onclick="window.openSpeakingToolkit && window.openSpeakingToolkit()" title="Mở Cẩm nang Công thức Speaking (mặc định đóng)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>
+                <span>Cẩm nang Công thức</span>
+              </button>
+              <button type="button" class="btn mini-btn sp-hero-sec-btn" id="btnPzToggleDrawer" onclick="window.toggleSpeakingSidebar && window.toggleSpeakingSidebar()" title="Mở hoặc thu gọn cây danh sách bộ đề ở cạnh trái">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+                <span>Mục lục Bộ đề</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="sp-lobby-grid">
+            <!-- CỘT TRÁI: THANH TIẾN TRÌNH 3 BƯỚC & NỘI DUNG BỘ ĐỀ -->
+            <section class="sp-lobby-card lp-glass">
+              <div class="sp-lobby-card-head">
+                <span class="sp-lobby-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                </span>
+                <div>
+                  <h3>Lộ trình Phòng thi (11–14 phút)</h3>
+                  <p id="lobbyTestSeries">Academic Full Exam Simulation — Set 01</p>
+                </div>
+              </div>
+
+              <!-- Thanh tiến trình 3 bước gọn 1 dòng -->
+              <div class="sp-lobby-stepper" aria-label="Tiến trình 3 phần thi IELTS Speaking">
+                <span class="sp-lobby-step"><span class="sp-phase-badge is-p1">Part 1:</span> 4–5p</span>
+                <span class="sp-step-arrow" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </span>
+                <span class="sp-lobby-step"><span class="sp-phase-badge is-p2">Part 2:</span> Chuẩn bị 1p + Nói 2p</span>
+                <span class="sp-step-arrow" aria-hidden="true">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                </span>
+                <span class="sp-lobby-step"><span class="sp-phase-badge is-p3">Part 3:</span> 4–5p</span>
+              </div>
+
+              <div class="sp-lobby-topics">
+                <div class="sp-lobby-topic-row">
+                  <span class="sp-phase-badge is-p1">PART 1</span>
+                  <span class="sp-topic-summary" id="lobbyPart1Summary">Interview: 2 Chủ đề quen thuộc (8 câu hỏi)</span>
+                </div>
+                <div class="sp-lobby-topic-row">
+                  <span class="sp-phase-badge is-p2">PART 2</span>
+                  <span class="sp-topic-summary" id="lobbyPart2Summary">Cue Card: 1 phút chuẩn bị + 2 phút nói</span>
+                </div>
+                <div class="sp-lobby-topic-row">
+                  <span class="sp-phase-badge is-p3">PART 3</span>
+                  <span class="sp-topic-summary" id="lobbyPart3Summary">Two-Way Discussion: 4 câu hỏi mở rộng</span>
+                </div>
+              </div>
+            </section>
+
+            <!-- CỘT PHẢI: CẤU HÌNH THI THẬT & KIỂM TRA MICRO -->
+            <section class="sp-lobby-card lp-glass">
+              <div class="sp-lobby-card-head">
+                <span class="sp-lobby-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+                </span>
+                <div>
+                  <h3>Thiết lập Phòng thi &amp; Micro</h3>
+                  <p>Lưu tự động cho mọi lượt thi</p>
+                </div>
+              </div>
+
+              <div class="sp-lobby-settings">
+                <label class="sp-setting-row">
+                  <span>Cho phép đính kèm file ghi âm lên AI Cloud (khi dùng Hybrid / Chấm sâu AI)</span>
+                  <input type="checkbox" id="pzCloudAudioCheck">
+                </label>
+                <div class="sp-setting-row">
+                  <label for="pzStrictnessSelect"><strong>Hiển thị đề (Part 1 &amp; Part 3)</strong></label>
+                  <select id="pzStrictnessSelect" class="sp-select">
+                    <option value="strict">Chuẩn Thi Thật — Ẩn chữ câu hỏi (Chỉ nghe)</option>
+                    <option value="guided">Hỗ trợ Học tập — Hiện phụ đề câu hỏi</option>
+                  </select>
+                </div>
+
+                <div class="sp-setting-row">
+                  <label for="pzVoiceSelect"><strong>Giọng Giám khảo (Examiner Voice)</strong></label>
+                  <select id="pzVoiceSelect" class="sp-select">
+                    <option value="en-GB">British English (UK · London / Oxford)</option>
+                    <option value="en-AU">Australian English (AU · Melbourne / Sydney)</option>
+                    <option value="en-US">North American English (US / Canada)</option>
+                  </select>
+                </div>
+
+                <div class="sp-setting-row">
+                  <label for="pzDialogueModeSelect"><strong>Chế độ Giám khảo (2 Phía)</strong></label>
+                  <select id="pzDialogueModeSelect" class="sp-select">
+                    <option value="offline">Chuẩn 2 chiều Cục bộ (Offline NLU — Miễn phí 100%, 0ms)</option>
+                    <option value="gemini_hybrid">AI Examiner Thực thụ (Gemini/OpenAI BYOK + Lùi Offline)</option>
+                  </select>
+                </div>
+
+                <div class="sp-setting-row">
+                  <label for="pzExaminerStyleSelect"><strong>Phong cách Giám khảo</strong></label>
+                  <select id="pzExaminerStyleSelect" class="sp-select">
+                    <option value="adaptive">Đa dạng tự động — Tự đổi kịch bản mỗi lần thi</option>
+                    <option value="friendly">Thân thiện &amp; Khích lệ (Warm · Gần gũi)</option>
+                    <option value="strict_bc">Chuẩn Hội đồng Thi (Formal BC/IDP · Nghiêm túc)</option>
+                    <option value="probing">Hỏi xoáy &amp; Phản biện Sâu (Band 7.5+ · Challenge)</option>
+                    <option value="casual_coach">Tự nhiên Đời thường (Conversational · Biến hóa)</option>
+                  </select>
+                </div>
+
+                <div class="sp-mic-preflight" id="pzGeminiByokBox" style="display:none;flex-direction:column;gap:8px;align-items:stretch;">
+                  <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+                    <strong style="font-size:12.5px;">AI API Key cá nhân (BYOK)</strong>
+                    <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" style="font-size:11.5px;font-weight:700;color:var(--lg-accent,var(--primary));">Lấy Gemini Key miễn phí</a>
+                  </div>
+                  <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                    <input type="password" id="pzGeminiKeyInput" class="sp-select" style="flex:1;min-width:170px;" placeholder="Dán Gemini (AIza...) hoặc OpenAI/Groq (sk- / gsk_)" autocomplete="off">
+                    <button type="button" class="btn mini-btn" id="btnToggleGeminiKeyVis" onclick="window.togglePzGeminiKeyVisibility && window.togglePzGeminiKeyVisibility()" title="Hiện/ẩn tạm thời API Key" aria-label="Hiện/ẩn API Key">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                    </button>
+                    <button type="button" class="btn mini-btn" id="btnClearGeminiKey" onclick="window.clearPzGeminiKey && window.clearPzGeminiKey()" title="Xoá API Key khỏi máy" aria-label="Xoá API Key">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    </button>
+                  </div>
+                  <input type="url" id="pzAiBaseUrlInput" class="sp-select" style="font-size:12px;" placeholder="URL Proxy OpenAI-compatible tùy chọn (https://...)" autocomplete="off">
+                  <label style="display:flex;align-items:center;gap:6px;font-size:11.5px;color:var(--muted);cursor:pointer;">
+                    <input type="checkbox" id="pzRememberKeyCheck">
+                    <span>Ghi nhớ key trên thiết bị này (mặc định chỉ lưu theo phiên)</span>
+                  </label>
+                  <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+                    <select id="pzGeminiModelSelect" class="sp-select" style="flex:1;min-width:160px;" aria-label="Chọn model AI">
+                      <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite · Flash-Lite (Mặc định · Nhanh)</option>
+                      <option value="gemini-3.1-flash-lite">gemini-3.1-flash-lite · Flash-Lite (Ổn định · Nhẹ)</option>
+                      <option value="gemini-3.8-flash">gemini-3.8-flash · Gemini 3.8 Flash (Đa phương thức)</option>
+                      <option value="gemini-4-hydrogen">gemini-4-hydrogen · Gemini 4 Hydrogen (Tốc độ cao)</option>
+                      <option value="gemini-4-neon">gemini-4-neon · Gemini 4 Neon (Cân bằng sâu)</option>
+                      <option value="gemini-4-argon">gemini-4-argon · Gemini 4 Argon (Chấm kỹ)</option>
+                      <option value="gpt-6-sol">gpt-6-sol · GPT-6 Sol (OpenAI / Proxy sk-)</option>
+                      <option value="gpt-6.1-sol">gpt-6.1-sol · GPT-6.1 Sol (Proxy)</option>
+                      <option value="gpt-6-luna">gpt-6-luna · GPT-6 Luna (Proxy)</option>
+                      <option value="gpt-4o-mini">gpt-4o-mini · OpenAI / Groq / Proxy (sk- / gsk_)</option>
+                    </select>
+                    <button type="button" class="btn mini-btn" id="btnTestGeminiConn" onclick="window.testPzGeminiConnection && window.testPzGeminiConnection()">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                      <span>Thử kết nối</span>
+                    </button>
+                  </div>
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <span id="pzGeminiTestStatus" style="font-size:11.8px;font-weight:600;color:var(--muted);flex:1;min-width:160px;">Lưu cục bộ BYOK · tự lùi Offline khi không có mạng.</span>
+                    <span class="sp-lobby-chip is-exam" style="font-size:10.5px;padding:3px 9px;">
+                      <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+                      <span>Tự động xoay vòng model</span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="sp-setting-row sp-check-row">
+                  <label class="sp-check-label">
+                    <input type="checkbox" id="pzStrictTimersCheck" checked>
+                    <span>Khóa đồng hồ thi thật (60s nháp Part 2 + tự ngắt 02:00)</span>
+                  </label>
+                </div>
+
+                <div class="sp-setting-row sp-check-row">
+                  <label class="sp-check-label">
+                    <input type="checkbox" id="pzAutoMicCheck">
+                    <span>Rảnh tay: Tự bật Micro sau khi Giám khảo dứt lời</span>
+                  </label>
+                </div>
+
+                <div class="sp-mic-preflight" id="pzMicPreflightBox">
+                  <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;">
+                    <span id="pzMicCheckStatus" style="font-size:12.5px;font-weight:700;color:var(--muted);">Chưa kiểm tra micro trên trình duyệt này</span>
+                    <button type="button" class="btn mini-btn" id="btnTestMicLobby" onclick="window.runLobbyMicCheck && window.runLobbyMicCheck()">
+                      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                      <span>Thử Micro &amp; Loa</span>
+                    </button>
+                  </div>
+              <div class="sp-setting-row">
+                <button type="button" class="mini-btn" data-offline-pack="speaking">Tải đề Speaking offline</button>
+                <span data-offline-status role="status"></span>
+              </div>
+              <div class="sp-setting-row">
+                <button type="button" class="mini-btn" id="pzDownloadWhisper">Tải bộ nhận diện Whisper</button>
+                <span id="pzWhisperStatus" role="status">Mô hình được tải riêng. Giọng giám khảo offline cần giọng tiếng Anh cài trên thiết bị.</span>
+              </div>
+
+                  <div id="pzEnvBannerHost"></div>
+                </div>
+              </div>
+            </section>
+          </div>
+
+          <!-- Lịch sử Practice Zone trong Sảnh -->
+          <section class="sp-lobby-card lp-glass sp-lobby-history-card">
+            <div class="sp-lobby-card-head" style="justify-content:space-between;">
+              <div style="display:flex;align-items:center;gap:10px;">
+                <span class="sp-lobby-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                </span>
+                <div>
+                  <h3>Lịch sử Thi thử Phòng thi Thật</h3>
+                  <p>Bản ghi âm, WPM, từ vựng mục tiêu &amp; Band dự kiến</p>
+                </div>
+              </div>
+              <span class="sp-lobby-chip" id="lobbyHistoryBadgeCount">0 lần thi thử</span>
+            </div>
+            <div id="lobbyHistoryList" class="sp-history-list">
+              <!-- Render từ speaking.js -->
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <!-- 5. MÀN HÌNH PHÒNG THI THẬT FULLSCREEN (REAL-EXAM SIMULATION CBT SHELL) -->
+      <div class="s4-cbt-shell sp-exam-shell" id="practiceExamContainer" style="display:none;">
+        <header class="s4-cbt-header">
+          <div class="s4-cbt-header-left">
+            <span class="s4-cbt-brand-badge" style="background:#059669;">IELTS SPEAKING</span>
+            <span class="s4-cbt-test-title" id="pzExamTitle">Mock Test 01</span>
+          </div>
+
+          <!-- Thanh tiến trình các chặng thi thật -->
+          <div class="s4-cbt-header-center">
+            <div class="sp-exam-stepper" id="pzPhaseStepper" role="list" aria-label="Tiến trình các phần thi">
+              <span class="sp-step-pill active" id="pzStep_warmup">ID Check</span>
+              <span class="sp-step-pill" id="pzStep_part1">Part 1</span>
+              <span class="sp-step-pill" id="pzStep_part2">Part 2</span>
+              <span class="sp-step-pill" id="pzStep_part3">Part 3</span>
+              <span class="sp-step-pill" id="pzStep_report">Báo cáo</span>
+            </div>
+            <div class="s4-cbt-timer-box" id="pzExamTimerBox" title="Đồng hồ chặng hiện tại">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="pzExamTimerText">00:00</span>
+            </div>
+          </div>
+
+          <div class="s4-cbt-header-right">
+            <button type="button" class="s4-cbt-ctrl-btn" id="btnPzPeekToggle" onclick="window.togglePzQuestionTextPeek && window.togglePzQuestionTextPeek()" title="Bật/Ẩn chữ câu hỏi để tự kiểm tra khả năng nghe hiểu">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+              <span class="s4-cbt-hide-desk-narrow">Hiện chữ</span>
+            </button>
+            <button type="button" class="s4-cbt-ctrl-btn" onclick="window.openSpeakingTestPicker && window.openSpeakingTestPicker()" title="Đổi bộ đề thi thử khác">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h6"/></svg>
+              <span class="s4-cbt-hide-desk-narrow">Đổi đề</span>
+            </button>
+            <button type="button" class="s4-cbt-ctrl-btn s4-cbt-exit-btn" onclick="window.exitPzExamToLobby && window.exitPzExamToLobby()" title="Thoát phòng thi về sảnh chuẩn bị">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+              <span>Thoát</span>
+            </button>
+          </div>
+        </header>
+
+        <!-- Bảng Trạng thái Giám khảo & Điều khiển Thi thật -->
+        <div class="sp-exam-stage" id="pzExamStage">
+          <!-- Render động theo chặng: Warm-up -> Part 1 -> Part 2 (Prep 60s Notepad -> Long Turn 120s -> Rounding Off) -> Part 3 -> Report -->
+        </div>
+      </div>
+
+    </main>
+  </div>
+
+  <!-- MODAL LỊCH SỬ BÀI NÓI & ĐIỂM SỐ (HISTORY MODAL) -->
+  <div class="sp-modal-backdrop" id="speakingHistoryModal" style="display:none;" onclick="if (event.target === this && window.closeSpeakingHistoryModal) window.closeSpeakingHistoryModal()">
+    <div class="sp-modal-box lp-glass">
+      <div class="sp-modal-head">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="sp-lobby-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+          </span>
+          <div>
+            <h3>Lịch sử Luyện nói &amp; Đánh giá AI</h3>
+            <p>Bản ghi âm cục bộ, transcript &amp; phân tích 4 tiêu chí</p>
+          </div>
+        </div>
+        <button type="button" class="btn mini-btn" onclick="window.closeSpeakingHistoryModal && window.closeSpeakingHistoryModal()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <span>Đóng</span>
+        </button>
+      </div>
+
+      <div class="sp-modal-filter-bar">
+        <button type="button" class="sp-filter-pill active" id="shFilter_all" onclick="window.filterSpeakingHistory && window.filterSpeakingHistory('all')">Tất cả (<span id="shCountAll">0</span>)</button>
+        <button type="button" class="sp-filter-pill" id="shFilter_mock" onclick="window.filterSpeakingHistory && window.filterSpeakingHistory('mock')">Thi thử thật (<span id="shCountMock">0</span>)</button>
+        <button type="button" class="sp-filter-pill" id="shFilter_studio" onclick="window.filterSpeakingHistory && window.filterSpeakingHistory('studio')">Luyện Studio (<span id="shCountStudio">0</span>)</button>
+        <button type="button" class="sp-filter-pill" id="shFilter_graded" onclick="window.filterSpeakingHistory && window.filterSpeakingHistory('graded')">Đã có điểm AI (<span id="shCountGraded">0</span>)</button>
+      </div>
+
+      <div class="sp-modal-body" id="modalHistoryList">
+        <!-- Render động từ speaking.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CHỌN ĐỀ THI THỬ PRACTICE ZONE (TEST PICKER MODAL) -->
+  <div class="sp-modal-backdrop" id="speakingTestPickerModal" style="display:none;" onclick="if (event.target === this && window.closeSpeakingTestPicker) window.closeSpeakingTestPicker()">
+    <div class="sp-modal-box sp-picker-modal lp-glass">
+      <div class="sp-modal-head">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="sp-lobby-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+          </span>
+          <div>
+            <h3>Kho 1,084 Bộ Đề IELTS Speaking</h3>
+            <p>Actual, Sample, Forecast Part 1 &amp; Part 2+3</p>
+          </div>
+        </div>
+        <button type="button" class="btn mini-btn" onclick="window.closeSpeakingTestPicker && window.closeSpeakingTestPicker()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <span>Đóng</span>
+        </button>
+      </div>
+
+      <div class="sp-picker-toolbar">
+        <div class="s4-search-group" style="flex:1 1 280px;">
+          <div class="s4-search-field">
+            <input type="text" id="pzPickerSearchInput" class="s4-search-input" placeholder="Tìm tên đề, Cue Card Part 2, chủ đề Part 3..." autocomplete="off">
+            <button type="button" id="pzPickerSearchInput_clear" class="s4-search-clear" title="Xóa từ khóa" aria-label="Xóa từ khóa">
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
+          <button type="button" id="pzPickerSearchInput_btn" class="s4-search-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+            <span>Tìm</span>
+          </button>
+        </div>
+        <button type="button" class="btn btn-primary" onclick="window.startRandomSpeakingExamFromPicker && window.startRandomSpeakingExamFromPicker()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          <span>Bốc đề Ngẫu Nhiên</span>
+        </button>
+      </div>
+
+      <div class="sp-modal-body" id="pzPickerGrid">
+        <!-- Render danh sách bộ đề Full Mock Speaking -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL CẨM NANG CÔNG THỨC SPEAKING (MẶC ĐỊNH ĐÓNG — CHỈ MỞ Ở STUDIO / LOBBY / REPORT) -->
+  <div class="sp-modal-backdrop" id="speakingToolkitModal" style="display:none;" onclick="if (event.target === this && window.closeSpeakingToolkit) window.closeSpeakingToolkit()">
+    <div class="sp-modal-box sp-tk-modal-box lp-glass" role="dialog" aria-modal="true" aria-labelledby="spToolkitTitle">
+      <div class="sp-modal-head">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <span class="sp-lobby-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M8 7h8"/><path d="M8 11h6"/></svg>
+          </span>
+          <div>
+            <h3 id="spToolkitTitle">Cẩm nang Công thức IELTS Speaking</h3>
+            <p>Discourse Markers • 12 Công thức Part 1 • 7 Khung Part 2 • 8 Khung Part 3 • 25 Từ Phát âm IPA</p>
+          </div>
+        </div>
+        <button type="button" class="btn mini-btn" onclick="window.closeSpeakingToolkit && window.closeSpeakingToolkit()">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          <span>Đóng</span>
+        </button>
+      </div>
+
+      <div class="sp-tk-tabs" id="speakingToolkitTabs" role="tablist">
+        <button type="button" class="sp-tk-tab active" data-tktab="markers" onclick="window.setSpeakingToolkitTab && window.setSpeakingToolkitTab('markers')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/></svg>
+          <span>Discourse Markers</span>
+        </button>
+        <button type="button" class="sp-tk-tab" data-tktab="part1" onclick="window.setSpeakingToolkitTab && window.setSpeakingToolkitTab('part1')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          <span>12 Công thức Part 1</span>
+        </button>
+        <button type="button" class="sp-tk-tab" data-tktab="part2" onclick="window.setSpeakingToolkitTab && window.setSpeakingToolkitTab('part2')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+          <span>7 Khung Part 2</span>
+        </button>
+        <button type="button" class="sp-tk-tab" data-tktab="part3" onclick="window.setSpeakingToolkitTab && window.setSpeakingToolkitTab('part3')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+          <span>8 Khung Part 3 &amp; Tư duy</span>
+        </button>
+        <button type="button" class="sp-tk-tab" data-tktab="pron" onclick="window.setSpeakingToolkitTab && window.setSpeakingToolkitTab('pron')">
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+          <span>25 Từ Phát âm (IPA)</span>
+        </button>
+      </div>
+
+      <div class="sp-modal-body" id="speakingToolkitBody">
+        <!-- Render động từ speaking.js + speaking_toolkit_data.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- SCRIPTS DỮ LIỆU & ENGINE (speaking_data.js nạp bất đồng bộ sau First Paint để tránh đơ trang) -->
+  <script src="speaking_parser.js?v=7"></script>
+  <script src="speaking_toolkit_data.js?v=2"></script>
+  <script src="../../assets/s4-ui.js?v=69"></script>
+  <script src="../../assets/s4-search-engine.js?v=1"></script>
+  <script src="../../assets/s4-vocab-engine.js?v=69"></script>
+  <script src="../../auth.js?v=39"></script>
+  <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
+  <script src="../../assets/s4-whisper.js?v=6"></script>
+  <script src="speaking.js?v=28"></script>
+<script src="../../assets/s4-offline.js"></script>
+</body>
+</html>

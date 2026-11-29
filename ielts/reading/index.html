@@ -1,0 +1,2964 @@
+<!DOCTYPE html>
+<html lang="vi" data-glass-tier="study" data-course="ielts">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" id="metaThemeColor" content="#0d1813">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LinguaPath">
+  <link rel="manifest" href="../../manifest.json">
+  <script>
+  (function () {
+    try {
+      var s = localStorage.getItem("s4_theme_style");
+      if (s === null) { s = "ghibli"; localStorage.setItem("s4_theme_style", "ghibli"); }
+      var d = localStorage.getItem("s4_vocab_dark");
+      if (d === null) { d = "1"; localStorage.setItem("s4_vocab_dark", "1"); }
+      var isDark = !(d === "0" || d === "false");
+      var cl = document.documentElement.classList;
+      if (s === "ghibli") cl.add("theme-ghibli"); else cl.remove("theme-ghibli");
+      if (isDark) cl.add("dark"); else cl.remove("dark");
+      var mt = document.getElementById("metaThemeColor");
+      if (mt) mt.setAttribute("content", isDark ? (s === "ghibli" ? "#0d1813" : "#0f172a") : (s === "ghibli" ? "#efe8d5" : "#f1f5f9"));
+      function syncSafeTop() {
+        var ua = navigator.userAgent || "";
+        var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var isPortrait = window.innerHeight >= window.innerWidth;
+        var maxDim = Math.max(window.screen.height || 0, window.screen.width || 0);
+        var isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || (isIOS && isPortrait && Math.abs(window.innerHeight - maxDim) < 28);
+        document.documentElement.style.setProperty("--s4-safe-top", (isIOS && isStandalone && isPortrait) ? (maxDim >= 812 ? "50px" : "24px") : "0px");
+      }
+      syncSafeTop();
+      window.addEventListener("resize", syncSafeTop);
+      window.addEventListener("orientationchange", function() { setTimeout(syncSafeTop, 80); });
+      window.toggleDark = function() {
+        var nextDark;
+        if (window.toggleDarkModeOnly) {
+          window.toggleDarkModeOnly();
+          var dNow = localStorage.getItem("s4_vocab_dark");
+          nextDark = !(dNow === "0" || dNow === "false");
+        } else {
+          var curD = localStorage.getItem("s4_vocab_dark");
+          var curDark = !(curD === "0" || curD === "false");
+          nextDark = !curDark;
+          localStorage.setItem("s4_vocab_dark", nextDark ? "1" : "0");
+          document.documentElement.classList.toggle("dark", nextDark);
+          if (document.body) document.body.classList.toggle("dark", nextDark);
+        }
+        document.querySelectorAll('.dark-btn, [data-lp-theme-toggle="1"]').forEach(function(b) {
+          if (window.S4UI && typeof window.S4UI.renderThemeButton === "function") {
+            window.S4UI.renderThemeButton(b, nextDark);
+          } else {
+            b.title = nextDark ? 'Đang ở chế độ Tối — Bấm để chuyển sang Sáng' : 'Đang ở chế độ Sáng — Bấm để chuyển sang Tối';
+          }
+        });
+      };
+    } catch (e) {}
+  })();
+  </script>
+<title>LinguaPath IELTS Reading — Free for Community</title>
+  <link rel="icon" href="../../icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="../../icon-192.png">
+  <link rel="stylesheet" href="../../assets/s4-ui.css?v=71">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
+<style>
+  :root {
+    --lp-sidebar-w: 336px;
+    --bg: transparent;
+    --panel: var(--lg-surface, rgba(15, 23, 42, 0.72));
+    --card: var(--lg-surface-strong, rgba(15, 23, 42, 0.82));
+    --border: var(--lg-hairline, rgba(148, 163, 184, 0.22));
+    --text: #f8fafc;
+    --sub-text: #cbd5e1;
+    --muted: #94a3b8;
+    --primary: #10b981;
+    --primary-hover: #059669;
+    --accent: #38bdf8;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --hl-gold: #fde68a;
+    --hl-green: #34d399;
+    --hl-cyan: #38bdf8;
+    --box-sub: var(--lg-wash, rgba(15, 23, 42, 0.42));
+    --vi-bg: rgba(56, 189, 248, 0.1);
+    --vi-text: #bae6fd;
+  }
+  html:not(.dark) {
+    --text: #0f172a;
+    --sub-text: #334155;
+    --muted: #475569;
+    --hl-gold: #b45309;
+    --hl-green: #047857;
+    --hl-cyan: #0284c7;
+    --vi-bg: rgba(14, 165, 233, 0.1);
+    --vi-text: #0369a1;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: transparent;
+    color: var(--text);
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  @keyframes fadeSlideUp {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes popCorrect {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.03); }
+    100% { transform: scale(1); }
+  }
+  @keyframes shakeWrong {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px); }
+    75% { transform: translateX(5px); }
+  }
+
+  /* Topbar 1 hàng & Top-switch pill ngang chuẩn Study Glass */
+  .lp-chip-inline { display: inline-flex; align-items: center; gap: 5px; }
+  .lp-study-topbar {
+    margin: calc(8px + var(--s4-safe-top, 0px)) 14px 6px;
+    width: auto;
+    max-width: calc(100% - 28px);
+    flex-shrink: 0;
+  }
+  .lp-study-topbar .lp-top-left { gap: 7px; min-width: 0; flex: 1 1 auto; }
+  .lp-study-topbar .lp-top-actions { gap: 6px; flex-shrink: 0; }
+  .menu-toggle-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--lg-hairline, var(--border));
+    background: var(--lg-wash, rgba(255,255,255,0.06));
+    color: var(--lg-ink, var(--text));
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .menu-toggle-btn:hover { background: var(--lg-wash-hover, rgba(255,255,255,0.12)); }
+  .s4-mob-sb-lbl { display: none; }
+  .lp-study-pill-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    height: 36px;
+    padding: 0 11px;
+    border-radius: 999px;
+    border: 1px solid var(--lg-hairline, var(--border));
+    background: var(--lg-wash, rgba(255,255,255,0.06));
+    color: var(--lg-ink, var(--text));
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .lp-study-pill-btn.hist { border-color: rgba(16,185,129,0.42); color: var(--hl-green); }
+  .lp-study-pill-btn.donate { background: var(--lg-rose-soft, rgba(225,29,72,0.14)); border-color: rgba(225,29,72,0.26); color: var(--lg-rose, #e11d48); }
+  .brand-title { font-size: 14.5px; font-weight: 800; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--lg-ink, var(--text)); }
+  .top-switch {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    margin: 0 14px 8px;
+    padding: 5px 8px;
+    border-radius: 16px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex-shrink: 0;
+    width: auto;
+    max-width: calc(100% - 28px);
+    -webkit-overflow-scrolling: touch;
+  }
+  .top-switch::-webkit-scrollbar { display: none; }
+  .top-switch-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 6px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    border: 1px solid transparent;
+    background: var(--lg-wash, rgba(148,163,184,0.1));
+    color: var(--lg-ink-sub, var(--muted));
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease, opacity 0.16s ease, box-shadow 0.16s ease;
+  }
+  .top-switch-btn:hover { border-color: var(--lg-accent, var(--primary)); color: var(--lg-ink, var(--text)); }
+  .top-switch-btn.active {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: #052e16;
+  }
+  body.s4-cbt-mode .lp-study-topbar,
+  body.s4-cbt-mode .top-switch { display: none !important; }
+  .prog-pill {
+    background: var(--lg-wash, rgba(255,255,255,0.06));
+    border: 1px solid var(--lg-hairline, var(--border));
+    padding: 6px 11px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--lg-ink, var(--text));
+    white-space: nowrap;
+  }
+
+  /* Workspace */
+  .workspace { display: flex; flex: 1; min-height: 0; overflow: hidden; position: relative; }
+  .sidebar {
+    width: var(--lp-sidebar-w, 336px);
+    background: var(--lg-surface-strong, var(--panel)) !important;
+    backdrop-filter: var(--lg-blur, blur(12px)) !important;
+    -webkit-backdrop-filter: var(--lg-blur, blur(12px)) !important;
+    border-right: 1px solid var(--lg-hairline, var(--border)) !important;
+    display: flex;
+    flex-direction: column;
+    flex-shrink: 0;
+    min-height: 0;
+    height: 100%;
+    transition: width 0.22s ease, opacity 0.18s ease, transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1);
+  }
+  .sidebar-header {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .search-row { display: flex; gap: 6px; }
+  .search-input {
+    flex: 1;
+    padding: 8px 11px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background:var(--box-sub);
+    color: var(--text);
+    font-size: 12.5px;
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--primary); }
+  .mini-btn {
+    padding: 6px 9px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.05);
+    color: var(--muted);
+    font-size: 11.5px;
+    font-weight: 700;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .mini-btn:hover { color: var(--text); background: rgba(255,255,255,0.1); }
+
+  /* 3-Level Collapsible Tree Sidebar - Block flow so items never squish or overlap */
+  .lesson-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    padding: 10px;
+    display: block;
+  }
+  .folder-box {
+    border: 1px solid var(--border);
+    border-radius: 11px;
+    background:var(--box-sub);
+    margin-bottom: 9px;
+  }
+  .folder-header {
+    padding: 10px 12px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    user-select: none;
+  }
+  .folder-header:hover { background: rgba(255,255,255,0.07); }
+  .folder-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    color:var(--text);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    line-height: 1.35;
+  }
+  .folder-meta {
+    font-size: 11px;
+    font-weight: 700;
+    color:var(--hl-cyan);
+    background: rgba(56, 189, 248, 0.12);
+    padding: 2px 7px;
+    border-radius: 99px;
+    flex-shrink: 0;
+  }
+  .folder-body {
+    padding: 6px 8px 8px;
+    border-top: 1px solid var(--border);
+    display: block;
+  }
+  .folder-box.collapsed > .folder-body { display: none; }
+  .folder-arrow {
+    font-size: 11px;
+    color: var(--muted);
+    transition: transform 0.18s;
+    display: inline-block;
+  }
+  .folder-box:not(.collapsed) > .folder-header .folder-arrow { transform: rotate(90deg); }
+
+  /* Level 2 Book Folder */
+  .subfolder-box {
+    border: 1px solid rgba(148, 163, 184, 0.14);
+    border-radius: 9px;
+    background: rgba(30, 41, 59, 0.5);
+    margin-bottom: 6px;
+  }
+  .subfolder-header {
+    padding: 8px 10px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: 700;
+    color:var(--sub-text);
+    user-select: none;
+  }
+  .subfolder-header:hover { background: rgba(255,255,255,0.05); }
+  .subfolder-body {
+    padding: 5px 6px 6px;
+    border-top: 1px solid rgba(148, 163, 184, 0.1);
+    display: block;
+    background:var(--box-sub);
+  }
+  .subfolder-box.collapsed > .subfolder-body { display: none; }
+  .subfolder-box:not(.collapsed) > .subfolder-header .folder-arrow { transform: rotate(90deg); }
+
+  /* Level 3 Test Folder */
+  .testfolder-box {
+    border: 1px solid rgba(148, 163, 184, 0.1);
+    border-radius: 7px;
+    background: rgba(30, 41, 59, 0.35);
+    margin-bottom: 5px;
+  }
+  .testfolder-header {
+    padding: 6px 9px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 11.5px;
+    font-weight: 700;
+    color:var(--muted);
+    user-select: none;
+  }
+  .testfolder-header:hover { color:var(--text); background: rgba(255,255,255,0.04); }
+  .testfolder-body {
+    padding: 4px 5px 5px;
+    border-top: 1px solid rgba(148, 163, 184, 0.08);
+    display: block;
+  }
+  .testfolder-box.collapsed > .testfolder-body { display: none; }
+  .testfolder-box:not(.collapsed) > .testfolder-header .folder-arrow { transform: rotate(90deg); }
+
+  .lesson-item {
+    padding: 8px 10px;
+    border-radius: 7px;
+    background: rgba(255,255,255,0.02);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s, opacity 0.15s, box-shadow 0.15s;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 5px;
+  }
+  .lesson-item:hover { background: rgba(255,255,255,0.07); }
+  .lesson-item.active {
+    background: rgba(16, 185, 129, 0.18);
+    border-color: rgba(16, 185, 129, 0.45);
+  }
+  .lesson-item-title { font-size: 12px; font-weight: 600; color:var(--text); line-height: 1.35; }
+  .lesson-item-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .done-badge {
+    width: 17px; height: 17px;
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 10px;
+    background: rgba(255,255,255,0.06);
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+  .lesson-item.done .done-badge {
+    background: rgba(16, 185, 129, 0.22);
+    color:var(--hl-green);
+  }
+
+  /* Main Area */
+  .main-area { flex: 1; min-width: 0; overflow-y: auto; overflow-x: hidden; padding: 20px 26px 60px; }
+  .lesson-container { max-width: 1060px; margin: 0 auto;  }
+  .lesson-header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 16px;
+    padding-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .lesson-unit-tag { font-size: 11px; font-weight: 800; color:var(--hl-cyan); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 4px; }
+  .lesson-title { font-size: 20px; font-weight: 800; line-height: 1.3; }
+  .btn {
+    padding: 7px 13px;
+    border-radius: 9px;
+    font-size: 12.5px;
+    font-weight: 700;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.06);
+    color: var(--text);
+    cursor: pointer;
+    transition: background-color 0.18s, border-color 0.18s, color 0.18s, transform 0.18s, opacity 0.18s, box-shadow 0.18s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .btn:hover { background: rgba(255,255,255,0.12); }
+  .btn-primary { background: var(--primary); border-color: var(--primary); color: #052e16; }
+  .btn-primary:hover { background: var(--primary-hover); color: #fff; }
+  .btn-done.completed { background: rgba(16, 185, 129, 0.2); border-color: rgba(16, 185, 129, 0.5); color:var(--hl-green); }
+
+  /* Mode Bar */
+  .mode-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-bottom: 18px;
+    background: rgba(30, 41, 59, 0.85);
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+  }
+  .mode-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
+  .mode-tab {
+    padding: 7px 11px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid transparent;
+    cursor: pointer;
+    transition: background-color 0.16s, border-color 0.16s, color 0.16s, transform 0.16s, opacity 0.16s, box-shadow 0.16s;
+  }
+  .mode-tab:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+  .mode-tab.active {
+    background: rgba(16, 185, 129, 0.18);
+    color:var(--hl-green);
+    border-color: rgba(16, 185, 129, 0.4);
+  }
+
+  /* Smart Learn & SRS Banner */
+  .srs-stats-bar {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  @media (max-width: 720px) { .srs-stats-bar { grid-template-columns: repeat(2, 1fr); } }
+  .srs-stat-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .srs-stat-num { font-size: 20px; font-weight: 800; }
+  .srs-stat-label { font-size: 11.5px; color: var(--muted); font-weight: 600; }
+
+  /* Smart Learn Card */
+  .smart-box {
+    max-width: 680px;
+    margin: 0 auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .step-dots { display: flex; gap: 6px; margin-bottom: 14px; }
+  .step-pill {
+    flex: 1;
+    height: 6px;
+    border-radius: 99px;
+    background: rgba(255,255,255,0.08);
+  }
+  .step-pill.done { background: var(--primary); }
+  .step-pill.active { background: #38bdf8; }
+  .example-list {
+    margin-top: 12px;
+    padding: 12px 14px;
+    background:var(--box-sub);
+    border-radius: 10px;
+    border-left: 3px solid #38bdf8;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color:var(--text);
+  }
+
+  /* SRS Rating Buttons */
+  .srs-rate-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-top: 16px;
+  }
+  .srs-btn {
+    padding: 11px 10px;
+    border-radius: 11px;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    border: 1px solid transparent;
+    transition: transform 0.15s;
+  }
+  .srs-btn:hover { transform: translateY(-2px); }
+  .srs-btn.Hard { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
+  .srs-btn.Good { background: rgba(245, 158, 11, 0.18); border-color: rgba(245, 158, 11, 0.45); color:var(--hl-gold); }
+  .srs-btn.Easy { background: rgba(16, 185, 129, 0.18); border-color: rgba(16, 185, 129, 0.45); color: #6ee7b7; }
+
+  /* Video + Theory */
+  .video-box {
+    position: relative;
+    width: 100%;
+    padding-top: 56.25%;
+    border-radius: 14px;
+    overflow: hidden;
+    background: #000;
+    border: 1px solid var(--border);
+    margin-bottom: 20px;
+  }
+  .video-box iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .theory-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px 28px;
+    line-height: 1.75;
+    font-size: 15px;
+    color:var(--text);
+  }
+  .theory-card h1, .theory-card h2, .theory-card h3 { color:var(--hl-cyan); margin: 18px 0 10px; font-size: 18px; }
+  .theory-card p { margin-bottom: 12px; }
+  .theory-card ul, .theory-card ol { margin: 8px 0 14px 24px; }
+  .theory-card li { margin-bottom: 6px; }
+  .theory-card table { width: 100% !important; border-collapse: collapse; margin: 14px 0; background:var(--box-sub); }
+  .theory-card td, .theory-card th { border: 1px solid var(--border) !important; padding: 8px 12px !important; color:var(--text) !important; }
+  .theory-card img { max-width: 100% !important; height: auto !important; border-radius: 10px; margin: 10px 0; }
+
+  /* Reading Split Layout */
+  .reading-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 290px;
+    gap: 18px;
+    align-items: start;
+  }
+  @media (max-width: 960px) { .reading-grid { grid-template-columns: 1fr; } }
+  .passage-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 22px 26px; }
+  .para-block { margin-bottom: 18px; padding-bottom: 16px; border-bottom: 1px dashed rgba(148, 163, 184, 0.14); }
+  .para-block:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+  .para-en { font-size: 15.5px; line-height: 1.8; color:var(--text); }
+  .para-vi {
+    margin-top: 8px;
+    padding: 10px 14px;
+    background:var(--vi-bg);
+    border-left: 3px solid #38bdf8;
+    border-radius: 6px;
+    font-size: 13.8px;
+    line-height: 1.65;
+    color:var(--vi-text);
+  }
+  .vocab-hl {
+    background: rgba(16, 185, 129, 0.18);
+    color: #6ee7b7;
+    border-bottom: 1.5px dashed #34d399;
+    padding: 1px 4px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s, opacity 0.15s, box-shadow 0.15s;
+  }
+  .vocab-hl:hover { background: rgba(16, 185, 129, 0.35); color: #fff; }
+
+  /* Reading Synonyms & Paraphrase (2-Column Split + Practice + Table) */
+  .syn-subbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 10px 14px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    margin-bottom: 12px;
+  }
+  .syn-sub-tabs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .syn-sub-btn {
+    padding: 7px 13px;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--box-sub);
+    color: var(--text);
+    font-size: 12.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s, opacity 0.15s, box-shadow 0.15s;
+  }
+  .syn-sub-btn:hover { border-color: var(--primary); }
+  .syn-sub-btn.active {
+    background: rgba(16, 185, 129, 0.22);
+    border-color: #10b981;
+    color: var(--hl-green);
+  }
+  .syn-pair-banner {
+    padding: 10px 14px;
+    background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35);
+    border-radius: 10px;
+    margin-bottom: 12px;
+    font-size: 13.5px;
+    line-height: 1.5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .syn-split-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    gap: 16px;
+    align-items: start;
+  }
+  @media (max-width: 960px) {
+    .syn-split-grid { grid-template-columns: 1fr; }
+  }
+  .syn-col-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 20px;
+    max-height: calc(100vh - 210px);
+    overflow-y: auto;
+    font-size: 15px;
+    line-height: 1.75;
+    color: var(--text);
+  }
+  .syn-col-title {
+    font-size: 12.5px;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--hl-cyan);
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .syn-col-card p { margin-bottom: 12px; }
+  .syn-col-card .paraitem.synonym {
+    background: rgba(245, 158, 11, 0.16);
+    color: var(--hl-gold);
+    border-bottom: 2px dashed #f59e0b;
+    padding: 1px 5px;
+    border-radius: 5px;
+    cursor: pointer;
+    font-weight: 700;
+    transition: background-color 0.16s, border-color 0.16s, color 0.16s, transform 0.16s, opacity 0.16s, box-shadow 0.16s;
+  }
+  .syn-col-card .paraitem.synonym:hover {
+    background: rgba(245, 158, 11, 0.32);
+  }
+  .syn-col-card .paraitem.synonym.syn-active {
+    background: rgba(16, 185, 129, 0.28) !important;
+    color: #6ee7b7 !important;
+    border-bottom: 2px solid #10b981 !important;
+    box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.35);
+  }
+  .syn-col-card .paraitem.synonym.syn-wrong {
+    background: rgba(239, 68, 68, 0.25) !important;
+    color: #fca5a5 !important;
+    border-bottom: 2px solid #ef4444 !important;
+  }
+  .syn-col-card .paraitem-question {
+    display: inline-block;
+    margin-left: 4px;
+    padding: 0 5px;
+    border-radius: 4px;
+    background: rgba(56, 189, 248, 0.24);
+    color: #38bdf8;
+    font-size: 11px;
+    font-weight: 800;
+    vertical-align: baseline;
+  }
+  .syn-col-card .question-group-wrapper {
+    margin-bottom: 18px;
+    padding-bottom: 14px;
+    border-bottom: 1px dashed var(--border);
+  }
+  .syn-col-card .question-wrapper {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: var(--box-sub);
+    border: 1px solid var(--border);
+    margin-bottom: 10px;
+  }
+  .syn-col-card .question-number {
+    min-width: 26px;
+    height: 26px;
+    border-radius: 50%;
+    background: rgba(56, 189, 248, 0.18);
+    color: var(--hl-cyan);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 12.5px;
+    font-weight: 800;
+    flex-shrink: 0;
+  }
+  .syn-col-card .question-content { flex: 1; min-width: 0; }
+  .syn-col-card .question-answers ul { list-style: none; padding-left: 4px; margin: 6px 0; }
+  .syn-col-card .question-answers li { margin-bottom: 4px; font-size: 14px; }
+  .syn-col-card .question-correct {
+    display: inline-block;
+    margin-top: 6px;
+    padding: 2px 9px;
+    border-radius: 6px;
+    background: rgba(16, 185, 129, 0.16);
+    border: 1px solid rgba(16, 185, 129, 0.4);
+    color: var(--hl-green);
+    font-size: 12.5px;
+    font-weight: 800;
+  }
+  .syn-col-card .question-correct::before { content: "Đáp án: "; }
+  .syn-col-card table { width: 100% !important; border-collapse: collapse; margin: 10px 0; }
+  .syn-col-card td, .syn-col-card th { border: 1px solid var(--border) !important; padding: 6px 10px !important; }
+  .syn-table-wrap {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  .syn-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .syn-table th {
+    text-align: left;
+    padding: 12px 14px;
+    background: var(--box-sub);
+    color: var(--hl-cyan);
+    font-size: 12.5px;
+    text-transform: uppercase;
+    border-bottom: 1px solid var(--border);
+  }
+  .syn-table td {
+    padding: 11px 14px;
+    border-bottom: 1px solid var(--border);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+  .syn-table tr:hover td { background: rgba(16, 185, 129, 0.08); cursor: pointer; }
+  .syn-opt-btn {
+    width: 100%;
+    text-align: left;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--box-sub);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 8px;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s, opacity 0.15s, box-shadow 0.15s;
+  }
+  .syn-opt-btn:hover { border-color: var(--primary); }
+  .syn-opt-btn.correct {
+    background: rgba(16, 185, 129, 0.16) !important;
+    border-color: #10b981 !important;
+    color: var(--hl-green) !important;
+  }
+  .syn-opt-btn.wrong {
+    background: rgba(239, 68, 68, 0.15) !important;
+    border-color: #ef4444 !important;
+    color: #fca5a5 !important;
+  }
+
+  /* Sticky Vocab Inspector */
+  .vocab-inspector {
+    position: sticky;
+    top: 16px;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 15px;
+    max-height: calc(100vh - 110px);
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+  }
+  .inspector-selected {
+    background: rgba(16, 185, 129, 0.12);
+    border: 1px solid rgba(16, 185, 129, 0.35);
+    border-radius: 11px;
+    padding: 12px;
+  }
+  .inspector-word { font-size: 17px; font-weight: 800; color:var(--hl-green); display: flex; align-items: center; justify-content: space-between; }
+  .inspector-pos { font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 99px; background: rgba(255,255,255,0.1); color:var(--sub-text); }
+  .inspector-vi { font-size: 13.5px; font-weight: 700; color:var(--hl-gold); margin-top: 6px; }
+  .inspector-en { font-size: 12px; color:var(--sub-text); margin-top: 4px; line-height: 1.5; }
+  .inspector-list { overflow-y: auto; display: flex; flex-direction: column; gap: 6px; padding-right: 4px; }
+  .vocab-mini-item {
+    padding: 8px 10px;
+    border-radius: 8px;
+    background:var(--box-sub);
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s, opacity 0.15s, box-shadow 0.15s;
+  }
+  .vocab-mini-item:hover, .vocab-mini-item.active { border-color:var(--hl-green); background: rgba(16, 185, 129, 0.12); }
+
+  /* Flashcard & Vocab Table */
+  .fc-stage { max-width: 600px; margin: 0 auto 26px; text-align: center; }
+  .fc-card {
+    background: linear-gradient(145deg, var(--panel), var(--box-sub));
+    color: var(--text);
+    border: 1px solid rgba(52, 211, 153, 0.35);
+    border-radius: 18px;
+    padding: 32px 26px;
+    min-height: 230px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.16);
+    transition: transform 0.2s;
+  }
+  .fc-card:hover { transform: translateY(-2px); }
+  .fc-term { font-size: 28px; font-weight: 800; color:var(--hl-green); margin-bottom: 6px; }
+  .fc-vi { font-size: 19px; font-weight: 700; color:var(--hl-gold); margin-bottom: 8px; }
+  .fc-en { font-size: 13.5px; color:var(--sub-text); max-width: 480px; line-height: 1.55; }
+
+  .vocab-table-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .vocab-card-item {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+
+  /* Quiz, Matching & Spelling */
+  .drill-box {
+    max-width: 660px;
+    margin: 0 auto;
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+  }
+  .quiz-opt {
+    width: 100%;
+    text-align: left;
+    padding: 12px 15px;
+    border-radius: 10px;
+    background:var(--box-sub);
+    border: 1px solid var(--border);
+    color: var(--text);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-bottom: 9px;
+    transition: background-color 0.16s, border-color 0.16s, color 0.16s, transform 0.16s, opacity 0.16s, box-shadow 0.16s;
+  }
+  .quiz-opt:hover { background: rgba(255,255,255,0.08); }
+  .quiz-opt.correct { background: rgba(16, 185, 129, 0.22); border-color: #10b981; color: #6ee7b7; animation: popCorrect 0.3s ease; }
+  .quiz-opt.wrong { background: rgba(239, 68, 68, 0.22); border-color: #ef4444; color: #fca5a5; animation: shakeWrong 0.3s ease; }
+
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+  .match-btn {
+    padding: 12px 14px;
+    border-radius: 10px;
+    background:var(--box-sub);
+    border: 1.5px solid var(--border);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 600;
+    cursor: pointer;
+    text-align: left;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s, transform 0.15s, opacity 0.15s, box-shadow 0.15s;
+  }
+  .match-btn.selected { border-color:var(--hl-cyan); background: rgba(56, 189, 248, 0.16); color:var(--vi-text); }
+  .match-btn.matched { opacity: 0.3; pointer-events: none; border-color: #10b981; background: rgba(16, 185, 129, 0.1); }
+  .match-btn.wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.2); animation: shakeWrong 0.3s ease; }
+
+  .spell-input {
+    width: 100%;
+    padding: 13px 16px;
+    border-radius: 11px;
+    border: 2px solid var(--border);
+    background: var(--box-sub);
+    color: var(--text, #0f172a);
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    outline: none;
+    margin: 12px 0;
+  }
+  .spell-input.correct { border-color: #10b981; background: rgba(16, 185, 129, 0.15); color: #6ee7b7; animation: popCorrect 0.3s ease; }
+  .spell-input.wrong { border-color: #ef4444; background: rgba(239, 68, 68, 0.15); color: #fca5a5; animation: shakeWrong 0.3s ease; }
+
+  /* Mobile Sidebar Drawer & Responsive Enhancements */
+  .menu-toggle-btn { display: inline-flex; }
+  .s4-mob-sb-lbl { display: none; }
+  .close-sidebar-btn { display: none; }
+  .sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.55);
+    z-index: 10040;
+    backdrop-filter: blur(3px);
+    -webkit-backdrop-filter: blur(3px);
+  }
+  .sidebar-backdrop.open { display: block; }
+  @media (min-width: 1025px) {
+    .sidebar-backdrop { display: none !important; pointer-events: none !important; }
+    body.sidebar-collapsed .sidebar:not(.open) {
+      width: 0 !important;
+      min-width: 0 !important;
+      border-right: none !important;
+      overflow: hidden !important;
+      opacity: 0;
+      pointer-events: none;
+    }
+  }
+  @media (max-width: 1024px) {
+    .s4-desk-sb-lbl { display: none !important; }
+    .s4-mob-sb-lbl { display: inline !important; }
+    .close-sidebar-btn {
+      display: inline-flex !important;
+      align-items: center;
+      justify-content: center;
+      width: 32px;
+      height: 32px;
+      padding: 0;
+      flex-shrink: 0;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--text);
+      line-height: 1;
+      cursor: pointer;
+    }
+    .sidebar {
+      position: fixed !important;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      height: 100vh;
+      height: 100dvh;
+      width: 86% !important;
+      max-width: 336px !important;
+      z-index: 10050 !important;
+      padding-top: var(--s4-top-inset, var(--s4-safe-top, 0px));
+      transform: translateX(-100%);
+      transition: transform 0.22s cubic-bezier(0.2, 0.9, 0.3, 1), visibility 0.22s;
+      visibility: hidden;
+      box-shadow: none;
+    }
+    .sidebar.open {
+      transform: translateX(0);
+      visibility: visible;
+      box-shadow: 10px 0 32px rgba(0, 0, 0, 0.5);
+    }
+  }
+  @media (max-width: 768px) {
+    .menu-toggle-btn { display: inline-flex !important; }
+    .lp-study-topbar { margin: calc(6px + var(--s4-safe-top, 0px)) 8px 4px; max-width: calc(100% - 16px); padding: 6px 8px; gap: 5px; min-height: 46px; border-radius: 18px; }
+    .lp-study-topbar .lp-back-pill, .menu-toggle-btn, .lp-study-pill-btn { height: 32px; padding: 0 9px; font-size: 12px; }
+    .lp-study-pill-btn.donate { width: 32px; min-width: 32px; padding: 0; }
+    .lp-study-topbar #topDarkBtn_read { width: 32px; min-width: 32px; height: 32px; padding: 0; }
+    .top-switch { margin: 0 8px 6px; padding: 4px 7px; max-width: calc(100% - 16px); gap: 4px; scroll-padding-inline: 10px; }
+    .top-switch-btn { padding: 5px 9px; font-size: 11.5px; }
+    .brand-title { font-size: 13.5px; }
+    .main-area {
+      padding: 12px 10px calc(36px + env(safe-area-inset-bottom, 12px)) 10px !important;
+      width: 100%;
+    }
+    .lesson-header { flex-direction: column; align-items: flex-start; gap: 8px; }
+    .lesson-title { font-size: 17px; }
+    .lesson-actions { width: 100%; }
+    .btn-done { width: 100%; justify-content: center; }
+    .smart-box, .drill-box, .passage-card, .dic-card { padding: 14px 12px; border-radius: 12px; }
+    .srs-stats-bar { grid-template-columns: repeat(2, 1fr); gap: 6px; }
+    .srs-stat-card { padding: 8px 10px; }
+    .srs-stat-num { font-size: 17px; }
+    .fc-card { min-height: 180px; padding: 20px 14px; }
+    .fc-term { font-size: 22px; }
+    .fc-vi { font-size: 16px; }
+    .srs-rate-row { gap: 6px; }
+    .srs-btn { padding: 9px 6px; font-size: 11.5px; }
+    .dic-sentence { font-size: 15px; padding: 12px 10px; line-height: 2.0; }
+    .dic-input { font-size: 15px; padding: 4px 6px; }
+    .reading-grid { grid-template-columns: 1fr; }
+    .vocab-inspector { position: static; max-height: none; }
+  }
+  @media (max-width: 640px) {
+    .brand-title { display: none !important; }
+    .s4-hist-lbl, .s4-donate-lbl, #topProgText { display: none !important; }
+  }
+
+</style>
+</head>
+<body>
+  <script>
+    (function () {
+      try {
+        var s = localStorage.getItem("s4_theme_style") || "ghibli";
+        var d = localStorage.getItem("s4_vocab_dark");
+        var isDark = !(d === "0" || d === "false");
+        var cl = document.body.classList;
+        if (s === "ghibli") cl.add("theme-ghibli"); else cl.remove("theme-ghibli");
+        if (isDark) cl.add("dark"); else cl.remove("dark");
+      } catch (e) {}
+    })();
+  </script>
+  <div id="ghibliBackdropLayer" class="ghibli-backdrop-layer"></div>
+  <div class="lp-aurora-layer" aria-hidden="true"></div>
+
+<header class="lp-topbar lp-glass lp-study-topbar">
+  <div class="lp-top-left">
+    <button type="button" class="menu-toggle-btn" id="btnToggleSidebar" onclick="toggleMobileSidebar()" title="Thu gọn / Mở rộng danh sách bài bên trái">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      <span class="s4-desk-sb-lbl">Ẩn mục lục</span><span class="s4-mob-sb-lbl">Mục lục</span>
+    </button>
+    <a href="../../index.html#ielts" class="lp-back-pill" id="readingSmartBack" title="Về Khóa học IELTS">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+      <span>IELTS</span>
+    </a>
+    <div class="brand-title">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+      <span>IELTS Reading</span>
+    </div>
+  </div>
+
+  <div class="lp-top-actions">
+    <button type="button" class="lp-icon-btn" aria-label="Tra cứu toàn cục" title="Tra cứu toàn cục (Ctrl+K)" onclick="window.S4UI?.openGlobalSearch()">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"></circle><path d="m16 16 4 4"></path></svg>
+    </button>
+    <button type="button" class="lp-study-pill-btn tactics" id="btnReadingTactics" onclick="window.S4UI?.openTacticsModal(window.LP_READING_TOOLKIT)" title="Mở Cẩm nang Chiến thuật, bẫy T/F/NG &amp; đoán nghĩa IELTS Reading" aria-label="Cẩm nang Chiến thuật Reading">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 14c.2-1 .7-1.7 1.5-2.5 1-.9 1.5-2.2 1.5-3.5A6 6 0 0 0 6 8c0 1 .2 2.2 1.5 3.5.7.7 1.3 1.5 1.5 2.5"/><path d="M9 18h6"/><path d="M10 22h4"/></svg>
+      <span class="lp-tk-btn-lbl">Chiến thuật</span>
+    </button>
+    <button type="button" class="lp-study-pill-btn hist" id="btnReadingHistory" onclick="window.S4PracticeZone && window.S4PracticeZone.openReadingHistoryModal()" title="Xem lại các bài thi thử Reading đã nộp & chấm điểm">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span class="s4-hist-lbl">Lịch sử </span><span>(<span id="topReadingHistoryCount">0</span>)</span>
+    </button>
+    <button type="button" class="lp-study-pill-btn donate" onclick="window.S4Auth && window.S4Auth.openDonateModal()" title="Ủng hộ dự án & Mặt trận Tổ quốc" aria-label="Ủng hộ dự án">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+      <span class="s4-donate-lbl">Ủng hộ</span>
+    </button>
+    <span class="prog-pill" id="topProgText">Đã học: 0 bài</span>
+    <button type="button" class="lp-icon-btn" id="topDarkBtn_read" data-lp-theme-toggle="1" title="Đổi giao diện Sáng/Tối" aria-label="Đổi giao diện Sáng/Tối"></button>
+  </div>
+</header>
+
+<nav class="top-switch lp-glass" aria-label="Chế độ luyện IELTS Reading">
+  <button class="top-switch-btn active" id="topBtn_u_3" onclick="quickSwitchUnit('u_3')">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+    <span>Từ vựng (2.9k)</span>
+  </button>
+  <button class="top-switch-btn" id="topBtn_u_2" onclick="quickSwitchUnit('u_2')">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+    <span>Đọc song ngữ (318)</span>
+  </button>
+  <button class="top-switch-btn" id="topBtn_pz" onclick="openReadingPracticeZone()">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>
+    <span>Phòng CBT (184)</span>
+  </button>
+  <button class="top-switch-btn" id="topBtn_u_1" onclick="quickSwitchUnit('u_1')">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/></svg>
+    <span>Chiến thuật (15)</span>
+  </button>
+  <button class="top-switch-btn" id="topBtn_u_4" onclick="quickSwitchUnit('u_4')">
+    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/></svg>
+    <span>Video chữa (876)</span>
+  </button>
+</nav>
+
+<div class="workspace">
+  <div class="sidebar-backdrop" id="sidebarBackdrop" onclick="toggleMobileSidebar(false)"></div>
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="search-row">
+        <div class="s4-search-group is-compact">
+          <div class="s4-search-field">
+            <input type="text" id="searchInput" class="search-input s4-search-input" placeholder="Tìm chủ đề, bài đọc, đề Cam..." autocomplete="off">
+            <button type="button" id="searchInput_clear" class="s4-search-clear" title="Xóa từ khóa" aria-label="Xóa từ khóa">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+          <button type="button" id="searchInput_btn" class="s4-search-btn is-icon" title="Tìm kiếm" aria-label="Tìm kiếm">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          </button>
+        </div>
+        <button class="mini-btn" onclick="toggleAllFolders()" id="btnToggleAll">Thu gọn</button>
+        <button type="button" class="close-sidebar-btn" onclick="toggleMobileSidebar(false)" title="Đóng mục lục" aria-label="Đóng mục lục">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+    </div>
+    
+    <div class="lesson-list" id="lessonList">
+      <div style="padding:10px;display:flex;flex-direction:column;gap:8px;"><div style="height:42px;background:var(--box-sub);border-radius:8px;border:1px solid var(--border);"></div><div style="height:42px;background:var(--box-sub);border-radius:8px;border:1px solid var(--border);"></div><div style="height:42px;background:var(--box-sub);border-radius:8px;border:1px solid var(--border);"></div><div style="height:42px;background:var(--box-sub);border-radius:8px;border:1px solid var(--border);"></div></div>
+    </div>
+  </aside>
+
+  <main class="main-area" id="mainArea">
+    
+    <div class="lesson-container" id="lessonContainer">
+      <div class="lesson-card-skeleton lp-glass" style="border-radius:16px;padding:24px 22px;display:flex;flex-direction:column;gap:16px;"><div style="width:100%;min-height:300px;background:var(--box-sub);border-radius:12px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:var(--muted);"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg><div style="font-size:14px;font-weight:700;color:var(--text);">Đang nạp bài học...</div></div></div>
+    </div>
+  </main>
+</div>
+
+<audio id="ttsAudioPlayer" style="display:none;"></audio>
+<script src="data/reading_manifest.js"></script>
+<script src="../../assets/s4-ui.js?v=69"></script>
+<script src="reading_tactics_data.js?v=1"></script>
+<script src="../../assets/s4-search-engine.js?v=1"></script>
+<script src="../../assets/s4-vocab-engine.js?v=69"></script>
+<script>
+const MANIFEST = window.STUDY4_READING_MANIFEST || { units: [] };
+const DATA = {
+  units: MANIFEST.units || []
+};
+const DONE_KEY = 's4_reading_done';
+const LAST_KEY = 's4_reading_last_v2';
+
+const READ_FALLBACK_SVG = {
+  folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  doc: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  close: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
+  search: '<circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>',
+  reading: '<path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>',
+  listening: '<path d="M3 18v-6a9 9 0 0 1 18 0v6"/><path d="M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z"/><path d="M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z"/>',
+  tedtalks: '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>',
+  target: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
+  refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  lightbulb: '<path d="M9 18h6"/><path d="M10 22h4"/><path d="M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14"/>',
+  volume: '<polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>',
+  play: '<polygon points="5 3 19 12 5 21 5 3"/>',
+  edit: '<path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>',
+  history: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  award: '<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>',
+  zap: '<polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>',
+  compass: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>',
+  external: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+  layers: '<polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/>',
+  list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+  quiz: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/>',
+  sparkle: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>'
+};
+function cleanReadTitle(t) { return String(t || '').replace(/^\s*\u{1F31F}\s*/u, ''); }
+function formatReadTitleHtml(t, size) {
+  const raw = String(t || '');
+  const esc = (s) => (window.S4UI && window.S4UI.escapeHtml) ? window.S4UI.escapeHtml(s) : s;
+  if (/^\s*\u{1F31F}/u.test(raw)) {
+    return '<span class="lp-chip-inline">' + rIcon('sparkle', size || 13) + ' ' + esc(raw.replace(/^\s*\u{1F31F}\s*/u, '')) + '</span>';
+  }
+  return esc(raw);
+}
+
+function rIcon(name, size) {
+  var sz = size || 14;
+  if (window.S4UI && typeof window.S4UI.icon === 'function' && READ_FALLBACK_SVG[name] === undefined) {
+    return window.S4UI.icon(name, sz);
+  }
+  if (window.S4UI && typeof window.S4UI.icon === 'function') {
+    var viaUi = window.S4UI.icon(name, sz);
+    if (viaUi && viaUi.indexOf('<svg') !== -1) return viaUi;
+  }
+  var body = READ_FALLBACK_SVG[name] || READ_FALLBACK_SVG.doc;
+  return '<svg width="' + sz + '" height="' + sz + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>';
+}
+
+(function initReadingChrome() {
+  var darkBtn = document.getElementById('topDarkBtn_read');
+  if (darkBtn) {
+    darkBtn.addEventListener('click', function() { if (window.toggleDark) window.toggleDark(); });
+    var dNow = localStorage.getItem('s4_vocab_dark');
+    var isDark = !(dNow === '0' || dNow === 'false');
+    if (window.S4UI && typeof window.S4UI.renderThemeButton === 'function') {
+      window.S4UI.renderThemeButton(darkBtn, isDark);
+    }
+  }
+  if (window.S4UI && typeof window.S4UI.initSmartBackButton === 'function') {
+    window.S4UI.initSmartBackButton({
+      element: '#readingSmartBack',
+      defaultUrl: '../../index.html#ielts',
+      defaultLabel: 'IELTS',
+      roadmapUrl: '../roadmap/index.html',
+      roadmapLabel: 'Lộ trình'
+    });
+  }
+})();
+const SRS_KEY = 's4_reading_srs_v1';
+
+let doneSet = new Set(JSON.parse(localStorage.getItem(DONE_KEY) || '[]'));
+let srsMap = JSON.parse(localStorage.getItem(SRS_KEY) || '{}');
+let currentLesson = null;
+let currentMode = 'smart'; // 'passage' | 'synonyms' | 'smart' | 'flashcard' | 'quiz' | 'listen' | 'match' | 'cloze' | 'list'
+let synSubMode = 'learn'; // 'learn' | 'practice' | 'table'
+let activeSynUid = '';
+let synPracIdx = 0;
+let synPracFeedback = '';
+let synPracIsCorrect = false;
+let synPracOptions = [];
+let synPracCacheKey = '';
+let synChunkState = 'idle';
+
+let synWaiters = [];
+function flushSynWaiters() {
+  const queue = synWaiters.slice();
+  synWaiters = [];
+  queue.forEach(fn => { try { fn(); } catch (e) {} });
+}
+function ensureSynonymsLoaded(cb) {
+  if (window.__STUDY4_READ_SYNONYMS) {
+    cb && cb();
+    return;
+  }
+  if (cb) synWaiters.push(cb);
+  if (synChunkState === 'loading') return;
+  synChunkState = 'loading';
+  const s = document.createElement('script');
+  s.src = 'data/reading_synonyms.js';
+  s.onload = () => {
+    synChunkState = 'done';
+    flushSynWaiters();
+  };
+  s.onerror = () => {
+    synChunkState = 'error';
+    try { s.remove(); } catch (e) {}
+    flushSynWaiters();
+  };
+  document.head.appendChild(s);
+}
+
+function getActiveSynData() {
+  if (!currentLesson) return { leftHtml: '', rightHtml: '', pairs: [] };
+  const map = window.__STUDY4_READ_SYNONYMS || {};
+  const fromChunk = map[currentLesson.id];
+  const pairs = (fromChunk && fromChunk.pairs) || (currentLesson.problem && currentLesson.problem.synPairs) || [];
+  return {
+    leftHtml: fromChunk ? (fromChunk.leftHtml || '') : '',
+    rightHtml: fromChunk ? (fromChunk.rightHtml || '') : '',
+    pairs
+  };
+}
+
+if (window.S4VocabEngine) {
+  window.S4VocabEngine.init({
+    srsKey: SRS_KEY,
+    daysKey: 's4_reading_days_v1',
+    settingsKey: 's4_reading_settings_v1',
+    sessionKey: 's4_reading_vocab_session_v1',
+    getSrsMap: () => srsMap,
+    onSaveSrs: () => { saveSrs(); renderSidebar(); },
+    playWordAudio: (v, lang) => playWordAudio(v, lang),
+    getExtraModeButtonsHtml: () => {
+      if (currentLesson && currentLesson.problem && currentLesson.problem.pType === 'reading_vocab') {
+        const paras = currentLesson.problem.paragraphs || [];
+        const synCnt = currentLesson.problem.synCount || (currentLesson.problem.synPairs || []).length || 0;
+        return `<button class="s4v-mode-btn lp-chip-inline" onclick="setMode('passage')">${rIcon('reading', 13)} Đọc song ngữ (${paras.length} đoạn)</button>` +
+               `<button class="s4v-mode-btn lp-chip-inline" onclick="setMode('practice_test')">${rIcon('target', 13)} Làm bài &amp; Chấm điểm</button>` +
+               `<button class="s4v-mode-btn lp-chip-inline" onclick="setMode('synonyms')">${rIcon('refresh', 13)} Đồng/Trái nghĩa (${synCnt})</button>`;
+      }
+      return '';
+    }
+  });
+}
+let showViTrans = true;
+let selectedVocabIdx = 0;
+
+// Folder collapse states
+let collapsedUnits = { u_3: false, u_2: true, u_1: true, u_4: true };
+let collapsedBooks = {};
+let collapsedTests = {};
+
+const loadedChunks = {};
+const chunkLoadWaiters = {};
+function finishChunkLoad(unitId, loaded) {
+  const waiters = chunkLoadWaiters[unitId] || [];
+  delete chunkLoadWaiters[unitId];
+  waiters.forEach(cb => { try { cb(loaded); } catch (e) { console.error(e); } });
+}
+function ensureChunkLoaded(unitId, cb) {
+  if (window.__STUDY4_READ_CHUNK && window.__STUDY4_READ_CHUNK[unitId]) {
+    const chunk = window.__STUDY4_READ_CHUNK[unitId];
+    const targetUnit = DATA.units.find(u => u.unitId === unitId);
+    if (targetUnit && chunk.items) {
+      targetUnit.items = chunk.items;
+    }
+    (chunk.items || []).forEach(it => {
+      const found = ALL_LESSONS.find(x => x.id === it.id);
+      if (found) {
+        Object.assign(found, it, { unitId, unitName: targetUnit ? targetUnit.unitName : '' });
+      }
+    });
+    cb && cb(true);
+    return;
+  }
+
+  if (cb) (chunkLoadWaiters[unitId] || (chunkLoadWaiters[unitId] = [])).push(cb);
+  if (loadedChunks[unitId] === 'loading') {
+    return;
+  }
+
+  loadedChunks[unitId] = 'loading';
+  const s = document.createElement('script');
+  s.src = `data/reading_${unitId}.js`;
+  s.onload = function() {
+    if (window.__STUDY4_READ_CHUNK && window.__STUDY4_READ_CHUNK[unitId]) {
+      loadedChunks[unitId] = 'done';
+      ensureChunkLoaded(unitId);
+      finishChunkLoad(unitId, true);
+    } else {
+      loadedChunks[unitId] = 'error';
+      console.error('Chunk loaded without data for ' + unitId);
+      finishChunkLoad(unitId, false);
+    }
+  };
+  s.onerror = function() {
+    console.error('Failed to load chunk for ' + unitId);
+    loadedChunks[unitId] = 'error';
+    finishChunkLoad(unitId, false);
+  };
+  document.head.appendChild(s);
+}
+
+function getAllLessons() {
+  const list = [];
+  (DATA.units || []).forEach(u => {
+    (u.items || []).forEach((it, idx) => {
+      list.push({ ...it, unitId: u.unitId, unitName: u.unitName, idxInUnit: it.idxInUnit !== undefined ? it.idxInUnit : idx });
+    });
+  });
+  return list;
+}
+
+const ALL_LESSONS = getAllLessons();
+window.ALL_LESSONS = ALL_LESSONS;
+window.__ALL_LESSONS = ALL_LESSONS;
+const TOTAL_COURSE_VOCAB = 2969;
+
+function saveCacheSafe(key, val, maxChars) {
+  try {
+    if (typeof val === 'string' && val.length <= maxChars) {
+      localStorage.setItem(key, val);
+    } else {
+      localStorage.removeItem(key);
+    }
+  } catch (e) {
+    try { localStorage.removeItem(key); } catch (_) {}
+  }
+}
+
+let readSidebarSearchTimer = null;
+window.debouncedRenderSidebar = function() {
+  clearTimeout(readSidebarSearchTimer);
+  readSidebarSearchTimer = setTimeout(renderSidebar, 180);
+};
+window.clearReadingSidebarSearch = function() {
+  const inp = document.getElementById('searchInput');
+  if (inp) {
+    inp.value = '';
+    if (window.S4UI && typeof window.S4UI.syncSearchClear === 'function') window.S4UI.syncSearchClear(inp);
+    try { inp.focus({ preventScroll: true }); } catch (_) {}
+  }
+  renderSidebar();
+};
+if (window.S4UI && typeof window.S4UI.bindSearchBar === 'function') {
+  window.S4UI.bindSearchBar({
+    input: 'searchInput',
+    clearBtn: 'searchInput_clear',
+    searchBtn: 'searchInput_btn',
+    onSearch: function() {
+      clearTimeout(readSidebarSearchTimer);
+      renderSidebar();
+    }
+  });
+}
+
+function getBookName(str) {
+  const s = str || '';
+  let m = s.match(/(IELTS Collection \d+|Collection \d+)/i);
+  if (m) return m[1].replace(/^Collection/i, 'IELTS Collection');
+  m = s.match(/(Practice Set \d+)/i);
+  if (m) return m[1];
+  if (/Simulation/i.test(s)) return 'IELTS Simulation Tests';
+  if (/BC Test/i.test(s)) return 'British Council (BC) Tests';
+  if (/Sample Test/i.test(s)) return 'IELTS Sample Tests';
+  return 'Bộ đề khác';
+}
+
+function getTestName(str) {
+  const s = str || '';
+  const m = s.match(/(Test \d+)/i);
+  return m ? m[1] : s.split('|')[0].trim();
+}
+
+const S4_BOOK_SERIES_ORDER = [
+  { re: /^IELTS Collection\s*(\d+)/i, rank: 1 },
+  { re: /Simulation/i, rank: 2 },
+  { re: /British Council \(BC\)/i, rank: 3 },
+  { re: /Asia Guide/i, rank: 4 },
+  { re: /Sample Tests/i, rank: 5 },
+  { re: /^Practice Set\s*(\d+)/i, rank: 6 }
+];
+function getBookSortKey(name) {
+  for (const row of S4_BOOK_SERIES_ORDER) {
+    const m = name.match(row.re);
+    if (m) return [row.rank, m[1] ? parseInt(m[1], 10) : 0];
+  }
+  return [99, 0];
+}
+function sortBookKeys(keys) {
+  return [...keys].sort((a, b) => {
+    const ra = getBookSortKey(a), rb = getBookSortKey(b);
+    return ra[0] !== rb[0] ? ra[0] - rb[0] : ra[1] - rb[1];
+  });
+}
+function sortTestKeys(keys) {
+  return [...keys].sort((a, b) => {
+    const ma = a.match(/\bTest\s*(\d+)/i), mb = b.match(/\bTest\s*(\d+)/i);
+    return (ma && mb) ? parseInt(ma[1], 10) - parseInt(mb[1], 10) : 0;
+  });
+}
+
+function initDefaultCollapse() {
+  ALL_LESSONS.forEach(it => {
+    if (it.unitId === 'u_2') {
+      const b = 'u2_' + getBookName(it.title);
+      const t = b + '_' + getTestName(it.title);
+      if (!(b in collapsedBooks)) collapsedBooks[b] = true;
+      if (!(t in collapsedTests)) collapsedTests[t] = true;
+    } else if (it.unitId === 'u_4') {
+      const b = 'u4_' + getBookName(it.group);
+      const t = b + '_' + (it.group || '');
+      if (!(b in collapsedBooks)) collapsedBooks[b] = true;
+      if (!(t in collapsedTests)) collapsedTests[t] = true;
+    }
+  });
+}
+initDefaultCollapse();
+
+function saveDone() {
+  localStorage.setItem(DONE_KEY, JSON.stringify([...doneSet]));
+  updateTopProgress();
+}
+
+function saveSrs() {
+  localStorage.setItem(SRS_KEY, JSON.stringify(srsMap));
+  updateTopProgress();
+}
+
+function getWordKey(v) {
+  return ((v.origin || v.word || v.term || '').toLowerCase().trim());
+}
+
+function updateTopProgress() {
+  const learnedWords = Object.keys(srsMap).filter(k => srsMap[k] && (srsMap[k].reps > 0 || srsMap[k].ignored)).length;
+  const el = document.getElementById('topProgText');
+  if (el) el.textContent = `Đã hoàn thành: ${doneSet.size} bài • Đã thuộc: ${learnedWords} từ`;
+}
+
+let wordAudioToken = 0;
+function playWordAudio(v, lang = 'en-GB') {
+  if (!v) return;
+  const token = ++wordAudioToken;
+  const wordText = v.origin || v.word || v.term || '';
+  const url = lang === 'en-US' ? (v.usAudio || v.ukAudio) : (v.ukAudio || v.usAudio);
+  const isPrivateTts = url && (url.includes('/ai_services/tts') || url.includes('study4.com/login'));
+  const player = document.getElementById('ttsAudioPlayer');
+  if (player) {
+    try { player.pause(); } catch (e) {}
+  }
+  const directUrl = (url && !isPrivateTts) ? (url.startsWith('http') ? url : 'https://study4.com' + url) : '';
+  if (window.S4UI && typeof window.S4UI.speakEnglish === 'function') {
+    window.S4UI.speakEnglish(wordText, { lang, rate: 0.95, audioUrl: directUrl });
+    return;
+  }
+  if ('speechSynthesis' in window) {
+    try { window.speechSynthesis.cancel(); } catch (e) {}
+  }
+  if (directUrl && player) {
+    player.src = directUrl;
+    player.play().catch(() => {
+      if (token !== wordAudioToken) return;
+      speakWordFallback(wordText, lang, token);
+    });
+  } else {
+    speakWordFallback(wordText, lang, token);
+  }
+}
+
+function speakWordFallback(text, lang = 'en-GB', token = wordAudioToken) {
+  if (token !== wordAudioToken || !text) return;
+  if (window.S4UI && typeof window.S4UI.speakEnglish === 'function') {
+    window.S4UI.speakEnglish(text, { lang, rate: 0.95 });
+    return;
+  }
+  if (!('speechSynthesis' in window)) return;
+  window.speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(text);
+  u.lang = lang;
+  u.rate = 0.95;
+  window.speechSynthesis.speak(u);
+}
+
+function syncActiveUnitUI(meta) {
+  if (!meta) return;
+  ['u_3', 'u_2', 'u_1', 'u_4'].forEach(uid => {
+    const btn = document.getElementById('topBtn_' + uid);
+    if (btn) btn.classList.toggle('active', meta.unitId === uid);
+    collapsedUnits[uid] = (meta.unitId !== uid);
+  });
+  if (meta.unitId === 'u_2') {
+    const bKey = 'u2_' + getBookName(meta.title);
+    const tKey = bKey + '_' + getTestName(meta.title);
+    collapsedBooks[bKey] = false;
+    collapsedTests[tKey] = false;
+  } else if (meta.unitId === 'u_4') {
+    const bKey = 'u4_' + getBookName(meta.group);
+    const tKey = bKey + '_' + meta.group;
+    collapsedBooks[bKey] = false;
+    collapsedTests[tKey] = false;
+  }
+  try {
+    const byUnit = JSON.parse(localStorage.getItem('s4_read_last_by_unit') || '{}');
+    byUnit[meta.unitId] = meta.id;
+    localStorage.setItem('s4_read_last_by_unit', JSON.stringify(byUnit));
+  } catch (e) {}
+}
+
+function scrollActiveLessonIntoView(smooth) {
+  setTimeout(() => {
+    const actEl = document.querySelector('#lessonList .lesson-item.active');
+    if (actEl) {
+      try { actEl.scrollIntoView({ block: 'center', behavior: smooth ? 'smooth' : 'auto' }); } catch (e) {}
+    }
+  }, 60);
+}
+
+window.quickSwitchUnit = function(uid) {
+  if (window.S4PracticeZone) {
+    window.S4PracticeZone.exitCbtExamMode();
+    window.S4PracticeZone.setReadingHubOpen(false);
+    if (window.S4PracticeZone.closeReadingLobby) window.S4PracticeZone.closeReadingLobby();
+  } else {
+    document.body.classList.remove('s4-cbt-mode');
+  }
+  const pzBtn = document.getElementById('topBtn_pz');
+  if (pzBtn) pzBtn.classList.remove('active');
+  ensureChunkLoaded(uid, function() {
+    let targetLesson = null;
+    try {
+      const byUnit = JSON.parse(localStorage.getItem('s4_read_last_by_unit') || '{}');
+      if (byUnit[uid]) {
+        targetLesson = ALL_LESSONS.find(x => x.id === byUnit[uid] && x.unitId === uid);
+      }
+    } catch (e) {}
+    if (!targetLesson) {
+      targetLesson = ALL_LESSONS.find(x => x.unitId === uid);
+    }
+    if (targetLesson) {
+      selectLesson(targetLesson.id);
+      scrollActiveLessonIntoView(true);
+    } else {
+      ['u_3', 'u_2', 'u_1', 'u_4'].forEach(id => {
+        const btn = document.getElementById('topBtn_' + id);
+        if (btn) btn.classList.toggle('active', id === uid);
+        collapsedUnits[id] = (id !== uid);
+      });
+      renderSidebar();
+    }
+  });
+};
+
+window.openReadingPracticeZone = function() {
+  ['u_3', 'u_2', 'u_1', 'u_4'].forEach(id => {
+    const btn = document.getElementById('topBtn_' + id);
+    if (btn) btn.classList.remove('active');
+    collapsedUnits[id] = (id !== 'u_2');
+  });
+  const pzBtn = document.getElementById('topBtn_pz');
+  if (pzBtn) pzBtn.classList.add('active');
+  if (window.S4PracticeZone) window.S4PracticeZone.openReadingHub();
+  renderSidebar();
+  renderMain();
+};
+
+window.openReadingPzByKey = function(key) {
+  if (!key || !window.S4PracticeZone) return;
+  ['u_3', 'u_2', 'u_1', 'u_4'].forEach(id => {
+    const btn = document.getElementById('topBtn_' + id);
+    if (btn) btn.classList.remove('active');
+    collapsedUnits[id] = (id !== 'u_2');
+  });
+  const pzBtn = document.getElementById('topBtn_pz');
+  if (pzBtn) pzBtn.classList.add('active');
+  window.S4PracticeZone.ensureReadingPzLoaded(() => {
+    const test = window.S4PracticeZone.findReadingPzTestByKey(key);
+    if (test) window.s4PzOpenReadingLobby('read_pz_' + test.id + '_p1', true);
+    else window.S4PracticeZone.openReadingHub();
+    renderSidebar();
+  });
+};
+
+window.openReadingU2Lobby = function(lessonId) {
+  if (!lessonId || !window.S4PracticeZone) return;
+  ensureChunkLoaded('u_2', function() {
+    ensureChunkLoaded('u_4', function() {
+      ensureSynonymsLoaded(function() {
+        const meta = ALL_LESSONS.find(x => x.id === lessonId);
+        if (!meta) return;
+        ['u_3', 'u_2', 'u_1', 'u_4'].forEach(id => {
+          const btn = document.getElementById('topBtn_' + id);
+          if (btn) btn.classList.remove('active');
+          collapsedUnits[id] = (id !== 'u_2');
+        });
+        const pzBtn = document.getElementById('topBtn_pz');
+        if (pzBtn) pzBtn.classList.add('active');
+        currentLesson = meta;
+        window.currentLesson = meta;
+        if (window.S4PracticeZone.setActiveReadLobbyLesson) {
+          window.S4PracticeZone.setActiveReadLobbyLesson(meta);
+        }
+        if (typeof window.s4PzOpenReadingLobby === 'function') {
+          window.s4PzOpenReadingLobby(meta.id, true);
+        }
+        renderSidebar();
+      });
+    });
+  });
+};
+
+window.toggleUnitFolder = function(uid) {
+  collapsedUnits[uid] = !collapsedUnits[uid];
+  renderSidebar();
+};
+window.toggleBookFolder = function(bKey) {
+  collapsedBooks[bKey] = !collapsedBooks[bKey];
+  renderSidebar();
+};
+window.toggleTestFolder = function(tKey) {
+  collapsedTests[tKey] = !collapsedTests[tKey];
+  renderSidebar();
+};
+
+let allCollapsedFlag = true;
+window.toggleAllFolders = function() {
+  allCollapsedFlag = !allCollapsedFlag;
+  Object.keys(collapsedUnits).forEach(k => { collapsedUnits[k] = allCollapsedFlag; });
+  Object.keys(collapsedBooks).forEach(k => { collapsedBooks[k] = allCollapsedFlag; });
+  document.getElementById('btnToggleAll').textContent = allCollapsedFlag ? 'Mở hết' : 'Thu gọn';
+  renderSidebar();
+};
+
+window.renderSidebar = function() {
+  const q = (document.getElementById('searchInput').value || '').trim().toLowerCase();
+  const listEl = document.getElementById('lessonList');
+  let html = '';
+
+  const unitOrder = ['u_3', 'u_2', 'u_1', 'u_4'];
+  const unitLabels = {
+    u_3: '1. Từ vựng theo Chủ đề (2,969 từ)',
+    u_2: '2. Bài đọc & Từ vựng (318 Passage)',
+    u_1: '3. Chiến thuật làm bài (15 bài)',
+    u_4: '4. Chữa đề chi tiết (876 video)'
+  };
+
+  unitOrder.forEach(uid => {
+    const u = DATA.units.find(x => x.unitId === uid);
+    if (!u) return;
+    const items = (u.items || []).filter(it => {
+      if (!q) return true;
+      return (window.S4UI && typeof window.S4UI.matchesSearch === 'function')
+        ? window.S4UI.matchesSearch(`${it.title || ''} ${it.group || ''}`, q)
+        : ((it.title || '').toLowerCase().includes(q) || (it.group || '').toLowerCase().includes(q));
+    });
+    if (!items.length) return;
+
+    const doneInUnit = items.filter(it => doneSet.has(it.id)).length;
+    const isCollapsed = q ? false : !!collapsedUnits[uid];
+
+    html += `
+      <div class="folder-box ${isCollapsed ? 'collapsed' : ''}">
+        <div class="folder-header" onclick="toggleUnitFolder('${uid}')">
+          <div class="folder-title">
+            <span class="folder-arrow">▸</span>
+            ${rIcon('folder', 14)}
+            <span>${unitLabels[uid] || u.unitName}</span>
+          </div>
+          <span class="folder-meta">${doneInUnit}/${items.length}</span>
+        </div>
+        <div class="folder-body">
+    `;
+
+    if (uid === 'u_3' || uid === 'u_1') {
+      items.forEach(it => {
+        const isDone = doneSet.has(it.id);
+        const isActive = currentLesson && currentLesson.id === it.id;
+        let subText = 'Video bài giảng & Lý thuyết';
+        if (uid === 'u_3') {
+          const wCnt = it.wordCount || (it.problem?.words ? it.problem.words.length : 0);
+          if (it.problem && it.problem.words) {
+            const wList = it.problem.words;
+            const learnedCnt = wList.filter(w => {
+              const s = srsMap[getWordKey(w)];
+              return s && (s.reps > 0 || s.ignored);
+            }).length;
+            subText = `${wList.length} từ • Đã thuộc: ${learnedCnt}/${wList.length}`;
+          } else {
+            subText = `${wCnt} từ`;
+          }
+        }
+        html += `
+          <div class="lesson-item ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" onclick="selectLesson('${it.id}')">
+            <div>
+              <div class="lesson-item-title">${formatReadTitleHtml(it.title, 13)}</div>
+              <div class="lesson-item-sub">${subText}</div>
+            </div>
+            <div class="done-badge">${isDone ? rIcon('check', 11) : ''}</div>
+          </div>
+        `;
+      });
+    } else if (uid === 'u_2') {
+      // Group 318 passages by Book -> Test
+      const books = {};
+      items.forEach(it => {
+        const bName = getBookName(it.title);
+        const tName = getTestName(it.title);
+        if (!books[bName]) books[bName] = {};
+        if (!books[bName][tName]) books[bName][tName] = [];
+        books[bName][tName].push(it);
+      });
+
+      sortBookKeys(Object.keys(books)).forEach(bName => {
+        const bKey = 'u2_' + bName;
+        const bTests = books[bName];
+        const totalInBook = Object.values(bTests).reduce((acc, arr) => acc + arr.length, 0);
+        const isBookCol = q ? false : !!collapsedBooks[bKey];
+
+        html += `
+          <div class="subfolder-box ${isBookCol ? 'collapsed' : ''}">
+            <div class="subfolder-header" onclick="toggleBookFolder('${bKey}')">
+              <span class="lp-chip-inline"><span class="folder-arrow">▸</span> ${rIcon('folder', 13)} ${bName}</span>
+              <span style="font-size:10.5px;color:var(--hl-green);">${totalInBook} bài</span>
+            </div>
+            <div class="subfolder-body">
+              ${sortTestKeys(Object.keys(bTests)).map(tName => {
+                const tKey = bKey + '_' + tName;
+                const tItems = bTests[tName];
+                const isTestCol = q ? false : !!collapsedTests[tKey];
+                return `
+                  <div class="testfolder-box ${isTestCol ? 'collapsed' : ''}">
+                    <div class="testfolder-header" onclick="toggleTestFolder('${tKey}')">
+                      <span class="lp-chip-inline"><span class="folder-arrow">▸</span> ${rIcon('doc', 12)} ${tName}</span>
+                      <span>${tItems.length} Passage</span>
+                    </div>
+                    <div class="testfolder-body">
+                      ${tItems.map(it => {
+                        const isDone = doneSet.has(it.id);
+                        const isActive = currentLesson && currentLesson.id === it.id;
+                        const shortTitle = it.title.split('|').slice(1).join('|').trim() || it.title;
+                        const wCnt = it.wordCount || ((it.problem && it.problem.vocabList) ? it.problem.vocabList.length : 0);
+                        const synCnt = it.synCount || ((it.problem && it.problem.synPairs) ? it.problem.synPairs.length : 0);
+                        return `
+                          <div class="lesson-item ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" onclick="selectLesson('${it.id}')">
+                            <div>
+                              <div class="lesson-item-title">${shortTitle}</div>
+                              <div class="lesson-item-sub">Đọc song ngữ • ${wCnt} từ${synCnt ? ` • ${synCnt} đồng nghĩa` : ''}</div>
+                            </div>
+                            <div class="done-badge">${isDone ? rIcon('check', 11) : ''}</div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+    } else if (uid === 'u_4') {
+      // Group 876 explanation videos by Book -> Group (Test)
+      const books = {};
+      items.forEach(it => {
+        const bName = getBookName(it.group);
+        const gName = (it.group || 'Chữa đề').replace(/^Chữa chi tiết\s*/i, '');
+        if (!books[bName]) books[bName] = {};
+        if (!books[bName][gName]) books[bName][gName] = [];
+        books[bName][gName].push(it);
+      });
+
+      sortBookKeys(Object.keys(books)).forEach(bName => {
+        const bKey = 'u4_' + bName;
+        const bGroups = books[bName];
+        const totalInBook = Object.values(bGroups).reduce((acc, arr) => acc + arr.length, 0);
+        const isBookCol = q ? false : !!collapsedBooks[bKey];
+
+        html += `
+          <div class="subfolder-box ${isBookCol ? 'collapsed' : ''}">
+            <div class="subfolder-header" onclick="toggleBookFolder('${bKey}')">
+              <span class="lp-chip-inline"><span class="folder-arrow">▸</span> ${rIcon('folder', 13)} ${bName}</span>
+              <span style="font-size:10.5px;color:var(--hl-cyan);">${Object.keys(bGroups).length} đề (${totalInBook} video)</span>
+            </div>
+            <div class="subfolder-body">
+              ${sortTestKeys(Object.keys(bGroups)).map(gName => {
+                const tKey = bKey + '_' + bGroups[gName][0].group;
+                const tItems = bGroups[gName];
+                const isTestCol = q ? false : !!collapsedTests[tKey];
+                return `
+                  <div class="testfolder-box ${isTestCol ? 'collapsed' : ''}">
+                    <div class="testfolder-header" onclick="toggleTestFolder('${tKey.replace(/'/g, "\\'")}')">
+                      <span class="lp-chip-inline"><span class="folder-arrow">▸</span> ${rIcon('tedtalks', 13)} ${gName}</span>
+                      <span>${tItems.length} phần</span>
+                    </div>
+                    <div class="testfolder-body">
+                      ${tItems.map(it => {
+                        const isDone = doneSet.has(it.id);
+                        const isActive = currentLesson && currentLesson.id === it.id;
+                        return `
+                          <div class="lesson-item ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" onclick="selectLesson('${it.id}')">
+                            <div class="lesson-item-title">${it.title}</div>
+                            <div class="done-badge">${isDone ? rIcon('check', 11) : ''}</div>
+                          </div>
+                        `;
+                      }).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </div>
+        `;
+      });
+    }
+
+    html += `</div></div>`;
+  });
+
+  const safeQ = window.S4UI ? window.S4UI.escapeHtml(q) : q;
+  listEl.innerHTML = html || `<div class="s4-empty-state" style="margin-top:8px;padding:24px 12px;">
+    <div style="color:var(--muted);">${rIcon('search', 26)}</div>
+    <div style="font-size:13.5px;font-weight:800;color:var(--text);">Không tìm thấy mục Reading phù hợp</div>
+    ${q ? `<div style="font-size:12px;">Từ khóa "<strong>${safeQ}</strong>" không khớp mục nào.</div>` : ''}
+    <button type="button" class="s4-pz-clear-chip lp-chip-inline" onclick="window.clearReadingSidebarSearch()">${rIcon('close', 12)} Xóa tìm kiếm</button>
+  </div>`;
+  if (!q) saveCacheSafe('s4_read_last_sidebar_html', listEl.innerHTML, 100000);
+};
+
+function getActiveVocabList() {
+  if (!currentLesson || !currentLesson.problem) return [];
+  if (currentLesson.problem.pType === 'topic_flashcards') {
+    return (currentLesson.problem.words || []).map(w => ({
+      term: w.word,
+      origin: w.word,
+      pos: (w.pos || '').replace(/[()]/g, ''),
+      ipa: w.ipa || '',
+      vi: w.defVi || '',
+      en: w.defEn || '',
+      examples: w.examples || [],
+      ukAudio: w.ukAudio || '',
+      usAudio: w.usAudio || ''
+    }));
+  }
+  return currentLesson.problem.vocabList || [];
+}
+
+
+function closeMobileDrawerState() {
+  const sb = document.querySelector('.sidebar');
+  const bd = document.getElementById('sidebarBackdrop');
+  if (sb) sb.classList.remove('open');
+  if (bd) bd.classList.remove('open');
+  document.body.classList.remove('sidebar-open');
+}
+
+window.toggleMobileSidebar = function(force) {
+  if (window.S4UI && typeof window.S4UI.toggleSidebar === 'function') {
+    window.S4UI.toggleSidebar(force);
+    return;
+  }
+  if (window.innerWidth > 1024) {
+    closeMobileDrawerState();
+    const nextCol = (typeof force === 'boolean') ? !force : !document.body.classList.contains('sidebar-collapsed');
+    document.body.classList.toggle('sidebar-collapsed', nextCol);
+    const deskLbl = document.querySelector('#btnToggleSidebar .s4-desk-sb-lbl');
+    if (deskLbl) deskLbl.textContent = nextCol ? 'Hiện mục lục' : 'Ẩn mục lục';
+    return;
+  }
+  const sb = document.querySelector('.sidebar');
+  const bd = document.getElementById('sidebarBackdrop');
+  if (!sb) return;
+  const isOpen = (typeof force === 'boolean') ? force : !sb.classList.contains('open');
+  sb.classList.toggle('open', isOpen);
+  if (bd) bd.classList.toggle('open', isOpen);
+  document.body.classList.toggle('sidebar-open', isOpen);
+};
+
+window.addEventListener('resize', function () {
+  if (window.innerWidth > 1024) closeMobileDrawerState();
+});
+if (window.matchMedia) {
+  const rMq = window.matchMedia('(min-width: 1025px)');
+  if (rMq.addEventListener) rMq.addEventListener('change', (e) => { if (e.matches) closeMobileDrawerState(); });
+  else if (rMq.addListener) rMq.addListener((e) => { if (e.matches) closeMobileDrawerState(); });
+}
+document.addEventListener('keydown', function (e) {
+  if (e.key === 'Escape' && document.body.classList.contains('sidebar-open')) closeMobileDrawerState();
+});
+
+window.selectLesson = function(id, forcedMode) {
+  let meta = ALL_LESSONS.find(x => x.id === id);
+  const isPzId = String(id || '').startsWith('read_pz_');
+  if (!meta && isPzId) {
+    if (window.S4PracticeZone && typeof window.S4PracticeZone.resolveReadingPzLesson === 'function') {
+      meta = window.S4PracticeZone.resolveReadingPzLesson(id);
+    }
+    if (!meta && window.S4PracticeZone && typeof window.S4PracticeZone.getActiveReadLobbyLesson === 'function') {
+      const act = window.S4PracticeZone.getActiveReadLobbyLesson();
+      if (act && act.id === id) meta = act;
+    }
+    // A direct or history link may point to a test that has yet to be loaded.
+    if (!meta && window.S4PracticeZone && typeof window.S4PracticeZone.ensureReadingPzTest === 'function') {
+      window.S4PracticeZone.ensureReadingPzTest(id).then(test => {
+        if (test) window.selectLesson(id, forcedMode);
+        else window.S4UI?.toast('warn', 'Chưa tải được đề Reading. Hãy thử lại khi có mạng.');
+      });
+      return;
+    }
+  }
+  if (!meta) return;
+
+  const isPzDirect = !!(meta.isPzDirect || isPzId);
+  const pzBtn = document.getElementById('topBtn_pz');
+  const wasPzActive = (pzBtn && pzBtn.classList.contains('active')) ||
+                      (window.S4PracticeZone && (window.S4PracticeZone.isReadingLobbyOpen() || window.S4PracticeZone.isReadingHubOpen()));
+
+  // Nếu đang ở Practice Zone (ở Kho đề hoặc ở Sảnh) và chọn đề thi Unit 2 ở Sidebar:
+  // Giữ nguyên chế độ Practice Zone và mở thẳng Sảnh thi của đề đó (chuẩn thống nhất 100% với Listening)
+  if (wasPzActive && meta.unitId === 'u_2' && forcedMode !== 'practice_test') {
+    if (pzBtn) pzBtn.classList.add('active');
+    const u2Btn = document.getElementById('topBtn_u_2');
+    if (u2Btn) u2Btn.classList.remove('active');
+    if (!isPzDirect) {
+      localStorage.setItem(LAST_KEY, id);
+      syncActiveUnitUI(meta);
+    }
+    currentLesson = meta;
+    window.currentLesson = meta;
+    if (window.S4PracticeZone && window.S4PracticeZone.setActiveReadLobbyLesson) {
+      window.S4PracticeZone.setActiveReadLobbyLesson(meta);
+    }
+    if (typeof window.s4PzOpenReadingLobby === 'function') {
+      window.s4PzOpenReadingLobby(meta.id, true);
+      renderSidebar();
+      scrollActiveLessonIntoView(false);
+      return;
+    }
+  }
+
+  // Nếu chọn bài học khác Unit 2 hoặc không ở Practice Zone: đóng Hub và dọn dẹp CBT mode
+  if (window.S4PracticeZone) {
+    window.S4PracticeZone.setReadingHubOpen(false);
+    if (meta.unitId !== 'u_2' || forcedMode !== 'lobby') {
+      window.S4PracticeZone.closeReadingLobby();
+    }
+  }
+  if (pzBtn) pzBtn.classList.toggle('active', forcedMode === 'practice_test');
+  if (!isPzDirect) {
+    localStorage.setItem(LAST_KEY, id);
+    syncActiveUnitUI(meta);
+  } else {
+    ['u_3', 'u_2', 'u_1', 'u_4'].forEach(uid => {
+      const btn = document.getElementById('topBtn_' + uid);
+      if (btn) btn.classList.remove('active');
+    });
+  }
+
+  if (forcedMode === 'practice_test') {
+    if (pzBtn) pzBtn.classList.add('active');
+    const u2Btn = document.getElementById('topBtn_u_2');
+    if (u2Btn) u2Btn.classList.remove('active');
+    if (window.S4PracticeZone) window.S4PracticeZone.enterCbtExamMode(false);
+    else document.body.classList.add('s4-cbt-mode');
+  } else {
+    if (window.S4PracticeZone) {
+      window.S4PracticeZone.exitCbtExamMode();
+      if (window.S4PracticeZone.closeReadingLobby && forcedMode !== 'lobby') {
+        window.S4PracticeZone.closeReadingLobby();
+      }
+    } else {
+      document.body.classList.remove('s4-cbt-mode');
+    }
+  }
+
+  currentLesson = meta;
+  window.currentLesson = meta;
+  if (meta.unitId === 'u_2' && window.S4PracticeZone && window.S4PracticeZone.setActiveReadLobbyLesson) {
+    window.S4PracticeZone.setActiveReadLobbyLesson(meta);
+  }
+
+  renderSidebar();
+  scrollActiveLessonIntoView(false);
+
+  const finalizeLessonSelection = function(found) {
+    if (!found) return;
+    currentLesson = found;
+    window.currentLesson = found;
+    if (!found.isPzDirect && !String(found.id || '').startsWith('read_pz_')) {
+      try {
+        saveCacheSafe('s4_read_last_lesson_cache', JSON.stringify(found), 90000);
+      } catch(e) {}
+    }
+
+    if (forcedMode) {
+      currentMode = forcedMode;
+    } else if (found.isPzDirect || String(found.id || '').startsWith('read_pz_')) {
+      currentMode = 'practice_test';
+    } else if (found.problem && found.problem.pType === 'topic_flashcards') {
+      currentMode = 'smart_learn';
+    } else if (found.problem && found.problem.pType === 'reading_vocab') {
+      currentMode = 'passage';
+    } else {
+      currentMode = 'video';
+    }
+
+    if (window.innerWidth <= 768 && typeof toggleMobileSidebar === 'function') {
+      toggleMobileSidebar(false);
+    }
+
+    selectedVocabIdx = 0;
+
+    if (!found.isPzDirect && !String(found.id || '').startsWith('read_pz_') && (currentMode === 'practice_test' || currentMode === 'synonyms')) {
+      ensureSynonymsLoaded(() => {
+        renderSidebar();
+        renderMain();
+      });
+    } else {
+      renderSidebar();
+      renderMain();
+    }
+    document.getElementById('mainArea').scrollTop = 0;
+  };
+
+  if (isPzDirect) {
+    finalizeLessonSelection(meta);
+    return;
+  }
+
+  ensureChunkLoaded(meta.unitId, function() {
+    const found = ALL_LESSONS.find(x => x.id === id);
+    finalizeLessonSelection(found);
+  });
+};
+
+window.setMode = function(m) {
+  if (window.S4PracticeZone) {
+    window.S4PracticeZone.setReadingHubOpen(false);
+    if (m === 'practice_test') window.S4PracticeZone.enterCbtExamMode(true);
+    else window.S4PracticeZone.exitCbtExamMode();
+  }
+  currentMode = m;
+  if (m === 'synonyms' || m === 'practice_test') {
+    ensureSynonymsLoaded(() => renderMain());
+  }
+  renderMain();
+};
+
+window.setSynSubMode = function(sm) {
+  synSubMode = sm;
+  synPracFeedback = '';
+  synPracIsCorrect = false;
+  renderMain();
+};
+
+window.selectSynUid = function(uid, side) {
+  if (!uid) return;
+  if (synSubMode === 'practice' && side === 'left') {
+    const synData = getActiveSynData();
+    const pairs = synData.pairs || [];
+    const curPair = pairs[synPracIdx];
+    if (!curPair) return;
+    if (uid === curPair.uid) {
+      synPracIsCorrect = true;
+      synPracFeedback = `<span class="lp-chip-inline">${rIcon('check', 14)} Chính xác! "${curPair.questionPhrase}" = "${curPair.passagePhrase}"</span>`;
+      activeSynUid = uid;
+      renderMain();
+      setTimeout(() => {
+        if (currentMode === 'synonyms' && synSubMode === 'practice' && synPracIsCorrect) {
+          stepSynPractice(1);
+        }
+      }, 1100);
+    } else {
+      synPracIsCorrect = false;
+      const clickedPair = pairs.find(p => p.uid === uid);
+      synPracFeedback = `<span class="lp-chip-inline">${rIcon('close', 14)} Chưa đúng (bạn vừa chọn "${clickedPair ? clickedPair.passagePhrase : '...'}") — Đáp án đúng: <span class="dic-ans-hint">${curPair.passagePhrase}</span></span>`;
+      activeSynUid = curPair.uid;
+      renderMain();
+      setTimeout(() => scrollSynUidIntoView(curPair.uid, 'left'), 60);
+    }
+    return;
+  }
+  activeSynUid = uid;
+  highlightActiveSynUidInDom(uid);
+  const targetSide = side === 'left' ? 'right' : 'left';
+  scrollSynUidIntoView(uid, targetSide);
+};
+
+function highlightActiveSynUidInDom(uid) {
+  document.querySelectorAll('.syn-col-card .paraitem.synonym').forEach(el => {
+    el.classList.toggle('syn-active', el.getAttribute('data-uid') === uid);
+  });
+  const banner = document.getElementById('synActivePairBanner');
+  if (banner) {
+    const synData = getActiveSynData();
+    const found = (synData.pairs || []).find(p => p.uid === uid);
+    if (found) {
+      banner.innerHTML = `<span class="lp-chip-inline">${rIcon('refresh', 14)} <strong>Câu Q${found.qNum}:</strong> Trong câu hỏi <strong style="color:var(--hl-gold);">"${found.questionPhrase}"</strong> ↔ Trong bài đọc <strong style="color:var(--hl-green);">"${found.passagePhrase}"</strong></span>`;
+    }
+  }
+}
+
+function scrollSynUidIntoView(uid, side) {
+  const containerId = side === 'left' ? 'synLeftCol' : 'synRightCol';
+  const col = document.getElementById(containerId);
+  if (!col) return;
+  const target = col.querySelector(`.paraitem.synonym[data-uid="${uid}"]`);
+  if (target) {
+    try { target.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (e) {}
+  }
+}
+
+window.stepSynPractice = function(delta) {
+  const synData = getActiveSynData();
+  const pairs = synData.pairs || [];
+  if (!pairs.length) return;
+  synPracIdx = (synPracIdx + delta + pairs.length) % pairs.length;
+  synPracFeedback = '';
+  synPracIsCorrect = false;
+  synPracCacheKey = '';
+  activeSynUid = '';
+  renderMain();
+};
+
+window.checkSynChoice = function(btn, chosenUid) {
+  const synData = getActiveSynData();
+  const pairs = synData.pairs || [];
+  const curPair = pairs[synPracIdx];
+  if (!curPair) return;
+  if (chosenUid === curPair.uid) {
+    btn.classList.add('correct');
+    synPracIsCorrect = true;
+    synPracFeedback = `<span class="lp-chip-inline">${rIcon('check', 14)} Chính xác! "${curPair.questionPhrase}" = "${curPair.passagePhrase}"</span>`;
+    activeSynUid = curPair.uid;
+    highlightActiveSynUidInDom(curPair.uid);
+    scrollSynUidIntoView(curPair.uid, 'left');
+    const fbEl = document.getElementById('synPracFeedbackBox');
+    if (fbEl) {
+      fbEl.style.color = '#34d399';
+      fbEl.innerHTML = synPracFeedback;
+    }
+    setTimeout(() => {
+      if (currentMode === 'synonyms' && synSubMode === 'practice' && synPracIsCorrect) {
+        stepSynPractice(1);
+      }
+    }, 1050);
+  } else {
+    btn.classList.add('wrong');
+    synPracIsCorrect = false;
+    synPracFeedback = `<span class="lp-chip-inline">${rIcon('close', 14)} Chưa đúng — Đáp án đúng trong bài đọc: <span class="dic-ans-hint">${curPair.passagePhrase}</span></span>`;
+    activeSynUid = curPair.uid;
+    highlightActiveSynUidInDom(curPair.uid);
+    scrollSynUidIntoView(curPair.uid, 'left');
+    const fbEl = document.getElementById('synPracFeedbackBox');
+    if (fbEl) {
+      fbEl.style.color = '#f87171';
+      fbEl.innerHTML = synPracFeedback;
+    }
+  }
+};
+
+window.jumpToSynUid = function(uid) {
+  activeSynUid = uid;
+  synSubMode = 'learn';
+  renderMain();
+  setTimeout(() => {
+    highlightActiveSynUidInDom(uid);
+    scrollSynUidIntoView(uid, 'left');
+    scrollSynUidIntoView(uid, 'right');
+  }, 80);
+};
+
+function bindSynColumnClicks() {
+  const leftCol = document.getElementById('synLeftCol');
+  const rightCol = document.getElementById('synRightCol');
+  if (leftCol) {
+    leftCol.querySelectorAll('.paraitem.synonym[data-uid]').forEach(el => {
+      const uid = el.getAttribute('data-uid');
+      if (uid === activeSynUid) el.classList.add('syn-active');
+      el.onclick = (e) => {
+        e.stopPropagation();
+        selectSynUid(uid, 'left');
+      };
+    });
+  }
+  if (rightCol) {
+    rightCol.querySelectorAll('.paraitem.synonym[data-uid]').forEach(el => {
+      const uid = el.getAttribute('data-uid');
+      if (uid === activeSynUid) el.classList.add('syn-active');
+      el.onclick = (e) => {
+        e.stopPropagation();
+        selectSynUid(uid, 'right');
+      };
+    });
+  }
+}
+
+window.toggleDoneCurrent = function() {
+  if (!currentLesson) return;
+  if (doneSet.has(currentLesson.id)) doneSet.delete(currentLesson.id);
+  else doneSet.add(currentLesson.id);
+  saveDone();
+  renderSidebar();
+  renderMain();
+};
+
+window.toggleViTrans = function() {
+  showViTrans = !showViTrans;
+  renderMain();
+};
+
+function escapeRegExp(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function highlightVocabInText(text, vocabList) {
+  if (!vocabList || !vocabList.length) return text;
+  let result = text;
+  const indexed = vocabList.map((v, idx) => ({ ...v, idx })).filter(v => v.term && v.term.length > 2);
+  indexed.sort((a, b) => b.term.length - a.term.length);
+
+  const placeholders = [];
+  indexed.forEach(v => {
+    const pattern = new RegExp(`\\b(${escapeRegExp(v.term)})\\b`, 'gi');
+    result = result.replace(pattern, (match) => {
+      const pid = `@@VOCAB_${placeholders.length}@@`;
+      placeholders.push(`<span class="vocab-hl" onclick="inspectVocab(${v.idx})" title="${(v.vi || '').replace(/"/g, '&quot;')}">${match}</span>`);
+      return pid;
+    });
+  });
+
+  placeholders.forEach((html, i) => {
+    result = result.replace(`@@VOCAB_${i}@@`, html);
+  });
+  return result;
+}
+
+window.inspectVocab = function(idx) {
+  selectedVocabIdx = idx;
+  const vList = getActiveVocabList();
+  const v = vList[idx];
+  if (v) playWordAudio(v, 'en-GB');
+  renderInspectorOnly();
+};
+
+function renderInspectorOnly() {
+  const box = document.getElementById('vocabInspectorBox');
+  if (!box) return;
+  const vList = getActiveVocabList();
+  const cur = vList[selectedVocabIdx] || vList[0];
+
+  box.innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:center;">
+      <span class="lp-chip-inline" style="font-size:12px;font-weight:800;text-transform:uppercase;color:var(--hl-cyan);">${rIcon('target', 14)} Từ vựng trong bài (${vList.length})</span>
+      <button class="mini-btn lp-chip-inline" style="color:var(--hl-green);border-color:rgba(52,211,153,0.4);" onclick="setMode('smart_learn')">${rIcon('zap', 13)} Học 4 bước</button>
+    </div>
+    ${cur ? `
+      <div class="inspector-selected">
+        <div class="inspector-word">
+          <span>${cur.origin || cur.term} <small style="font-size:12px;color:var(--muted);font-weight:500;">${cur.ipa || ''}</small></span>
+          <div style="display:flex;gap:4px;align-items:center;">
+            ${cur.pos ? `<span class="inspector-pos">${cur.pos}</span>` : ''}
+            <button class="btn lp-chip-inline" style="padding:3px 7px;font-size:11px;" onclick="playWordAudio(getActiveVocabList()[${selectedVocabIdx}], 'en-GB')">${rIcon('volume', 12)} UK</button>
+            <button class="btn lp-chip-inline" style="padding:3px 7px;font-size:11px;" onclick="playWordAudio(getActiveVocabList()[${selectedVocabIdx}], 'en-US')">${rIcon('volume', 12)} US</button>
+          </div>
+        </div>
+        <div class="inspector-vi"><strong>[VI]</strong> ${cur.vi || ''}</div>
+        <div class="inspector-en"><strong>[EN]</strong> ${cur.en || ''}</div>
+      </div>
+    ` : ''}
+    <div class="inspector-list">
+      ${vList.map((v, i) => `
+        <div class="vocab-mini-item ${i === selectedVocabIdx ? 'active' : ''}" onclick="inspectVocab(${i})">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <strong style="color:var(--text);font-size:13px;">${v.origin || v.term} <small style="color:var(--muted);font-weight:400;">${v.ipa || ''}</small></strong>
+            <span style="font-size:10.5px;color:var(--muted);">${v.pos || ''}</span>
+          </div>
+          <div style="font-size:11.5px;color:var(--hl-gold);margin-top:2px;">${v.vi || ''}</div>
+        </div>
+      `).join('')}
+    </div>
+  `;
+}
+
+
+window.S4FormatTheoryHtml = function(rawHtml) {
+  if (!rawHtml || typeof rawHtml !== 'string') return '';
+  let html = rawHtml;
+
+  // 1. Remove empty spacer paragraphs (<p>&nbsp;</p>, <p><span>&nbsp;</span></p>, etc.)
+  html = html.replace(/<p\b[^>]*>(?:\s|&nbsp;|\u00a0|<br\s*\/?>|<(?:span|strong|em|u)\b[^>]*>(?:\s|&nbsp;|\u00a0|<br\s*\/?>)*<\/(?:span|strong|em|u)>)*<\/p>/gi, '');
+
+  // 2. Convert Google Docs single-item <ol><li style="list-style-type:upper-roman|decimal"><h1|h2>...</h1|h2></li></ol> into structured section headers
+  const ROMAN = ['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+  html = html.replace(/<ol(?:\s+start="(\d+)")?\s*>\s*<li\b([^>]*)>\s*<(h[1-3])\b[^>]*>([\s\S]*?)<\/\3>\s*<\/li>\s*<\/ol>/gi, function(m, startNum, liAttr, hTag, inner) {
+    const idx = startNum ? Math.max(1, parseInt(startNum, 10)) : 1;
+    const isRoman = /upper-roman/i.test(liAttr);
+    const isAlpha = /upper-alpha/i.test(liAttr);
+    const badge = isRoman ? (ROMAN[idx - 1] || idx) : (isAlpha ? String.fromCharCode(64 + idx) : String(idx));
+    const isSub = hTag.toLowerCase() !== 'h1' && !isRoman;
+    const cleanInner = inner.replace(/&nbsp;/gi, ' ').trim();
+    if (isSub) {
+      return '<div class="s4-subsec-heading"><span class="s4-subsec-badge">' + badge + '</span><span class="s4-subsec-title">' + cleanInner + '</span></div>';
+    }
+    return '<div class="s4-sec-heading"><span class="s4-sec-badge">' + badge + '</span><span class="s4-sec-title">' + cleanInner + '</span></div>';
+  });
+
+  // 3. Convert Google Docs fake bullet paragraphs <p style="...list-style-type:disc...">...</p>
+  html = html.replace(/<p\b([^>]*style\s*=\s*"[^"]*list-style-type\s*:\s*disc[^"]*"[^>]*)>([\s\S]*?)<\/p>/gi, '<p class="s4-pseudo-li">$2</p>');
+
+  // 4. Process all tags with a style="..." attribute
+  html = html.replace(/<([a-zA-Z0-9]+)\b([^>]*?)\sstyle\s*=\s*"([^"]*)"([^>]*)>/gi, function(full, tag, before, styleStr, after) {
+    const t = tag.toLowerCase();
+    const classes = [];
+    let s = styleStr;
+
+    // Highlight background colors -> soft pastel badge classes
+    if (/background(?:-color)?\s*:\s*#ffff00\b/i.test(s)) {
+      classes.push('s4-hl-amber');
+      s = s.replace(/background(?:-color)?\s*:\s*#ffff00\s*;?/gi, '');
+    }
+    if (/background(?:-color)?\s*:\s*#00ffff\b/i.test(s)) {
+      classes.push('s4-hl-sky');
+      s = s.replace(/background(?:-color)?\s*:\s*#00ffff\s*;?/gi, '');
+    }
+    if (/background(?:-color)?\s*:\s*#00ff00\b/i.test(s)) {
+      classes.push('s4-hl-emerald');
+      s = s.replace(/background(?:-color)?\s*:\s*#00ff00\s*;?/gi, '');
+    }
+    if (/background(?:-color)?\s*:\s*#ff9900\b/i.test(s)) {
+      classes.push('s4-hl-rose');
+      s = s.replace(/background(?:-color)?\s*:\s*#ff9900\s*;?/gi, '');
+    }
+
+    // Table header / accent cell backgrounds (#9fc5e8, #a4c2f4)
+    if (/background(?:-color)?\s*:\s*#(?:9fc5e8|a4c2f4)\b/i.test(s)) {
+      classes.push('s4-td-accent');
+      s = s.replace(/background(?:-color)?\s*:\s*#(?:9fc5e8|a4c2f4)\s*;?/gi, '');
+    }
+
+    // Strip white / light gray / transparent backgrounds that break Dark Mode
+    s = s.replace(/background(?:-color)?\s*:\s*(?:#ffffff|#fff|#f1f3f5|white|transparent)\s*;?/gi, '');
+
+    // Foreground text colors
+    if (/(?:^|[;\s])color\s*:\s*#ff0000\b/i.test(s)) {
+      classes.push('s4-txt-red');
+      s = s.replace(/(?:^|[;\s])color\s*:\s*#ff0000\s*;?/gi, '');
+    }
+    if (/(?:^|[;\s])color\s*:\s*(?:#1155cc|#0000ff|#6d9eeb|rgb\(\s*53\s*,\s*80\s*,\s*154\s*\))/i.test(s)) {
+      classes.push('s4-txt-blue');
+      s = s.replace(/(?:^|[;\s])color\s*:\s*(?:#1155cc|#0000ff|#6d9eeb|rgb\(\s*53\s*,\s*80\s*,\s*154\s*\))\s*;?/gi, '');
+    }
+    // Strip hardcoded dark/black text colors
+    s = s.replace(/(?:^|[;\s])color\s*:\s*(?:#000000|#000|black|#1a1a1a|#242938)\s*;?/gi, '');
+
+    // Clean up table, td, th, img, span fixed pixel dimensions & borders
+    if (t === 'table' || t === 'td' || t === 'th' || t === 'img' || t === 'span') {
+      s = s.replace(/\b(?:width|height)\s*:\s*[\d.]+px\s*;?/gi, '');
+      s = s.replace(/\btable-layout\s*:\s*fixed\s*;?/gi, '');
+      s = s.replace(/\bborder(?:-(?:top|bottom|left|right))?\s*:\s*[\d.]+px\s+solid\s+#[0-9a-fA-F]+\s*;?/gi, '');
+      s = s.replace(/\boverflow\s*:\s*hidden\s*;?/gi, '');
+    }
+
+    // Soften excessive Google Docs left margins and remove justify alignment
+    s = s.replace(/\btext-align\s*:\s*justify\s*;?/gi, '');
+    s = s.replace(/\bmargin-left\s*:\s*(\d+)px\s*;?/gi, function(_, px) {
+      const n = parseInt(px, 10);
+      if (n >= 120) return 'margin-left:28px;';
+      if (n >= 70) return 'margin-left:20px;';
+      if (n >= 36) return 'margin-left:12px;';
+      return '';
+    });
+
+    s = s.replace(/;\s*;/g, ';').trim().replace(/^;+|;+$/g, '').trim();
+
+    let combinedBeforeAfter = before + after;
+    if (classes.length > 0) {
+      if (/\bclass\s*=\s*"([^"]*)"/i.test(combinedBeforeAfter)) {
+        combinedBeforeAfter = combinedBeforeAfter.replace(/\bclass\s*=\s*"([^"]*)"/i, function(_, existing) {
+          return 'class="' + (existing + ' ' + classes.join(' ')).trim() + '"';
+        });
+      } else {
+        combinedBeforeAfter = ' class="' + classes.join(' ') + '"' + combinedBeforeAfter;
+      }
+    }
+
+    const styleAttr = s ? ' style="' + s + '"' : '';
+    return '<' + tag + combinedBeforeAfter + styleAttr + '>';
+  });
+
+  // 5. Move leading/trailing spaces outside highlight pills so borders hug the words cleanly
+  html = html.replace(/<span\s+class="(s4-hl-[a-z0-9\s-]+)">(\s*)([\s\S]*?)(\s*)<\/span>/gi, function(m, cls, lead, inner, trail) {
+    if (!inner.trim()) return lead + trail;
+    return (lead || '') + '<span class="' + cls + '">' + inner + '</span>' + (trail || '');
+  });
+
+  // 6. Merge accidentally split paragraph lines right before "⇒ Paragraph X" (e.g. Question 18 in L15)
+  html = html.replace(/<p>([\s\S]*?,)<\/p>\s*<p>(\s*(?:<span[^>]*>)*\s*[a-z][\s\S]*?)<\/p>(?=\s*<p[^>]*>\s*(?:<[^>]+>)*\s*(?:⇒|→|=>)\s*Paragraph)/gi, '<p>$1 $2</p>');
+
+  // 7. Classify <p> blocks into Step Callouts, Question Cards, Passage Excerpts, Answer Pills, and Note Callouts
+  html = html.replace(/<p(\b[^>]*)>([\s\S]*?)<\/p>/gi, function(full, pAttr, inner) {
+    if (/s4-pseudo-li/i.test(pAttr)) return full;
+    const plain = inner.replace(/<[^>]+>/g, '').replace(/&nbsp;|\u00a0/g, ' ').replace(/&rarr;/g, '→').replace(/\s+/g, ' ').trim();
+    if (!plain) return full;
+
+    // 7a. Step Callout: "Bước 1: ...", "Bước 3 + Bước 4 + Bước 5"
+    if (/^Bước\s*\d+/i.test(plain) && plain.length < 160) {
+      return '<div class="s4-step-callout"><span class="s4-step-icon lp-chip-inline">' + rIcon('compass', 15) + '</span><div class="s4-step-body">' + inner + '</div></div>';
+    }
+
+    // 7b. Question Card: "Question 14: ...", "Practice 1: ..."
+    if (/^(?:Question\s*\d+|Practice\s*\d+)\s*[:.]/i.test(plain)) {
+      const decorated = inner.replace(/(?:<u>\s*)?(Question\s*\d+|Practice\s*\d+)\s*:?\s*(?:<\/u>)?(?:\s*<\/span>\s*<span[^>]*>)?\s*[:.]?\s*/i, '<span class="s4-q-badge">$1</span> ');
+      return '<div class="s4-question-card">' + decorated + '</div>';
+    }
+
+    // 7c. Passage Excerpt: starts with "A. ", "B. ", ..., "I. " and is a passage paragraph (> 60 chars)
+    if (/^[A-I]\.\s+/.test(plain) && plain.length > 60) {
+      const decorated = inner.replace(/^(\s*(?:<[^>]+>\s*)*)([A-I])\.?(\s*(?:<\/[^>]+>\s*)*)/, '$1<span class="s4-para-badge">Đoạn $2</span>$3 ');
+      return '<div class="s4-passage-excerpt">' + decorated + '</div>';
+    }
+
+    // 7d. Answer Pill or Conclusion Box: starts with "→", "⇒", "=>", or "Đáp án:"
+    if (/^(?:→|⇒|=>)\s*/i.test(plain) || /^Đáp án\s*:/i.test(plain)) {
+      const isShortAnswer = /^(?:→|⇒|=>)\s*(?:Paragraph\s+[A-Z]|Đáp án|Key|Answer|Main topic)/i.test(plain) || /^Đáp án\s*:/i.test(plain) || plain.length < 75;
+      if (isShortAnswer) {
+        return '<div class="s4-answer-wrap"><div class="s4-answer-pill lp-chip-inline">' + rIcon('target', 13) + ' ' + inner.replace(/^(\s*(?:<[^>]+>\s*)*)(?:→|⇒|=>)\s*/, '$1') + '</div></div>';
+      }
+      return '<div class="s4-conclusion-box">' + inner + '</div>';
+    }
+
+    // 7e. Note Callout: starts with "Lưu ý:", "Chú ý:"
+    if (/^(?:Lưu ý|Chú ý|Mẹo)\s*:/i.test(plain)) {
+      return '<div class="s4-note-callout"><span class="lp-chip-inline">' + rIcon('lightbulb', 14) + ' ' + inner + '</span></div>';
+    }
+
+    return full;
+  });
+
+  return html;
+};
+
+function getReadingUnitPool() {
+  if (!currentLesson) return ALL_LESSONS;
+  const unitList = ALL_LESSONS.filter(x => x.unitId === currentLesson.unitId);
+  return unitList.length ? unitList : ALL_LESSONS;
+}
+
+window.stepReadingLesson = function(delta) {
+  if (!currentLesson) return;
+  const pool = getReadingUnitPool();
+  const idx = pool.findIndex(x => x.id === currentLesson.id);
+  const nextIdx = idx + Number(delta || 0);
+  if (idx >= 0 && nextIdx >= 0 && nextIdx < pool.length) {
+    selectLesson(pool[nextIdx].id);
+  }
+};
+
+function renderMain() {
+  const container = document.getElementById('lessonContainer');
+  if (window.S4PracticeZone && window.S4PracticeZone.isReadingHubOpen && window.S4PracticeZone.isReadingHubOpen()) {
+    container.innerHTML = window.S4PracticeZone.renderReadingHub(ALL_LESSONS);
+    if (window.applyThemeState) window.applyThemeState();
+    return;
+  }
+  if (window.S4PracticeZone && window.S4PracticeZone.isReadingLobbyOpen && window.S4PracticeZone.isReadingLobbyOpen()) {
+    container.innerHTML = window.S4PracticeZone.renderReadingLobby(ALL_LESSONS);
+    if (window.applyThemeState) window.applyThemeState();
+    return;
+  }
+  if (!currentLesson) return;
+
+  const isDone = doneSet.has(currentLesson.id);
+  const pType = currentLesson.problem ? currentLesson.problem.pType : 'video';
+
+  let bodyHtml = '';
+
+  if (pType === 'video' || !currentLesson.problem) {
+    const u4Sources = (currentLesson.unitId === 'u_4' && window.S4PracticeZone && window.S4PracticeZone.findReadingSourcesForExplain)
+      ? window.S4PracticeZone.findReadingSourcesForExplain(currentLesson, ALL_LESSONS)
+      : { ident: null, u2Lessons: [], hasPz: false };
+    const u4BackLinksHtml = (u4Sources.ident && (u4Sources.u2Lessons.length > 0 || u4Sources.hasPz)) ? `
+      <div id="u4ReverseLinksBox" style="margin-bottom:14px;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card);">
+        <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;">
+          <div>
+            <div class="lp-chip-inline" style="font-size:13.5px;font-weight:800;color:var(--hl-cyan);">${rIcon('external', 14)} Luyện đề gốc: ${u4Sources.ident.label}</div>
+            <div style="font-size:12px;color:var(--muted);margin-top:2px;">Mở lại bài đọc song ngữ / Paraphrase hoặc làm Full Test 40 câu trên phòng thi máy CBT.</div>
+          </div>
+          ${u4Sources.hasPz ? `
+            <button class="btn lp-chip-inline" style="background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:var(--hl-green);font-weight:800;" onclick="openReadingPzByKey('${u4Sources.ident.key}')">
+              ${rIcon('zap', 14)} Làm đề Full Test (CBT)
+            </button>
+          ` : (u4Sources.u2Lessons.length > 0 ? `
+            <button class="btn lp-chip-inline" style="background:rgba(16,185,129,0.16);border-color:rgba(16,185,129,0.45);color:var(--hl-green);font-weight:800;" onclick="openReadingU2Lobby('${u4Sources.u2Lessons[0].id}')">
+              ${rIcon('target', 14)} Làm đề trên Sảnh thi CBT
+            </button>
+          ` : '')}
+        </div>
+        ${u4Sources.u2Lessons.length ? `
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+            ${u4Sources.u2Lessons.map((u2, idx) => {
+              const pm = String(u2.title || '').match(/Passage\s*(\d+)/i);
+              const passLabel = pm ? `Passage ${pm[1]}` : `Passage ${idx + 1}`;
+              return `
+                <button class="btn lp-chip-inline" style="background:rgba(56,189,248,0.12);border-color:rgba(56,189,248,0.35);color:var(--vi-text);" onclick="selectLesson('${u2.id}')">
+                  ${rIcon('reading', 14)} Đọc song ngữ ${passLabel}
+                </button>
+              `;
+            }).join('')}
+          </div>
+        ` : ''}
+      </div>
+    ` : '';
+    bodyHtml = `
+      ${currentLesson.youtubeId ? `
+        <div class="video-box">
+          <iframe src="https://www.youtube.com/embed/${currentLesson.youtubeId}?rel=0" allowfullscreen allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"></iframe>
+        </div>
+        <div style="display:flex;justify-content:flex-end;margin-top:-12px;margin-bottom:16px;">
+          <a href="https://www.youtube.com/watch?v=${currentLesson.youtubeId}" target="_blank" rel="noopener noreferrer" class="btn mini-btn lp-chip-inline" style="text-decoration:none;font-size:12px;font-weight:700;">
+            ${rIcon('tedtalks', 13)} Mở xem trên YouTube ${rIcon('external', 12)}
+          </a>
+        </div>
+      ` : ''}
+      ${u4BackLinksHtml}
+      ${currentLesson.htmlContent ? `<div class="theory-card">${window.S4FormatTheoryHtml(currentLesson.htmlContent)}</div>` : ''}
+    `;
+  } else {
+    const isPassage = (pType === 'reading_vocab');
+    const paras = isPassage ? (currentLesson.problem.paragraphs || []) : [];
+    const vList = getActiveVocabList();
+
+    const synCnt = isPassage ? (currentLesson.problem.synCount || (currentLesson.problem.synPairs || []).length || 0) : 0;
+
+    if ((currentMode === 'passage' || currentMode === 'synonyms' || currentMode === 'practice_test') && isPassage) {
+      const modeBar = `
+        <div class="s4v-mode-bar" style="margin-bottom:12px;">
+          <button class="s4v-mode-btn lp-chip-inline ${currentMode === 'passage' ? 'active' : ''}" onclick="setMode('passage')">${rIcon('reading', 13)} Đọc song ngữ (${paras.length} đoạn)</button>
+          <button class="s4v-mode-btn lp-chip-inline ${currentMode === 'practice_test' ? 'active' : ''}" onclick="setMode('practice_test')">${rIcon('target', 13)} Làm bài &amp; Chấm điểm</button>
+          <button class="s4v-mode-btn lp-chip-inline ${currentMode === 'synonyms' ? 'active' : ''}" onclick="setMode('synonyms')">${rIcon('refresh', 13)} Đồng/Trái nghĩa (${synCnt})</button>
+          <button class="s4v-mode-btn lp-chip-inline" onclick="setMode('smart')">${rIcon('zap', 13)} Học</button>
+          <button class="s4v-mode-btn lp-chip-inline" onclick="setMode('flashcard')">${rIcon('layers', 13)} Flashcard</button>
+          <button class="s4v-mode-btn lp-chip-inline" onclick="setMode('quiz')">${rIcon('quiz', 13)} Trắc nghiệm</button>
+          <button class="s4v-mode-btn lp-chip-inline" onclick="setMode('listen')">${rIcon('listening', 13)} Nghe</button>
+          <button class="s4v-mode-btn lp-chip-inline" onclick="setMode('match')">${rIcon('refresh', 13)} Ghép cặp</button>
+          <button class="s4v-mode-btn lp-chip-inline" onclick="setMode('cloze')">${rIcon('edit', 13)} Điền từ</button>
+          <button class="s4v-mode-btn lp-chip-inline" onclick="setMode('list')">${rIcon('list', 13)} Danh sách (${vList.length})</button>
+          ${currentMode === 'passage' ? `
+            <button class="s4v-mode-btn" style="margin-left:auto;" onclick="toggleViTrans()">
+              Dịch song ngữ: <strong style="color:${showViTrans ? '#34d399' : '#94a3b8'}">${showViTrans ? 'Bật' : 'Tắt'}</strong>
+            </button>
+          ` : ''}
+        </div>
+      `;
+
+      if (currentMode === 'practice_test' && window.S4PracticeZone) {
+        container.innerHTML = window.S4PracticeZone.renderReadingPracticeView(currentLesson, ALL_LESSONS, modeBar);
+        const isPzDirect = !!(currentLesson.isPzDirect || String(currentLesson.id || '').startsWith('read_pz_'));
+        if (!isPzDirect) {
+          ensureSynonymsLoaded(() => {
+            window.S4PracticeZone.mountReadingDomEvents(currentLesson, ALL_LESSONS);
+            if (window.applyThemeState) window.applyThemeState();
+          });
+        }
+        window.S4PracticeZone.mountReadingDomEvents(currentLesson, ALL_LESSONS);
+        if (window.applyThemeState) window.applyThemeState();
+        return;
+      } else if (currentMode === 'passage') {
+        const parasHtml = paras.map(p => {
+          const enText = (p.input || []).join(' ');
+          const viText = (p.translated || []).join(' ');
+          const sameText = enText.trim() === viText.trim();
+          return `
+            <div class="para-block">
+              <div class="para-en">${highlightVocabInText(enText, vList)}</div>
+              ${(showViTrans && viText && !sameText) ? `<div class="para-vi"><strong>[VI]</strong> ${viText}</div>` : ''}
+            </div>
+          `;
+        }).join('');
+
+        bodyHtml = `
+          ${modeBar}
+          <div class="reading-grid">
+            <div class="passage-card">${parasHtml}</div>
+            <div class="vocab-inspector" id="vocabInspectorBox"></div>
+          </div>
+        `;
+      } else {
+        const synData = getActiveSynData();
+        const pairs = (synData.pairs || []).filter(p => p.questionPhrase || p.passagePhrase);
+        if (!activeSynUid && pairs.length > 0 && synSubMode === 'learn') {
+          activeSynUid = pairs[0].uid;
+        }
+        const curActivePair = pairs.find(p => p.uid === activeSynUid) || pairs[0];
+
+        const subBar = `
+          <div class="syn-subbar">
+            <div class="syn-sub-tabs">
+              <button class="syn-sub-btn lp-chip-inline ${synSubMode === 'learn' ? 'active' : ''}" onclick="setSynSubMode('learn')">${rIcon('reading', 13)} Xem bài đọc &amp; Đối chiếu Câu hỏi (2 cột)</button>
+              <button class="syn-sub-btn lp-chip-inline ${synSubMode === 'practice' ? 'active' : ''}" onclick="setSynSubMode('practice')">${rIcon('target', 13)} Luyện tập Tìm cụm đồng nghĩa</button>
+              <button class="syn-sub-btn lp-chip-inline ${synSubMode === 'table' ? 'active' : ''}" onclick="setSynSubMode('table')">${rIcon('list', 13)} Bảng Tổng hợp Paraphrase (${pairs.length} cặp)</button>
+            </div>
+            <span class="lp-chip-inline" style="font-size:12px;color:var(--muted);font-weight:600;">${rIcon('lightbulb', 13)} Bấm vào cụm từ tô màu để đối chiếu 2 chiều</span>
+          </div>
+        `;
+
+        if (synSubMode === 'table') {
+          bodyHtml = `
+            ${modeBar}
+            ${subBar}
+            <div class="syn-table-wrap">
+              <table class="syn-table">
+                <thead>
+                  <tr>
+                    <th style="width:76px;">Câu</th>
+                    <th>Từ / Cụm từ trong Câu hỏi (Question)</th>
+                    <th>Từ / Cụm từ đồng/trái nghĩa trong Bài đọc (Passage)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${pairs.map(p => `
+                    <tr onclick="jumpToSynUid('${p.uid}')" title="Bấm để xem vị trí trong bài đọc 2 cột">
+                      <td><span class="paraitem-question" style="font-size:12px;padding:2px 7px;">Q${p.qNum || '?'}</span></td>
+                      <td style="font-weight:700;color:var(--hl-gold);">${p.questionPhrase || '—'}</td>
+                      <td style="font-weight:700;color:var(--hl-green);">${p.passagePhrase || '—'}</td>
+                    </tr>
+                  `).join('')}
+                </tbody>
+              </table>
+            </div>
+          `;
+        } else if (synSubMode === 'practice') {
+          if (synPracIdx >= pairs.length) synPracIdx = 0;
+          const curPair = pairs[synPracIdx];
+          const cacheKey = `${currentLesson.id}_${synPracIdx}`;
+          if (synPracCacheKey !== cacheKey && curPair) {
+            synPracCacheKey = cacheKey;
+            const others = pairs.filter(p => p.uid !== curPair.uid && p.passagePhrase && p.passagePhrase !== curPair.passagePhrase);
+            const distractors = [...others].sort(() => Math.random() - 0.5).slice(0, 3);
+            synPracOptions = [curPair, ...distractors].sort(() => Math.random() - 0.5);
+          }
+
+          bodyHtml = `
+            ${modeBar}
+            ${subBar}
+            <div class="syn-split-grid">
+              <div class="syn-col-card" id="synLeftCol">
+                <div class="syn-col-title">
+                  <span class="lp-chip-inline">${rIcon('reading', 14)} BÀI ĐỌC (CHỌN CỤM TỪ ĐỒNG NGHĨA)</span>
+                  <span>${pairs.length} vị trí</span>
+                </div>
+                ${synData.leftHtml || '<div style="padding:20px;color:var(--muted);">Đang tải nội dung bài đọc...</div>'}
+              </div>
+              <div class="syn-col-card" id="synRightCol">
+                <div class="syn-col-title">
+                  <span class="lp-chip-inline">${rIcon('target', 14)} LUYỆN TẬP PARAPHRASE (${synPracIdx + 1} / ${pairs.length})</span>
+                  <span style="color:var(--hl-gold);">Câu Q${curPair ? curPair.qNum : '?'}</span>
+                </div>
+                ${curPair ? `
+                  <div style="padding:14px 16px;background:var(--box-sub);border:1px solid var(--border);border-radius:12px;margin-bottom:14px;">
+                    <div style="font-size:12px;color:var(--muted);margin-bottom:6px;">Tìm cụm từ trong <strong>Bài đọc bên trái</strong> đồng nghĩa / paraphrase với cụm từ sau trong <strong>Câu hỏi Q${curPair.qNum}</strong>:</div>
+                    <div style="font-size:20px;font-weight:800;color:var(--hl-gold);">"${curPair.questionPhrase}"</div>
+                  </div>
+                  <div style="font-size:12.5px;font-weight:700;color:var(--muted);margin-bottom:8px;">Cách 1: Bấm trực tiếp vào cụm từ tô màu trong Bài đọc bên trái.<br>Cách 2: Chọn nhanh 1 trong 4 cụm từ trích từ bài đọc dưới đây:</div>
+                  <div>
+                    ${synPracOptions.map(opt => `
+                      <button class="syn-opt-btn" onclick="checkSynChoice(this, '${opt.uid}')">
+                        ${opt.passagePhrase} <span class="paraitem-question">Q${opt.qNum}</span>
+                      </button>
+                    `).join('')}
+                  </div>
+                  <div id="synPracFeedbackBox" style="min-height:24px;font-size:13.5px;font-weight:700;margin:10px 0;color:${synPracIsCorrect ? '#34d399' : '#f87171'};">${synPracFeedback}</div>
+                  <div style="display:flex;justify-content:space-between;gap:8px;margin-top:12px;">
+                    <button class="btn" onclick="stepSynPractice(-1)">← Câu trước</button>
+                    <button class="btn lp-chip-inline" onclick="activeSynUid='${curPair.uid}';synPracFeedback='Đáp án đúng: \x22' + '${(curPair.passagePhrase || '').replace(/'/g, "\\'")}' + '\x22';synPracIsCorrect=true;renderMain();setTimeout(()=>scrollSynUidIntoView('${curPair.uid}','left'),60);">${rIcon('lightbulb', 13)} Hiện vị trí đáp án</button>
+                    <button class="btn btn-primary" onclick="stepSynPractice(1)">Câu tiếp →</button>
+                  </div>
+                ` : '<div style="padding:20px;color:var(--muted);">Không có dữ liệu câu hỏi.</div>'}
+              </div>
+            </div>
+          `;
+        } else {
+          bodyHtml = `
+            ${modeBar}
+            ${subBar}
+            <div class="syn-pair-banner" id="synActivePairBanner">
+              ${curActivePair ? `
+                <span class="lp-chip-inline">${rIcon('refresh', 14)} <strong>Câu Q${curActivePair.qNum}:</strong> Trong câu hỏi <strong style="color:var(--hl-gold);">"${curActivePair.questionPhrase}"</strong> ↔ Trong bài đọc <strong style="color:var(--hl-green);">"${curActivePair.passagePhrase}"</strong></span>
+              ` : `<span class="lp-chip-inline">${rIcon('lightbulb', 14)} Bấm vào bất kỳ cụm từ Q1, Q2... nào ở bài đọc hoặc câu hỏi để đối chiếu</span>`}
+            </div>
+            <div class="syn-split-grid">
+              <div class="syn-col-card" id="synLeftCol">
+                <div class="syn-col-title">
+                  <span class="lp-chip-inline">${rIcon('reading', 14)} BÀI ĐỌC IELTS READING (CỤM TỪ ĐỒNG NGHĨA)</span>
+                  <span>${pairs.length} cặp</span>
+                </div>
+                ${synData.leftHtml || '<div style="padding:20px;color:var(--muted);">Đang tải nội dung bài đọc...</div>'}
+              </div>
+              <div class="syn-col-card" id="synRightCol">
+                <div class="syn-col-title">
+                  <span class="lp-chip-inline">${rIcon('quiz', 14)} CÂU HỎI ĐỀ THI &amp; ĐÁP ÁN (PARAPHRASE)</span>
+                  <span>Bấm vào từ để đối chiếu</span>
+                </div>
+                ${synData.rightHtml || '<div style="padding:20px;color:var(--muted);">Đang tải danh sách câu hỏi...</div>'}
+              </div>
+            </div>
+          `;
+        }
+      }
+      if (currentLesson.unitId === 'u_2' && window.S4PracticeZone && window.S4PracticeZone.findExplainLessonsForReading) {
+        const u2Explains = window.S4PracticeZone.findExplainLessonsForReading(currentLesson, ALL_LESSONS);
+        if (u2Explains.length > 0) {
+          bodyHtml += `
+            <div id="u2RelatedExplainsBox" style="margin-top:16px;padding:14px 16px;border-radius:12px;border:1px solid var(--border);background:var(--card);">
+              <div class="lp-chip-inline" style="font-size:13px;font-weight:800;color:var(--hl-cyan);margin-bottom:8px;">${rIcon('tedtalks', 15)} Video Chữa Đề Chi Tiết của bài thi này (${u2Explains.length} video):</div>
+              <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                ${u2Explains.map(ex => `
+                  <button class="btn lp-chip-inline" style="background:rgba(56,189,248,0.12);border-color:rgba(56,189,248,0.35);color:var(--vi-text);" onclick="selectLesson('${ex.id}')">
+                    ${rIcon('play', 13)} ${ex.title}
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+          `;
+        }
+      }
+    } else {
+      bodyHtml = '<div id="s4VocabMount"></div>';
+    }
+  }
+
+  const navPool = getReadingUnitPool();
+  const navIdx = navPool.findIndex(x => x.id === currentLesson.id);
+  const prevLessonObj = navIdx > 0 ? navPool[navIdx - 1] : null;
+  const nextLessonObj = (navIdx >= 0 && navIdx + 1 < navPool.length) ? navPool[navIdx + 1] : null;
+  const escNavTitle = (t) => cleanReadTitle(t).replace(/"/g, '&quot;');
+  const prevBtnAttrs = prevLessonObj
+    ? `title="Bài trước: ${escNavTitle(prevLessonObj.title)}" onclick="stepReadingLesson(-1)"`
+    : 'disabled title="Đã ở bài đầu tiên"';
+  const nextBtnAttrs = nextLessonObj
+    ? `title="Bài tiếp theo: ${escNavTitle(nextLessonObj.title)}" onclick="stepReadingLesson(1)"`
+    : 'disabled title="Đã ở bài cuối cùng"';
+
+  container.innerHTML = `
+    <div class="lesson-header">
+      <div>
+        <div class="lesson-unit-tag">${currentLesson.group || currentLesson.unitName}</div>
+        <h1 class="lesson-title">${formatReadTitleHtml(currentLesson.title, 18)}</h1>
+      </div>
+      <div class="lesson-actions" style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <span class="s4-lesson-nav-group">
+          <button type="button" class="btn mini-btn" id="btnPrevReadLesson" ${prevBtnAttrs}>← Bài trước</button>
+          <button type="button" class="btn mini-btn" id="btnNextReadLesson" ${nextBtnAttrs}>Bài tiếp →</button>
+        </span>
+        <button class="btn btn-done lp-chip-inline ${isDone ? 'completed' : ''}" onclick="toggleDoneCurrent()">
+          ${isDone ? `${rIcon('check', 14)} Đã hoàn thành` : 'Đánh dấu hoàn thành'}
+        </button>
+      </div>
+    </div>
+    ${bodyHtml}
+    <div class="s4-lesson-footer-nav">
+      <button type="button" class="btn mini-btn" ${prevBtnAttrs}>← Bài trước</button>
+      <span class="s4-lesson-footer-pos">${navIdx >= 0 ? `Bài ${navIdx + 1}/${navPool.length}` : ''}</span>
+      <button type="button" class="btn btn-primary" ${nextBtnAttrs}>Bài tiếp theo →</button>
+    </div>
+  `;
+
+  if (pType === 'reading_vocab' && currentMode === 'passage') {
+    renderInspectorOnly();
+  } else if (pType === 'reading_vocab' && currentMode === 'practice_test' && window.S4PracticeZone) {
+    ensureSynonymsLoaded(() => {
+      window.S4PracticeZone.mountReadingDomEvents(currentLesson, ALL_LESSONS);
+    });
+    window.S4PracticeZone.mountReadingDomEvents(currentLesson, ALL_LESSONS);
+  } else if (pType === 'reading_vocab' && currentMode === 'synonyms') {
+    ensureSynonymsLoaded(() => {
+      bindSynColumnClicks();
+    });
+    bindSynColumnClicks();
+  } else if (pType !== 'video' && currentLesson.problem && window.S4VocabEngine) {
+    const modeMap = { smart_learn: 'smart', srs_review: 'flashcard', flashcards: 'list', matching: 'match', spelling: 'cloze' };
+    const m = (pType === 'topic_flashcards' && currentMode === 'smart_learn')
+      ? null
+      : (modeMap[currentMode] || (['smart','flashcard','quiz','listen','match','cloze','list'].includes(currentMode) ? currentMode : 'smart'));
+    window.S4VocabEngine.mount('s4VocabMount', currentLesson.id, getActiveVocabList(), cleanReadTitle(currentLesson.title), m);
+  }
+  try {
+    saveCacheSafe('s4_read_last_rendered_html', container.innerHTML, 120000);
+  } catch(e) {}
+  if (window.applyThemeState) window.applyThemeState();
+}
+
+// Init: Restore instant cache or open default lesson
+updateTopProgress();
+const urlParams = new URLSearchParams(window.location.search);
+const reqId = (urlParams.get('id') || '').trim();
+const reqUnit = (urlParams.get('unit') || '').trim();
+const reqPz = urlParams.get('pz') === '1' || urlParams.get('mode') === 'pz';
+const lastId = localStorage.getItem(LAST_KEY);
+const defaultLesson = ALL_LESSONS.find(x => x.unitId === 'u_3') || ALL_LESSONS[0];
+const initialLesson = (reqId && ALL_LESSONS.find(x => x.id === reqId))
+  || (reqUnit && ALL_LESSONS.find(x => x.unitId === reqUnit))
+  || ALL_LESSONS.find(x => x.id === lastId)
+  || defaultLesson;
+
+let cachedLesson = null;
+try {
+  cachedLesson = JSON.parse(localStorage.getItem('s4_read_last_lesson_cache') || 'null');
+} catch(e) {}
+
+if (reqPz || reqId.startsWith('read_pz_')) {
+  // The CBT script is added after this module; wait before opening the hub or a direct test.
+  document.addEventListener('DOMContentLoaded', () => {
+    if (reqId.startsWith('read_pz_')) window.s4PzOpenReadingLobby(reqId, true);
+    else openReadingPracticeZone();
+  }, { once: true });
+} else if (cachedLesson && initialLesson && cachedLesson.id === initialLesson.id) {
+  currentLesson = cachedLesson;
+  syncActiveUnitUI(currentLesson);
+  if (currentLesson.problem && currentLesson.problem.pType === 'topic_flashcards') {
+    currentMode = 'smart_learn';
+  } else if (currentLesson.problem && currentLesson.problem.pType === 'reading_vocab') {
+    currentMode = 'passage';
+  } else {
+    currentMode = 'video';
+  }
+  renderSidebar();
+  renderMain();
+  scrollActiveLessonIntoView(false);
+  ensureChunkLoaded(currentLesson.unitId, function() {
+    const fresh = ALL_LESSONS.find(x => x.id === currentLesson.id);
+    if (fresh) {
+      const needReRender = !currentLesson.problem;
+      currentLesson = fresh;
+      if (needReRender) renderMain();
+    }
+    renderSidebar();
+    scrollActiveLessonIntoView(false);
+  });
+} else if (initialLesson) {
+  selectLesson(initialLesson.id);
+}
+
+</script>
+  <script src="../../assets/s4-practice-zone.js?v=67"></script>
+  <script src="../../auth.js?v=39"></script>
+  <script src="../../assets/ghibli/ghibli-theme.js?v=27"></script>
+
+  <!-- MODAL LỊCH SỬ BÀI THI READING TRÊN TOPBAR -->
+  <div class="w-modal-backdrop" id="readingHistoryModal" style="display:none;" onclick="if(event.target===this)window.S4PracticeZone.closeReadingHistoryModal()">
+    <div class="w-history-modal-box">
+      <div class="w-history-modal-head">
+        <div class="w-history-modal-title-wrap">
+          <span class="lp-chip-inline w-history-modal-ico" style="color:var(--primary);"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg></span>
+          <div style="min-width:0;flex:1;">
+            <h3 style="margin:0;font-size:16px;font-weight:800;color:var(--text);">Lịch Sử Làm Bài IELTS Reading</h3>
+            <p style="margin:2px 0 0;font-size:12px;color:var(--muted);">Danh sách các đề thi thử Reading bạn đã nộp và chấm điểm</p>
+          </div>
+        </div>
+        <button type="button" class="lp-chip-inline w-history-modal-close" style="background:none;border:none;cursor:pointer;color:var(--muted);padding:6px;" aria-label="Đóng" onclick="window.S4PracticeZone.closeReadingHistoryModal()"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+      </div>
+
+      <div class="w-history-filter-bar">
+        <button type="button" class="w-filter-pill r-filter-pill active" id="rFilter_all" onclick="window.S4PracticeZone.filterReadingHistoryModal('all')">Tất cả đề</button>
+        <button type="button" class="w-filter-pill r-filter-pill lp-chip-inline" id="rFilter_high" onclick="window.S4PracticeZone.filterReadingHistoryModal('high')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg> Band 7.0+ (Mục tiêu cao)</button>
+        <button type="button" class="w-filter-pill r-filter-pill lp-chip-inline" id="rFilter_low" onclick="window.S4PracticeZone.filterReadingHistoryModal('low')"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg> Dưới Band 7.0 (Cần ôn lại)</button>
+      </div>
+
+      <div class="w-history-list modal-scroll" id="readingModalHistoryList">
+        <!-- Render động từ s4-practice-zone.js -->
+      </div>
+    </div>
+  </div>
+
+<script src="../../assets/s4-offline.js"></script>
+</body>
+</html>
