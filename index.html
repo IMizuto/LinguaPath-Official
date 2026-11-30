@@ -687,6 +687,9 @@
           </div>
         </a>
       </div>
+
+      <!-- ADAPTIVE AI STUDY COACH: VÒNG LẶP READ -> HARVEST -> ACTIVE PRODUCTION -->
+      <div id="lpHomeAiCoachHost"></div>
     </div>
 
     <!-- =====================================================================
@@ -1517,6 +1520,13 @@
   </script>
   <script src="assets/s4-global-search.js?v=5"></script>
   <script src="assets/s4-offline.js"></script>
+  <script src="assets/lp-ai-verifier.js?v=1"></script>
+  <script src="assets/lp-ai-coach.js?v=1"></script>
+  <script>
+    if (window.LPAICoach && typeof window.LPAICoach.mountCoachWidget === "function") {
+      window.LPAICoach.mountCoachWidget("lpHomeAiCoachHost", { libraryHref: "library/index.html" });
+    }
+  </script>
   <script src="auth.js?v=39"></script>
   <script src="assets/ghibli/ghibli-theme.js?v=27"></script>
 </body>
