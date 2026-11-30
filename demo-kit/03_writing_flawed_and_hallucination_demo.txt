@@ -1,0 +1,29 @@
+================================================================================
+PHẦN 1 — BÀI LUẬN IELTS TASK 2 MẪU (86 TỪ, CỐ TÌNH CÀI LỖI NGỮ PHÁP & THIẾU TỪ)
+Dùng để dán vào IELTS Writing -> Bấm Nộp bài -> Kiểm chứng:
+  (1) Tầng 1 chấm 0ms không cần API key
+  (2) Band Sanity Guard khóa trần điểm bài ngắn (86/250 từ -> TR tối đa 4.0)
+  (3) 100% trích dẫn lỗi khớp nguyên văn bài viết
+================================================================================
+
+Nowadays, many people is worried about artificial intelligence because it is a very important topic in modern education.
+
+Firstly, educators often discuss about how digital tools can to support personalised learning. Although technology offers substantial benefits, but excessive screen time can harm concentration.
+
+Secondly, there have many practical ways for universities to allocate resources effectively. Students should rely on verified academic sources instead of memorizing a lot of unverified facts.
+
+In conclusion, while automation poses significant challenges, balanced governance can ensure sustainable progress for future generations.
+
+
+================================================================================
+PHẦN 2 — NHẬN XÉT AI GIẢ LẬP CÓ CÀI ẢO GIÁC (HALLUCINATION AUDIT DEMO)
+Sau khi nộp bài ở Phần 1, copy đoạn dưới dán vào ô "Chỉnh sửa & Nâng cấp câu văn"
+và bấm nút "Soi Ảo Giác Nhận Xét Đã Dán":
+  - Câu 1 & 2: Khớp nguyên văn bài làm -> Huy hiệu XANH (✓ Trích dẫn xác thực)
+  - Câu 3: AI tự bịa hoàn toàn không có trong bài -> Huy hiệu ĐỎ (⚠ Cảnh báo trích dẫn lệch)
+================================================================================
+
+Overall: 7.5 | TR: 7.5 | CC: 7.5 | LR: 7.5 | GRA: 7.0
+• 'many people is worried' → 'many people are worried' (Lỗi hòa hợp chủ vị với danh từ số nhiều people)
+• 'discuss about' → 'discuss' (Ngoại động từ discuss không đi với giới từ about)
+• 'governments must completely abolish public railways by 2030' → 'governments should modernize transit' (Trích dẫn ảo giác do AI tự bịa — không tồn tại trong bài viết!)

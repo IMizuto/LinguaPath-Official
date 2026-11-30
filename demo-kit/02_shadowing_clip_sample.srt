@@ -1,0 +1,14 @@
+1
+00:00:00,000 --> 00:00:04,000
+Sustainable cities must allocate resources wisely to mitigate climate risks.
+可持续城市必须合理分配资源，以减轻气候风险。
+
+2
+00:00:04,000 --> 00:00:08,000
+Active production turns newly harvested vocabulary into durable long-term memory.
+主动输出能够把刚收集的新词汇转化为牢固的长期记忆。
+
+3
+00:00:08,000 --> 00:00:12,000
+Every AI correction in LinguaPath is verified verbatim against your own writing.
+LinguaPath 中的每一条 AI 纠错都会与你的原文逐字核验。

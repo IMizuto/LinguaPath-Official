@@ -1,0 +1,14 @@
+Title: Sustainable Cities & Responsible AI in Higher Education (OER Bilingual Demo)
+Author: LinguaPath Open Academic Team (CC BY 4.0)
+
+Chapter 1: Urban Resilience and Climate Mitigation
+
+In contemporary cities, policymakers must allocate substantial funding toward sustainable public infrastructure in order to mitigate the adverse effects of rapid urbanisation. Expanding green corridors, energy-efficient transit networks, and permeable pavements strengthens long-term urban resilience against extreme weather events.
+
+在现代城市中，政策制定者必须合理分配资金，大力建设可持续的公共交通和绿色基础设施，以减轻快速城市化带来的不利影响。通过扩大城市绿地和提高能源利用效率，社区能够更从容地应对极端气候挑战。
+
+Chapter 2: Responsible AI for Active Language Learning
+
+While artificial intelligence can accelerate feedback for university learners, unverified chatbot outputs frequently introduce hallucinated corrections or inflated band scores. Therefore, combining deterministic linguistic verification with contextual spaced repetition helps students transition from passive reading to active production with measurable transparency.
+
+虽然人工智能能够加快大学生获得学习反馈的速度，但未经核验的模型输出常常会出现虚构引用或虚高评分。因此，将确定性语言核验层与情境间隔重复（SRS）相结合，能够帮助学习者从被动阅读高效地迈向主动表达，并持续提升学习效率。
