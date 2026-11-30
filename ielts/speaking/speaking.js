@@ -4181,10 +4181,15 @@
       ? '<div style="font-size:12px;color:var(--lg-amber);background:var(--lg-amber-soft);border:1px solid rgba(245,158,11,0.28);padding:7px 10px;border-radius:8px;"><b>Giới hạn theo bằng chứng:</b> ' + escHtml(evidenceReasons.join(' • ')) + '</div>'
       : '';
 
+    var verifierStripHtml = (!grade.notRated && global.LPAIVerifier && grade.verification)
+      ? global.LPAIVerifier.renderVerificationStripHtml(grade.verification, grade.verifierMetrics || grade.metrics, { skill: 'speaking' })
+      : '';
+
     var upgradesHtml = (grade.vocabUpgrades || []).length
       ? '<div class="sp-autograde-box"><strong>Nâng cấp Từ vựng (Band 7.0–8.5)</strong><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">'
         + grade.vocabUpgrades.map(function (v) {
-          return '<div class="sp-upgrade-row"><div><span style="color:var(--lg-ink-muted);">' + escHtml(v.from || 'Gợi ý') + '</span> → <b style="color:var(--lg-green);">' + escHtml(v.upgrade) + '</b></div>'
+          var badgeHtml = (global.LPAIVerifier && typeof v.verified === 'boolean') ? global.LPAIVerifier.renderQuoteBadgeHtml(v) : '';
+          return '<div class="sp-upgrade-row' + (v.verified === false ? ' lp-v-item is-flagged' : '') + '"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap;"><div><span style="color:var(--lg-ink-muted);">' + escHtml(v.from || 'Gợi ý') + '</span> → <b style="color:var(--lg-green);">' + escHtml(v.upgrade) + '</b></div>' + badgeHtml + '</div>'
             + (v.meaningVi ? '<div style="font-size:11.5px;color:var(--lg-ink-muted);">' + escHtml(v.meaningVi) + '</div>' : '')
             + '</div>';
         }).join('')
@@ -4194,7 +4199,8 @@
     var grammarHtml = (grade.grammarFixes || []).length
       ? '<div class="sp-autograde-box"><strong>Sửa &amp; Nâng cấp Ngữ pháp</strong><div style="display:flex;flex-direction:column;gap:6px;margin-top:6px;">'
         + grade.grammarFixes.map(function (g) {
-          return '<div class="sp-upgrade-row"><div><span style="color:var(--lg-rose);">' + escHtml(g.original) + '</span> → <b style="color:var(--lg-green);">' + escHtml(g.corrected) + '</b></div>'
+          var badgeHtml = (global.LPAIVerifier && typeof g.verified === 'boolean') ? global.LPAIVerifier.renderQuoteBadgeHtml(g) : '';
+          return '<div class="sp-upgrade-row' + (g.verified === false ? ' lp-v-item is-flagged' : '') + '"><div style="display:flex;align-items:flex-start;justify-content:space-between;gap:6px;flex-wrap:wrap;"><div><span style="color:var(--lg-rose);">' + escHtml(g.original) + '</span> → <b style="color:var(--lg-green);">' + escHtml(g.corrected) + '</b></div>' + badgeHtml + '</div>'
             + (g.noteVi ? '<div style="font-size:11.5px;color:var(--lg-ink-muted);">' + escHtml(g.noteVi) + '</div>' : '')
             + '</div>';
         }).join('')
@@ -4234,6 +4240,7 @@
       + '  </div>'
       + quickKeyRow
       + '  <div class="sp-tip-callout" style="margin:0;"><b>Nhận xét tổng quan:</b> ' + escHtml(grade.summaryVi || '') + '</div>'
+      + verifierStripHtml
       + evidenceBarHtml
       + '  <div class="sp-autograde-criteria">'
       + '    <div class="sp-autograde-crit-item"><b>FC (' + fmtCrit('fc') + '):</b> ' + escHtml(cf.fc || '') + '</div>'
@@ -4523,8 +4530,9 @@
   global._spRunStudioAiGrade = function () {
     if (!activeLesson || studioState.gradingBusy) return;
     var apiKey = getStoredGeminiKey();
-    if (!apiKey) {
-      showToast('Hãy dán Gemini API Key cá nhân (Free Tier) vào ô trên để chấm bằng ' + getActiveAiModelLabel() + '.', 'warn', 4200);
+    var proxyCfg = (global.LPAIVerifier && typeof global.LPAIVerifier.getConfig === 'function') ? global.LPAIVerifier.getConfig() : { proxyUrl: '' };
+    if (!apiKey && !(proxyCfg && proxyCfg.proxyUrl)) {
+      showToast('Hãy dán Gemini API Key cá nhân (Free Tier) hoặc cấu hình Judge Proxy để chấm bằng ' + getActiveAiModelLabel() + '.', 'warn', 4200);
       return;
     }
     var targetLessonId = activeLesson.id;
@@ -6747,6 +6755,18 @@
         ? ('Đã phân tích trực tiếp sóng âm qua Wasm DSP: Cao độ TB ~' + (ac.pitchMeanHz || 0) + ' Hz (±' + (ac.pitchStdSemitones || 0) + ' ST), độ liền mạch ' + Math.round((ac.articulationRatio || 0) * 100) + '%, ' + (ac.pauseCount || 0) + ' nhịp nghỉ, SNR ' + (ac.snrDb || 0) + ' dB.')
         : '';
 
+      var offlineVerify = (global.LPAIVerifier && typeof global.LPAIVerifier.verifyLlmRubricResponse === 'function')
+        ? global.LPAIVerifier.verifyLlmRubricResponse({
+          scores: { fc: fcScore, lr: lrScore, gra: graScore, pr: prScore },
+          vocabUpgrades: vocabUpgrades,
+          grammarFixes: grammarFixes
+        }, transcript, {
+          skill: 'speaking',
+          evidence: evidence,
+          rawScores: { fc: fcScore, lr: lrScore, gra: graScore, pr: prScore }
+        })
+        : null;
+
       return {
         source: 'offline',
         model: 'offline-rubric-v2',
@@ -6755,6 +6775,8 @@
         acoustic: ac,
         notRated: false,
         metrics: metrics,
+        verifierMetrics: offlineVerify ? offlineVerify.metrics : null,
+        verification: offlineVerify ? offlineVerify.verification : null,
         evidence: evidence,
         scores: { fc: fcScore, lr: lrScore, gra: graScore, pr: prScore },
         overallBand: overallBand,
@@ -6767,8 +6789,8 @@
         },
         strengths: strengths.slice(0, 3),
         improvements: improvements.slice(0, 4),
-        vocabUpgrades: vocabUpgrades,
-        grammarFixes: grammarFixes,
+        vocabUpgrades: offlineVerify ? offlineVerify.vocabUpgrades : vocabUpgrades,
+        grammarFixes: offlineVerify ? offlineVerify.grammarFixes : grammarFixes,
         prEstimatedNote: prNote,
         gradedAt: Date.now()
       };
@@ -6791,12 +6813,13 @@
       var offS = offlineResult.scores;
       var evCaps = (offlineResult.evidence && offlineResult.evidence.caps) || { fc: 9, lr: 9, gra: 9, pr: 9 };
       var hasAudio = Boolean(o.hasRealAudio);
-      var aiCapped = applyCaps({
+      var rawLlmScores = {
         fc: clampIeltsBand(s.fc, offS.fc),
         lr: clampIeltsBand(s.lr, offS.lr),
         gra: clampIeltsBand(s.gra, offS.gra),
         pr: clampIeltsBand(s.pr, offS.pr)
-      }, evCaps, hasAudio);
+      };
+      var aiCapped = applyCaps(rawLlmScores, evCaps, hasAudio);
       var fc = aiCapped.fc;
       var lr = aiCapped.lr;
       var gra = aiCapped.gra;
@@ -6825,6 +6848,18 @@
         })
         : offlineResult.grammarFixes;
 
+      var aiVerify = (global.LPAIVerifier && typeof global.LPAIVerifier.verifyLlmRubricResponse === 'function' && o.sourceTranscript)
+        ? global.LPAIVerifier.verifyLlmRubricResponse({
+          scores: { fc: fc, lr: lr, gra: gra, pr: pr },
+          vocabUpgrades: vocabUpgrades,
+          grammarFixes: grammarFixes
+        }, o.sourceTranscript, {
+          skill: 'speaking',
+          evidence: offlineResult.evidence,
+          rawScores: rawLlmScores
+        })
+        : null;
+
       var usedModel = PzAiExaminer.normalizeModel(parsed.model || o.model || (prefs && prefs.pzGeminiModel) || 'gemini-3.5-flash-lite');
       return {
         source: 'gemini',
@@ -6833,6 +6868,8 @@
         hasRealAudio: hasAudio,
         notRated: false,
         metrics: offlineResult.metrics,
+        verifierMetrics: aiVerify ? aiVerify.metrics : offlineResult.verifierMetrics,
+        verification: aiVerify ? aiVerify.verification : offlineResult.verification,
         evidence: offlineResult.evidence,
         scores: { fc: fc, lr: lr, gra: gra, pr: pr },
         overallBand: overallBand,
@@ -6845,8 +6882,8 @@
         },
         strengths: sanitizeStringArray(parsed.strengths, 3, offlineResult.strengths),
         improvements: sanitizeStringArray(parsed.improvements, 4, offlineResult.improvements),
-        vocabUpgrades: vocabUpgrades,
-        grammarFixes: grammarFixes,
+        vocabUpgrades: aiVerify ? aiVerify.vocabUpgrades : vocabUpgrades,
+        grammarFixes: aiVerify ? aiVerify.grammarFixes : grammarFixes,
         prEstimatedNote: hasAudio
           ? ('AI đánh giá Phát âm từ một mẫu thu: ' + (o.audioSampleLabel || 'bài nói này') + '.')
           : offlineResult.prEstimatedNote,
@@ -6873,9 +6910,12 @@
       var o = opts || {};
       var offlineResult = evaluateOffline(payload);
       var apiKey = String(o.apiKey || '').trim();
-      if (!offlineResult.hasTranscript || !apiKey || typeof fetch !== 'function') {
+      var proxyCfg = (global.LPAIVerifier && typeof global.LPAIVerifier.getConfig === 'function') ? global.LPAIVerifier.getConfig() : { proxyUrl: '' };
+      var hasProxy = Boolean(proxyCfg && proxyCfg.proxyUrl);
+      if (!offlineResult.hasTranscript || (!apiKey && !hasProxy) || typeof fetch !== 'function') {
         return Promise.resolve(offlineResult);
       }
+      var combinedTranscript = buildCombinedExamTranscript(payload);
 
       var p = payload || {};
       var model = PzAiExaminer.normalizeModel(o.model);
@@ -6902,6 +6942,7 @@
           'You are a Senior Certified IELTS Speaking Examiner grading a candidate fairly and strictly against the official IELTS public band descriptors (FC, LR, GRA, PR) on the full 1.0–9.0 scale in 0.5 steps.',
           'Calibration: Band 9 = fully fluent, precise, natural; Band 7 = speaks at length without noticeable effort, flexible vocabulary, frequent error-free complex sentences; Band 5 = keeps going but with repetition/self-correction, limited vocabulary, basic sentence forms; Band 4 = cannot respond without noticeable pauses, simple sentences, frequent errors; Band 3 = long pauses, very limited language, little communication; Band 2 = only isolated words; Band 1 = no rateable language.',
           'Evidence rules: grade ONLY what was actually spoken. Questions marked [NO ANSWER] count as unanswered and must lower FC (and overall). Very short or undeveloped answers cannot earn more than the evidenceCap provided. Never exceed evidenceCap. Do NOT penalize missing capitalization/punctuation artifacts from speech-to-text.',
+          'CRITICAL ANTI-HALLUCINATION RULE: Every grammarFixes[].original and vocabUpgrades[].from MUST be copied VERBATIM from the candidate answers above (unless clearly prefixed with "(Chưa dùng trong bài)"). Never fabricate quotes.',
           prInstruction,
           'Respond in strict JSON with exact keys:',
           '{"scores":{"fc":6.5,"lr":6.5,"gra":6.5,"pr":6.5},"summaryVi":"2-3 concise Vietnamese sentences","criteriaFeedback":{"fc":"Vietnamese feedback","lr":"Vietnamese feedback","gra":"Vietnamese feedback","pr":"Vietnamese feedback"},"strengths":["..."],"improvements":["..."],"vocabUpgrades":[{"from":"...","upgrade":"...","meaningVi":"..."}],"grammarFixes":[{"original":"...","corrected":"...","noteVi":"..."}],"prEstimatedNote":"..."}'
@@ -6928,18 +6969,36 @@
           responses: turnsCompact
         });
 
-        return PzAiExaminer.callGeminiJson({
-          apiKey: apiKey,
-          model: model,
-          systemPrompt: systemPrompt,
-          userPrompt: userPrompt,
-          extraParts: hasRealAudio ? [audioPart] : null,
-          thinkingLevel: 'medium',
-          maxOutputTokens: 4096,
-          temperature: 0.35,
-          timeoutMs: o.timeoutMs || 30000
-        }).then(function (rawText) {
-          return parseGeminiGrade(rawText, offlineResult, { hasRealAudio: hasRealAudio, model: model, audioSampleLabel: p.audioSampleLabel });
+        var callPromise = (!apiKey && hasProxy && global.LPAIVerifier)
+          ? global.LPAIVerifier.callLlmJson({
+            proxyUrl: proxyCfg.proxyUrl,
+            judgePasskey: proxyCfg.judgePasskey,
+            model: model,
+            systemPrompt: systemPrompt,
+            userPrompt: userPrompt,
+            maxOutputTokens: 3072,
+            temperature: 0.3,
+            timeoutMs: o.timeoutMs || 30000
+          }).then(function (r) { return r.rawText; })
+          : PzAiExaminer.callGeminiJson({
+            apiKey: apiKey,
+            model: model,
+            systemPrompt: systemPrompt,
+            userPrompt: userPrompt,
+            extraParts: hasRealAudio ? [audioPart] : null,
+            thinkingLevel: 'medium',
+            maxOutputTokens: 4096,
+            temperature: 0.35,
+            timeoutMs: o.timeoutMs || 30000
+          });
+
+        return callPromise.then(function (rawText) {
+          return parseGeminiGrade(rawText, offlineResult, {
+            hasRealAudio: hasRealAudio,
+            model: model,
+            audioSampleLabel: p.audioSampleLabel,
+            sourceTranscript: combinedTranscript
+          });
         });
       }).catch(function (err) {
         return Object.assign({}, offlineResult, {
