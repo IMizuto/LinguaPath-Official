@@ -1244,6 +1244,7 @@
       ? "hsk"
       : (bookCourse === "toeic" ? "toeic" : "ielts");
 
+    const t0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now();
     dict.open(word, {
       source: "library",
       lang: lang,
@@ -1254,6 +1255,10 @@
       chapterIdx: activeChapterIdx,
       contextSentence: contextSentence
     });
+    if (window.LPImpactTelemetry && typeof window.LPImpactTelemetry.recordLookup === "function") {
+      const elapsed = ((typeof performance !== "undefined" && performance.now) ? performance.now() : Date.now()) - t0;
+      window.LPImpactTelemetry.recordLookup(elapsed, lang);
+    }
   }
 
   // Single-Tap Handler on Full-Screen Reading Surface
