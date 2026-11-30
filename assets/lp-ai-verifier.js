@@ -25,6 +25,7 @@
   };
 
   var DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash-lite';
+  var DEFAULT_PROXY_URL = 'https://linguapath-ai-proxy.hoangtheanh398.workers.dev';
 
   // Curated Academic Word List (AWL) & Band 7.0-9.0 IELTS academic stems (open linguistic inventory)
   var AWL_WORDS = new Set([
@@ -1059,11 +1060,12 @@
 
   // Config helpers (safe in both Browser & Node)
   function getConfig() {
-    var cfg = { apiKey: '', proxyUrl: '', judgePasskey: '', model: DEFAULT_GEMINI_MODEL };
+    var cfg = { apiKey: '', proxyUrl: DEFAULT_PROXY_URL, judgePasskey: '', model: DEFAULT_GEMINI_MODEL };
     try {
       if (typeof localStorage !== 'undefined') {
         cfg.apiKey = String(localStorage.getItem(STORAGE_KEYS.apiKey) || '').trim();
-        cfg.proxyUrl = String(localStorage.getItem(STORAGE_KEYS.proxyUrl) || '').trim();
+        var storedProxy = localStorage.getItem(STORAGE_KEYS.proxyUrl);
+        cfg.proxyUrl = storedProxy !== null ? String(storedProxy).trim() : DEFAULT_PROXY_URL;
         cfg.judgePasskey = String(localStorage.getItem(STORAGE_KEYS.judgePasskey) || '').trim();
         cfg.model = String(localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_GEMINI_MODEL).trim() || DEFAULT_GEMINI_MODEL;
       }
