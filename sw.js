@@ -1,10 +1,18 @@
-const CACHE_NAME = "linguapath-cache-v142";
+const CACHE_NAME = "linguapath-cache-v144";
 const OFFLINE_CACHE = "linguapath-offline-packs-v1";
 const WHISPER_CACHE = "lp-whisper-runtime-v1";
 const CORE_ASSETS = [
   "./index.html",
   "./assets/s4-ui.css",
   "./assets/s4-ui.js",
+  "./assets/s4-word-dict.js",
+  "./assets/s4-word-roots-data.js",
+  "./assets/lp-vocab-collector.js",
+  "./assets/lp-library-db.js",
+  "./assets/lp-library-parsers.js",
+  "./library/index.html",
+  "./library/library.css",
+  "./library/library.js",
   "./assets/s4-search-engine.js",
   "./assets/s4-global-search.js",
   "./assets/s4-lesson-search-data.js",
@@ -41,12 +49,10 @@ const CORE_ASSETS = [
   "./ielts/writing/writing.css",
   "./ielts/writing/writing_parser.js",
   "./ielts/writing/writing.js",
-  "./ielts/writing/data/writing_manifest.js",
   "./ielts/speaking/index.html",
   "./ielts/speaking/speaking.css",
   "./ielts/speaking/speaking_parser.js",
   "./ielts/speaking/speaking.js",
-  "./tedtalks/index.html",
   "./hsk/index.html",
   "./hsk/roadmap/index.html",
   "./hsk/roadmap/roadmap_data.js",
@@ -55,7 +61,6 @@ const CORE_ASSETS = [
   "./hsk/hanzi-writer.min.js",
   "./hsk/lessons/index.html",
   "./hsk/writing/radicals_214_data.js",
-  "./ielts/reading/data/reading_practice_catalog.js",
   "./hsk/vocab/index.html",
   "./hsk/vocab/vocab_hsk3_modern.js",
   "./hsk/vocab/hsk-shooter.js",

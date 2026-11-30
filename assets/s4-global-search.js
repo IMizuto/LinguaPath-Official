@@ -32,12 +32,11 @@
 
   var TABS = [
     { key: "all", label: "Tất cả", icon: "" },
-    { key: "lessons", label: "Bài học", icon: "grammar" },
+    { key: "lessons", label: "Bài học & Tủ Sách", icon: "grammar" },
     { key: "ielts_vocab", label: "IELTS Vocab", icon: "vocab" },
     { key: "toeic_vocab", label: "TOEIC Vocab", icon: "toeic" },
     { key: "hsk_vocab", label: "HSK Vocab", icon: "hsk" },
-    { key: "grammar", label: "Ngữ pháp", icon: "grammar" },
-    { key: "ted", label: "TED Talks", icon: "tedtalks" }
+    { key: "grammar", label: "Ngữ pháp", icon: "grammar" }
   ];
 
   var FALLBACK_SVG = {
@@ -569,7 +568,6 @@
       store.doneCount = 3;
       refreshLiveIfOpen();
       return Promise.all([
-        loadScriptOnce("ielts/grammar/grammar_data.js"),
         loadScriptOnce("ielts/grammar/grammar_framework_v2.js?v=1").catch(function () {}),
         loadScriptOnce("hsk/grammar/grammar_data.js?v=3"),
         loadScriptOnce("hsk/grammar/grammar_data_adv.js?v=2"),
@@ -581,13 +579,6 @@
       return yieldFrame();
     }).then(function () {
       buildGrammarStore();
-      store.doneCount = 4;
-      refreshLiveIfOpen();
-      return loadScriptOnce("tedtalks/tedtalks_data.js");
-    }).then(function () {
-      return yieldFrame();
-    }).then(function () {
-      buildTedStore();
       store.doneCount = 5;
       store.loadedAll = true;
       store.loading = false;
@@ -657,7 +648,30 @@
       var key = normalizeLessonText(q);
       if (key.length < 2) return [];
       var selectedCourse = location.hash === "#ielts" ? "ielts" : (location.hash === "#toeic" ? "toeic" : document.documentElement.dataset.course);
-      return (globalScope.LP_LESSON_SEARCH_DATA || []).map(function (item) {
+      var baseLessons = (globalScope.LP_LESSON_SEARCH_DATA || []).slice();
+      baseLessons.push({
+        title: "Tủ Sách & Tài Liệu (Đọc EPUB / PDF / Truyện Anh–Trung)",
+        aliases: ["tu sach", "tai lieu", "doc sach", "library", "epub", "pdf", "truyen", "book reader"],
+        course: "library",
+        section: "Tủ Sách & Tài Liệu",
+        href: "library/index.html"
+      });
+      try {
+        var libMetaRaw = JSON.parse(localStorage.getItem("lp_library_meta_v1") || "{}");
+        if (libMetaRaw && Array.isArray(libMetaRaw.books)) {
+          libMetaRaw.books.forEach(function (bk) {
+            if (!bk || !bk.id || !bk.title) return;
+            baseLessons.push({
+              title: bk.title,
+              aliases: [bk.author || "", bk.course || "", "tu sach", "library"].filter(Boolean),
+              course: bk.course || "library",
+              section: "Tủ Sách • " + String(bk.course || "Sách").toUpperCase(),
+              href: "library/index.html?book=" + encodeURIComponent(bk.id)
+            });
+          });
+        }
+      } catch (e) {}
+      return baseLessons.map(function (item) {
         var title = normalizeLessonText(item.title);
         var aliases = Array.isArray(item.aliases) ? item.aliases.map(normalizeLessonText).filter(Boolean) : [];
         var exact = title === key || aliases.some(function (alias) { return alias === key; });
