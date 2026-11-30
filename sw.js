@@ -1,4 +1,4 @@
-const CACHE_NAME = "linguapath-cache-v145";
+const CACHE_NAME = "linguapath-cache-v146";
 const OFFLINE_CACHE = "linguapath-offline-packs-v1";
 const WHISPER_CACHE = "lp-whisper-runtime-v1";
 const CORE_ASSETS = [
@@ -92,13 +92,15 @@ const OFFLINE_PACKS = {
   foundation: [
     "./ielts/foundation/index.html", "./ielts/foundation/foundation_data.js",
     "./ielts/listening/index.html", "./ielts/listening/data/listening_manifest.js",
-    "./ielts/listening/data/listening_u_2.js",
     "./ielts/listening/listening_tactics_data.js",
+    "./ielts/reading/index.html", "./ielts/reading/data/reading_manifest.js",
     "./ielts/reading/reading_tactics_data.js",
     "./ielts/vocab/vocab_collocations.js",
     "./ielts/vocab/vocab_expansion_v2.js",
+    "./ielts/grammar/grammar_data.js",
     "./ielts/grammar/grammar_explanations.js",
     "./ielts/grammar/grammar_framework_v2.js",
+    "./ielts/writing/data/writing_manifest.js",
     "./ielts/writing/data/writing_toolkit_data.js"
   ],
   hsk: [
@@ -114,7 +116,11 @@ const OFFLINE_PACKS = {
     "./ielts/speaking/index.html", "./ielts/speaking/speaking_data.js", "./ielts/speaking/speaking_toolkit_data.js",
     "./ielts/speaking/speaking.js", "./ielts/speaking/speaking_parser.js", "./ielts/speaking/speaking.css"
   ],
-  ted: ["./tedtalks/index.html", "./tedtalks/tedtalks_data.js"],
+  library: [
+    "./library/index.html", "./library/library.css", "./library/library.js",
+    "./assets/lp-library-db.js", "./assets/lp-library-parsers.js",
+    "./assets/lp-vocab-collector.js", "./assets/s4-word-dict.js"
+  ],
   toeic: [
     "./toeic/index.html",
     "./toeic/roadmap/index.html", "./toeic/roadmap/roadmap_data.js", "./toeic/roadmap/roadmap.js",
