@@ -11,7 +11,7 @@
 (function (global) {
   'use strict';
 
-  var DEFAULT_MEDIA_BASE = 'https://study4.com/media/';
+  var DEFAULT_MEDIA_BASE = './media/';
 
   var UNIT_META = {
     u_1: { id: 'u_1', title: 'Từ vựng & Idioms Speaking SRS', short: 'Vocab SRS', type: 'vocab_srs' },

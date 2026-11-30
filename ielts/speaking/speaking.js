@@ -2667,9 +2667,6 @@
           if (base) pushUnique(String(base).replace(/\/+$/, '') + '/' + cleaned);
         });
       }
-      if (/^https?:\/\/study4\.com\/media\//i.test(primaryResolved)) {
-        pushUnique('https://study4.com/' + cleaned);
-      }
       pushUnique('./media/' + cleaned);
       pushUnique('./' + cleaned);
     }

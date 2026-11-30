@@ -1532,12 +1532,12 @@ function playWordAudio(v, lang = 'en-GB') {
   const token = ++wordAudioToken;
   const wordText = v.origin || v.word || v.term || '';
   const url = lang === 'en-US' ? (v.usAudio || v.ukAudio) : (v.ukAudio || v.usAudio);
-  const isPrivateTts = url && (url.includes('/ai_services/tts') || url.includes('study4.com/login'));
+  const isPrivateTts = url && url.includes('/ai_services/tts');
   const player = document.getElementById('ttsAudioPlayer');
   if (player) {
     try { player.pause(); } catch (e) {}
   }
-  const directUrl = (url && !isPrivateTts) ? (url.startsWith('http') ? url : 'https://study4.com' + url) : '';
+  const directUrl = (url && !isPrivateTts) ? (url.startsWith('http') ? url : ('./' + url.replace(/^\/+/, ''))) : '';
   if (window.S4UI && typeof window.S4UI.speakEnglish === 'function') {
     window.S4UI.speakEnglish(wordText, { lang, rate: 0.95, audioUrl: directUrl });
     return;

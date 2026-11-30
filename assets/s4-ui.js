@@ -863,7 +863,7 @@
     const lang = normalizeEnglishLang(o.lang || "en-US");
     const rate = Math.max(0.6, Math.min(1.5, Number(o.rate) || 0.95));
     const audioUrl = String(o.audioUrl || "").trim();
-    const isPrivateTts = audioUrl && (audioUrl.includes("/ai_services/tts") || audioUrl.includes("study4.com/login"));
+    const isPrivateTts = audioUrl && audioUrl.includes("/ai_services/tts");
 
     if (!clean && (!audioUrl || isPrivateTts)) return false;
 
