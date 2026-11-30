@@ -644,13 +644,21 @@
       return list.slice(0, 4);
     }
 
-    function stopSpeechRec() {
-      if (state.recInstance) {
-        try { state.recInstance.stop(); } catch (_) {}
-        state.recInstance = null;
+      function stopSpeechRec() {
+        if (state.recInstance) {
+          try { state.recInstance.stop(); } catch (_) {}
+          state.recInstance = null;
+        }
+        if (state.cloudBridge) {
+          try { state.cloudBridge.stop(); } catch (_) {}
+          state.cloudBridge = null;
+        }
+        if (state.micStream) {
+          try { state.micStream.getTracks().forEach(function (t) { t.stop(); }); } catch (_) {}
+          state.micStream = null;
+        }
+        state.recording = false;
       }
-      state.recording = false;
-    }
 
     function closeModal() {
       stopSpeechRec();
@@ -776,9 +784,8 @@
       var micBtn = backdrop.querySelector('#lpCoachMicBtn');
       if (micBtn) {
         micBtn.onclick = function () {
-          var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-          if (!SR) {
-            if (window.S4UI) window.S4UI.toast('warn', 'Trình duyệt hiện tại không hỗ trợ Web Speech STT — bạn có thể nhập trực tiếp bản nói vào ô dưới.');
+          if (typeof window.isSecureContext === 'boolean' && !window.isSecureContext) {
+            if (window.S4UI) window.S4UI.toast('warn', 'Micro/STT yêu cầu HTTPS hoặc http://localhost (mở file:// trực tiếp sẽ bị trình duyệt chặn). Hãy dùng bản HTTPS GitHub Pages hoặc gõ trực tiếp bên dưới.');
             return;
           }
           if (state.recording) {
@@ -786,28 +793,79 @@
             micBtn.innerHTML = svgIcon('mic', 14) + '<span>Bắt đầu Nói (Micro STT)</span>';
             return;
           }
-          var rec = new SR();
-          rec.lang = state.lang === 'zh' ? 'zh-CN' : 'en-US';
-          rec.continuous = true;
-          rec.interimResults = false;
-          rec.onresult = function (ev) {
-            var added = '';
-            for (var r = ev.resultIndex; r < ev.results.length; r++) {
-              if (ev.results[r].isFinal) added += ev.results[r][0].transcript + ' ';
+          var curBase = inputEl ? String(inputEl.value || '').trim() : '';
+          var session = (window.S4Whisper && typeof window.S4Whisper.createMobileSafeSpeechSession === 'function')
+            ? window.S4Whisper.createMobileSafeSpeechSession({
+              lang: state.lang === 'zh' ? 'zh-CN' : 'en-US',
+              initialText: curBase,
+              onTranscript: function (displayText) {
+                if (inputEl) {
+                  inputEl.value = displayText;
+                  updateLiveMeters();
+                }
+              },
+              onError: function (code) {
+                stopSpeechRec();
+                if (micBtn) micBtn.innerHTML = svgIcon('mic', 14) + '<span>Bắt đầu Nói (Micro STT)</span>';
+                if (window.S4UI) window.S4UI.toast('warn', 'Không nhận được Micro (' + code + ') — kiểm tra quyền Micro hoặc nhập trực tiếp vào ô văn bản.');
+              },
+              onEnd: function (finalTxt) {
+                if (finalTxt && inputEl) {
+                  inputEl.value = finalTxt;
+                  updateLiveMeters();
+                }
+                state.recording = false;
+                if (micBtn) micBtn.innerHTML = svgIcon('mic', 14) + '<span>Bắt đầu Nói (Micro STT)</span>';
+              }
+            })
+            : null;
+          if (!session) {
+            var SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if (!SR) {
+              if (window.S4UI) window.S4UI.toast('warn', 'Trình duyệt hiện tại không hỗ trợ Web Speech STT — bạn có thể nhập trực tiếp bản nói vào ô dưới.');
+              return;
             }
-            if (added && inputEl) {
-              inputEl.value = (inputEl.value ? (inputEl.value.trim() + ' ') : '') + added.trim();
-              updateLiveMeters();
-            }
-          };
-          rec.onend = function () {
-            state.recording = false;
-            if (micBtn) micBtn.innerHTML = svgIcon('mic', 14) + '<span>Bắt đầu Nói (Micro STT)</span>';
-          };
-          state.recInstance = rec;
+            var isAndroid = /Android/i.test(String((navigator && navigator.userAgent) || ''));
+            var stoppedManually = false;
+            var baseAcc = curBase;
+            var sesFin = '';
+            var startFallback = function () {
+              if (stoppedManually) return;
+              var rec = new SR();
+              rec.lang = state.lang === 'zh' ? 'zh-CN' : 'en-US';
+              rec.continuous = !isAndroid;
+              rec.interimResults = true;
+              sesFin = '';
+              rec.onresult = function (ev) {
+                var fin = '', intr = '';
+                for (var r = 0; r < ev.results.length; r++) {
+                  var txt = ev.results[r][0].transcript || '';
+                  if (ev.results[r].isFinal) fin += txt + ' ';
+                  else intr += txt + ' ';
+                }
+                sesFin = fin.trim();
+                if (inputEl) {
+                  inputEl.value = [baseAcc, sesFin, intr.trim()].filter(Boolean).join(' ').replace(/\s+/g, ' ').trim();
+                  updateLiveMeters();
+                }
+              };
+              rec.onend = function () {
+                if (sesFin) { baseAcc = [baseAcc, sesFin].filter(Boolean).join(' ').trim(); sesFin = ''; }
+                if (!stoppedManually && state.recording) { setTimeout(startFallback, 150); return; }
+                state.recording = false;
+                if (micBtn) micBtn.innerHTML = svgIcon('mic', 14) + '<span>Bắt đầu Nói (Micro STT)</span>';
+              };
+              state.recInstance = { stop: function () { stoppedManually = true; try { rec.onend = null; rec.stop(); } catch (_) {} } };
+              try { rec.start(); } catch (_) { stopSpeechRec(); }
+            };
+            state.recording = true;
+            micBtn.innerHTML = svgIcon('mic', 14) + '<span>Đang nghe... (Bấm để dừng)</span>';
+            startFallback();
+            return;
+          }
+          state.recInstance = session;
           state.recording = true;
           micBtn.innerHTML = svgIcon('mic', 14) + '<span>Đang nghe... (Bấm để dừng)</span>';
-          try { rec.start(); } catch (_) { stopSpeechRec(); }
         };
       }
 

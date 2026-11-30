@@ -24,7 +24,8 @@
     model: 'lp_ai_verifier_model_v1'
   };
 
-  var DEFAULT_GEMINI_MODEL = 'gemini-2.5-flash-lite';
+  var DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
+  var GEMINI_FALLBACK_CHAIN = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
   var DEFAULT_PROXY_URL = 'https://linguapath-ai-proxy.hoangtheanh398.workers.dev';
 
   // Curated Academic Word List (AWL) & Band 7.0-9.0 IELTS academic stems (open linguistic inventory)
@@ -215,16 +216,128 @@
       rx: /\b(can|could|should|must|will|would|may|might)\s+to\s+[a-z]{2,}\b/gi,
       fix: function (m) { return m.replace(/\s+to\s+/i, ' '); },
       noteVi: 'Sau động từ khuyết thiếu (can, should, must, will...) dùng động từ nguyên thể không "to".'
+    },
+    {
+      id: 'modal_ving',
+      category: 'Grammar (Modal Verb)',
+      rx: /\b(can|could|should|must|will|would|may|might)\s+[a-z]{3,}ing\b/gi,
+      fix: function (m) { return m.replace(/ing$/i, ''); },
+      noteVi: 'Sau động từ khuyết thiếu dùng động từ nguyên thể (V0), không dùng V-ing.'
+    },
+    {
+      id: 'it_he_she_have',
+      category: 'Grammar (Subject-Verb)',
+      rx: /\b(it|he|she)\s+have\b/gi,
+      fix: function (m) { return m.replace(/\bhave$/i, 'has'); },
+      noteVi: 'Chủ ngữ ngôi thứ 3 số ít ("it / he / she") đi với "has", không dùng "have".'
+    },
+    {
+      id: 'it_he_she_bare_verb',
+      category: 'Grammar (Subject-Verb)',
+      rx: /\b(it|he|she)\s+(need|make|come|go|do|cause|help|give|take|show|get|become|provide|create|lead|bring|keep|remain|seem|allow)\b/gi,
+      fix: function (m) {
+        if (/\bgo$/i.test(m)) return m + 'es';
+        if (/\bdo$/i.test(m)) return m + 'es';
+        return m + 's';
+      },
+      noteVi: 'Động từ sau chủ ngữ ngôi 3 số ít ("it / he / she") ở thì hiện tại đơn phải thêm "-s/-es".'
+    },
+    {
+      id: 'singular_subj_bare_verb',
+      category: 'Grammar (Subject-Verb)',
+      rx: /\b(?:the\s+)?(government|society|technology|education|weather|rain|pollution|traffic|economy|city|country|internet|company|system|student|child|person|teacher|problem|climate|environment|population|industry)\s+(need|have|come|make|do|go|cause|help|give|take|show|get|become|create|increase|decrease|reduce|affect|lead|allow|require|depend)\b/gi,
+      fix: function (m) {
+        if (/\bhave$/i.test(m)) return m.replace(/\bhave$/i, 'has');
+        if (/\b(go|do)$/i.test(m)) return m + 'es';
+        return m + 's';
+      },
+      noteVi: 'Chủ ngữ danh từ số ít/không đếm được cần chia động từ ngôi 3 số ít (thêm "-s/-es" hoặc "has") — hoặc dùng chủ ngữ số nhiều (vd: "governments need").'
+    },
+    {
+      id: 'many_uncountable',
+      category: 'Grammar (Quantifier)',
+      rx: /\bmany\s+(money|information|water|time|work|traffic|pollution|research|advice|equipment|knowledge|furniture|news|energy|funding|waste|garbage|noise|electricity|food|rain|weather)\b/gi,
+      fix: function (m) { return m.replace(/^many\b/i, 'much / substantial'); },
+      noteVi: 'Không dùng "many" trước danh từ không đếm được — dùng "much", "a large amount of" hoặc "substantial".'
+    },
+    {
+      id: 'much_plural',
+      category: 'Grammar (Quantifier)',
+      rx: /\bmuch\s+(people|students|trees|cities|cars|problems|reasons|solutions|ways|things|years|days|children|roads|buildings|books|jobs)\b/gi,
+      fix: function (m) { return m.replace(/^much\b/i, 'many'); },
+      noteVi: 'Danh từ đếm được số nhiều phải dùng "many / numerous", không dùng "much".'
+    },
+    {
+      id: 'plural_quant_singular_noun',
+      category: 'Grammar (Plural Form)',
+      rx: /\b(many|several|various|numerous|few|two|three|four|five|six|seven|eight|nine|ten)\s+(tree|city|problem|road|student|car|house|country|solution|reason|way|factor|issue|benefit|day|year|hour|month|child|person|woman|man|building|school|hospital|company|job|book|word|skill|challenge|effect|impact|advantage|disadvantage|flood|street)\b(?![a-z-])/gi,
+      fix: function (m) {
+        if (/\bcity$/i.test(m)) return m.replace(/city$/i, 'cities');
+        if (/\bcountry$/i.test(m)) return m.replace(/country$/i, 'countries');
+        if (/\bchild$/i.test(m)) return m.replace(/child$/i, 'children');
+        if (/\bperson$/i.test(m)) return m.replace(/person$/i, 'people');
+        if (/\bwoman$/i.test(m)) return m.replace(/woman$/i, 'women');
+        if (/\bman$/i.test(m)) return m.replace(/man$/i, 'men');
+        return m + 's';
+      },
+      noteVi: 'Sau lượng từ số nhiều (many, several, various, two...) danh từ đếm được phải chia số nhiều (thêm "-s/-es" hoặc dạng bất quy tắc).'
+    },
+    {
+      id: 'people_possessive',
+      category: 'Grammar (Possessive)',
+      rx: /\b(people|children)\s+(life|lives|health|mind|minds|future|safety|income|happiness|wellbeing)\b/gi,
+      fix: function (m) {
+        return m.replace(/^(people|children)\s+(life)\b/i, "$1's lives")
+          .replace(/^(people|children)\s+/i, "$1's ");
+      },
+      noteVi: 'Thiếu sở hữu cách ("people\'s lives / children\'s future") khi diễn tả sự sở hữu của người.'
+    },
+    {
+      id: 'missing_article_verb_adj_noun',
+      category: 'Grammar (Article)',
+      rx: /\b(have|has|had|make|makes|build|create|face|cause|solve)\s+(big|small|good|bad|new|old|safe|clean|sustainable|serious|major|large|huge|high|low)\s+(problem|city|road|solution|impact|effect|issue|challenge|system|country|place|area|community|job|life|school|flood)\b/gi,
+      fix: function (m) { return m.replace(/^([a-z]+)\s+/i, '$1 a '); },
+      noteVi: 'Danh từ đếm được số ít cần có mạo từ "a / an / the" phía trước (vd: "have a major problem", "build a reliable road") hoặc chia số nhiều.'
+    },
+    {
+      id: 'missing_article_prep_noun',
+      category: 'Grammar (Article)',
+      rx: /\b(in|on|across)\s+(street|city|village|park|road|river)\b(?![a-z-])/gi,
+      fix: function (m) { return m.replace(/^([a-z]+)\s+/i, '$1 the '); },
+      noteVi: 'Thiếu mạo từ "the" (hoặc chia số nhiều) trước danh từ đếm được sau giới từ (vd: "in the streets", "in the city").'
+    },
+    {
+      id: 'if_when_bare_noun',
+      category: 'Grammar (Article)',
+      rx: /\b(if|when)\s+(city|country|government|road|street|river|school|system|company|student|person|child|economy|environment)\s+(is|was|has|have|become|becomes|get|gets|fail|fails|grow|grows)\b/gi,
+      fix: function (m) { return m.replace(/^(if|when)\s+/i, '$1 a '); },
+      noteVi: 'Danh từ đếm được số ít làm chủ ngữ cần có mạo từ "a / the" hoặc chia số nhiều (vd: "If a city is..." / "If cities are...").'
+    },
+    {
+      id: 'for_bare_adj_noun',
+      category: 'Grammar (Article)',
+      rx: /\b(for)\s+(sustainable|modern|safe|clean|better|good|bad|big|small|old|new)\s+(city|country|society|environment|future|economy|community|world|road|system|school)\b(?![a-z-])/gi,
+      fix: function (m) { return m.replace(/^for\s+/i, 'for a '); },
+      noteVi: 'Thiếu mạo từ "a" trước cụm danh từ đếm được số ít (vd: "for a sustainable city" hoặc "for sustainable cities").'
+    },
+    {
+      id: 'very_verb',
+      category: 'Grammar (Adverb)',
+      rx: /\bvery\s+(like|love|hate|need|want|enjoy|agree|disagree)\b/gi,
+      fix: function (m) { return m.replace(/^very\b/i, 'strongly / really'); },
+      noteVi: 'Không dùng "very" trực tiếp trước động từ thường — dùng "really / strongly / greatly".'
     }
   ];
 
   // Deterministic lexical upgrades with exact phrase matching
   var LEXICAL_UPGRADE_RULES = [
     { rx: /\b(very|really|so)\s+good\b/gi, upgrade: 'highly beneficial / advantageous / exemplary', meaningVi: 'rất có lợi / ưu việt (học thuật hơn)' },
-    { rx: /\b(very|really|so)\s+bad\b/gi, upgrade: 'detrimental / adverse / counterproductive', meaningVi: 'gây hại / bất lợi / phản tác dụng' },
+    { rx: /\b(very|really|so)\s+bad\b/gi, upgrade: 'detrimental / adverse / severe', meaningVi: 'gây hại / bất lợi / nghiêm trọng' },
     { rx: /\b(very|really|so)\s+important\b/gi, upgrade: 'crucial / indispensable / paramount', meaningVi: 'then chốt / thiết yếu / tối quan trọng' },
     { rx: /\b(very|really|so)\s+big\b/gi, upgrade: 'substantial / considerable / significant', meaningVi: 'đáng kể / to lớn' },
     { rx: /\b(very|really|so)\s+small\b/gi, upgrade: 'marginal / negligible / minimal', meaningVi: 'không đáng kể / tối thiểu' },
+    { rx: /\b(big\s+problem|big\s+problems)\b/gi, upgrade: 'severe challenge(s) / pressing issue(s)', meaningVi: 'thách thức nghiêm trọng / vấn đề cấp bách' },
+    { rx: /\b(good\s+road|good\s+roads)\b/gi, upgrade: 'well-engineered infrastructure / resilient drainage roads', meaningVi: 'hạ tầng giao thông chất lượng cao' },
     { rx: /\b(a\s+lot\s+of|lots\s+of)\b/gi, upgrade: 'a substantial number of / numerous / a wide array of', meaningVi: 'số lượng lớn / đa dạng (tránh văn nói trong Writing)' },
     { rx: /\b(more\s+and\s+more)\b/gi, upgrade: 'an increasing number of / progressively more', meaningVi: 'ngày càng nhiều (trang trọng hơn)' },
     { rx: /\b(nowadays|these\s+days)\b/gi, upgrade: 'in contemporary society / in the modern era', meaningVi: 'trong xã hội hiện đại' },
@@ -234,7 +347,8 @@
     { rx: /\b(go\s+up|went\s+up)\b/gi, upgrade: 'increase / rise steadily / surge', meaningVi: 'tăng lên / tăng trưởng (chuẩn Task 1)' },
     { rx: /\b(go\s+down|went\s+down)\b/gi, upgrade: 'decline / decrease / plummet', meaningVi: 'giảm xuống / suy giảm (chuẩn Task 1)' },
     { rx: /\b(very\s+busy|so\s+busy)\b/gi, upgrade: 'hectic / demanding / pressed for time', meaningVi: 'bận rộn / áp lực thời gian' },
-    { rx: /\b(interesting)\b/gi, upgrade: 'compelling / thought-provoking / engaging', meaningVi: 'lôi cuốn / gợi suy ngẫm' }
+    { rx: /\b(interesting)\b/gi, upgrade: 'compelling / thought-provoking / engaging', meaningVi: 'lôi cuốn / gợi suy ngẫm' },
+    { rx: /\b(save\s+money\s+too)\b/gi, upgrade: 'reduce long-term public expenditure as well', meaningVi: 'giảm chi tiêu công dài hạn (trang trọng hơn "too")' }
   ];
 
   var CONTRACTION_RX = /\b(don't|doesn't|didn't|can't|won't|isn't|aren't|wasn't|weren't|haven't|hasn't|wouldn't|shouldn't|couldn't|it's|that's|there's|i'm|we're|they're)\b/gi;
@@ -493,14 +607,14 @@
     // Informal / contractions (important for academic IELTS Writing)
     var contractionHits = Array.from(new Set((raw.match(CONTRACTION_RX) || []).map(function (x) { return x.toLowerCase(); })));
 
-    // Deterministic Grammar Findings (100% verbatim evidenceQuote)
+    // Deterministic Grammar Findings (100% verbatim evidenceQuote, up to 10 findings)
     var grammarFindings = [];
     var seenG = new Set();
-    for (var g = 0; g < GRAMMAR_RULES.length && grammarFindings.length < 6; g++) {
+    for (var g = 0; g < GRAMMAR_RULES.length && grammarFindings.length < 10; g++) {
       var rule = GRAMMAR_RULES[g];
       rule.rx.lastIndex = 0;
       var gm;
-      while ((gm = rule.rx.exec(raw)) !== null && grammarFindings.length < 6) {
+      while ((gm = rule.rx.exec(raw)) !== null && grammarFindings.length < 10) {
         var quote = gm[0];
         var key = rule.id + ':' + quote.toLowerCase();
         if (seenG.has(key)) continue;
@@ -670,9 +784,25 @@
       capCriterion('cc', 6.0, 'Toàn bộ bài viết gộp thành 1 đoạn duy nhất (chưa chia đoạn logic) → theo IELTS Rubric, CC không vượt quá 6.0.');
     }
 
-    // Grammar error density sanity check
-    if (metrics.grammarFindings.length >= 4) {
-      capCriterion('gra', 6.0, 'Bộ kiểm định ngữ pháp phát hiện ' + metrics.grammarFindings.length + ' lỗi nền tảng có trích dẫn nguyên văn → giới hạn GRA tối đa 6.0.');
+    // Grammar error density sanity check (combines deterministic findings + verified LLM error quotes)
+    var detErrCount = Array.isArray(metrics.grammarFindings) ? metrics.grammarFindings.length : 0;
+    var verifiedLlmErrCount = Number(o.verifiedGrammarCount) || 0;
+    var effectiveErrCount = Math.max(detErrCount, verifiedLlmErrCount);
+    var errorsPer100 = wc > 0 ? Math.round((effectiveErrCount / Math.max(25, wc)) * 1000) / 10 : 0;
+
+    if (errorsPer100 >= 9.0 || (wc < 90 && effectiveErrCount >= 6)) {
+      capCriterion('gra', 3.5, 'Mật độ lỗi ngữ pháp cơ bản rất cao (' + effectiveErrCount + ' lỗi / ' + wc + ' từ ≈ ' + errorsPer100 + ' lỗi/100 từ) → theo IELTS Rubric, GRA tối đa 3.5.');
+      capCriterion('lr', 4.5, 'Lỗi diễn đạt & chọn từ cơ bản xuất hiện dày đặc (' + effectiveErrCount + ' lỗi) → giới hạn LR tối đa 4.5.');
+      capCriterion('cc', 4.5, 'Lỗi cấu trúc liên tiếp làm gián đoạn độ mạch lạc câu → giới hạn CC tối đa 4.5.');
+      capCriterion('tr', 4.5, 'Lỗi ngôn ngữ dày đặc cản trở việc truyền đạt ý học thuật rõ ràng → giới hạn TR tối đa 4.5.');
+    } else if (errorsPer100 >= 6.0 || (wc < 100 && effectiveErrCount >= 4)) {
+      capCriterion('gra', 4.0, 'Phát hiện ' + effectiveErrCount + ' lỗi ngữ pháp nền tảng trong ' + wc + ' từ (' + errorsPer100 + ' lỗi/100 từ) → theo IELTS Rubric, GRA tối đa 4.0.');
+      capCriterion('lr', 5.0, 'Mật độ lỗi dùng từ & ngữ pháp cao (' + errorsPer100 + ' lỗi/100 từ) → giới hạn LR tối đa 5.0.');
+      capCriterion('cc', 5.0, 'Nhiều lỗi cơ bản làm giảm độ mượt liên kết → giới hạn CC tối đa 5.0.');
+    } else if (errorsPer100 >= 3.5 || effectiveErrCount >= 4) {
+      capCriterion('gra', 5.0, 'Bộ kiểm định phát hiện ' + effectiveErrCount + ' lỗi ngữ pháp có trích dẫn nguyên văn (' + errorsPer100 + ' lỗi/100 từ) → giới hạn GRA tối đa 5.0.');
+    } else if (effectiveErrCount >= 2) {
+      capCriterion('gra', 6.5, 'Phát hiện ' + effectiveErrCount + ' lỗi ngữ pháp cơ bản có trích dẫn → giới hạn GRA tối đa 6.5.');
     }
 
     // Task 1 missing overview check
@@ -755,13 +885,20 @@
     }
     if (m.avgSentenceLength >= 13 && m.avgSentenceLength <= 24) trRaw += 0.25;
 
-    // 2. CC raw score
+    // 2. CC raw score (adapts cleanly for single-paragraph micro-drills when minWords <= 100)
+    var isMicroDrill = minWords <= 100;
     var ccRaw = 3.5;
-    if (m.paragraphCount >= 4) ccRaw += 1.4;
-    else if (m.paragraphCount === 3) ccRaw += 1.0;
-    else if (m.paragraphCount === 2) ccRaw += 0.6;
-    ccRaw += Math.min(1.8, m.cohesionCount * 0.32);
-    if (m.sentenceCount >= (isTask1 ? 7 : 11)) ccRaw += 0.55;
+    if (isMicroDrill) {
+      if (m.paragraphCount >= 1 && m.sentenceCount >= 3) ccRaw += 1.25;
+      ccRaw += Math.min(2.0, m.cohesionCount * 0.45);
+      if (m.sentenceCount >= 4 && m.avgSentenceLength >= 13) ccRaw += 0.55;
+    } else {
+      if (m.paragraphCount >= 4) ccRaw += 1.4;
+      else if (m.paragraphCount === 3) ccRaw += 1.0;
+      else if (m.paragraphCount === 2) ccRaw += 0.6;
+      ccRaw += Math.min(1.8, m.cohesionCount * 0.32);
+      if (m.sentenceCount >= (isTask1 ? 7 : 11)) ccRaw += 0.55;
+    }
 
     // 3. LR raw score
     var lrRaw = 3.3;
@@ -775,17 +912,21 @@
     lrRaw -= Math.min(0.6, m.repeatedWords.length * 0.18);
     if (m.contractionHits.length > 0) lrRaw -= 0.25;
 
-    // 4. GRA raw score
-    var graRaw = 3.6;
-    graRaw += Math.min(1.8, (m.complexSentenceRatioPct / 100) * 2.6);
+    // 4. GRA raw score (stricter error-density penalty)
+    var graRaw = 3.5;
+    graRaw += Math.min(1.8, (m.complexSentenceRatioPct / 100) * 2.5);
     var structTypes = (m.subordinateCount > 0 ? 1 : 0) + (m.relativeCount > 0 ? 1 : 0) + (m.conditionalCount > 0 ? 1 : 0) + (m.passiveCount > 0 ? 1 : 0);
     graRaw += Math.min(1.4, structTypes * 0.38);
-    if (m.avgSentenceLength >= 14 && m.avgSentenceLength <= 25) graRaw += 0.4;
-    graRaw -= Math.min(1.6, m.grammarFindings.length * 0.42);
+    if (m.avgSentenceLength >= 14 && m.avgSentenceLength <= 25) graRaw += 0.35;
+    var errDensity = m.wordCount > 0 ? (m.grammarFindings.length / Math.max(25, m.wordCount)) * 100 : 0;
+    graRaw -= Math.min(2.4, m.grammarFindings.length * 0.36 + Math.max(0, errDensity - 4) * 0.1);
+    if (m.wordCount >= 40 && m.sentenceCount >= 3) graRaw = Math.max(3.0, graRaw);
+    if (m.grammarFindings.length === 0 && m.complexSentenceRatioPct >= 50 && m.avgSentenceLength >= 15) graRaw += 0.7;
 
     var guarded = applyWritingBandSanityGuard({ tr: trRaw, cc: ccRaw, lr: lrRaw, gra: graRaw }, m, {
       taskType: isTask1 ? 'task1' : 'task2',
-      minWords: minWords
+      minWords: minWords,
+      verifiedGrammarCount: m.grammarFindings.length
     });
 
     var strengths = [];
@@ -916,7 +1057,10 @@
         lr: rawScores.lr != null ? rawScores.lr : fallback.scores.lr,
         gra: rawScores.gra != null ? rawScores.gra : fallback.scores.gra
       };
-      var guarded = applyWritingBandSanityGuard(inputScores, metrics, o);
+      var verifiedLlmGrammarCount = grammarFixes.filter(function (g) { return g && g.verified && !g.isAdvisory; }).length;
+      var guarded = applyWritingBandSanityGuard(inputScores, metrics, Object.assign({}, o, {
+        verifiedGrammarCount: verifiedLlmGrammarCount
+      }));
       finalScores = guarded.scores;
       overallBand = guarded.overall;
       sanityAdjustments = guarded.adjustments;
@@ -1058,6 +1202,12 @@
     };
   }
 
+  function normalizeGeminiModel(rawModel) {
+    var m = String(rawModel || '').trim().replace(/^models\//i, '');
+    if (!m || /^gemini-(1\.5|2\.0|2\.5)-/i.test(m)) return DEFAULT_GEMINI_MODEL;
+    return m;
+  }
+
   // Config helpers (safe in both Browser & Node)
   function getConfig() {
     var cfg = { apiKey: '', proxyUrl: DEFAULT_PROXY_URL, judgePasskey: '', model: DEFAULT_GEMINI_MODEL };
@@ -1067,7 +1217,11 @@
         var storedProxy = localStorage.getItem(STORAGE_KEYS.proxyUrl);
         cfg.proxyUrl = storedProxy !== null ? String(storedProxy).trim() : DEFAULT_PROXY_URL;
         cfg.judgePasskey = String(localStorage.getItem(STORAGE_KEYS.judgePasskey) || '').trim();
-        cfg.model = String(localStorage.getItem(STORAGE_KEYS.model) || DEFAULT_GEMINI_MODEL).trim() || DEFAULT_GEMINI_MODEL;
+        var rawM = String(localStorage.getItem(STORAGE_KEYS.model) || '').trim();
+        cfg.model = normalizeGeminiModel(rawM);
+        if (rawM && cfg.model !== rawM) {
+          localStorage.setItem(STORAGE_KEYS.model, cfg.model);
+        }
       }
     } catch (e) {}
     return cfg;
@@ -1095,124 +1249,169 @@
   }
 
   /**
-   * Tier 2/3 Network Caller: Cloudflare Worker Proxy (Zero-Key Judge Mode) OR BYOK Gemini/OpenRouter
+   * Tier 2/3 Network Caller:
+   *   - If BYOK apiKey is set: try BYOK (with Gemini model fallback chain), and if BYOK fails/429/404 ->
+   *     AUTOMATICALLY FAIL OVER to Tier 2 Cloudflare Workers AI Proxy before ever falling back to Offline!
+   *   - If no apiKey is set: call Tier 2 Cloudflare Workers AI Proxy directly (Zero-Key Judge Mode).
    */
   async function callLlmJson(params) {
     var p = params || {};
     var cfg = getConfig();
-    var proxyUrl = String(p.proxyUrl || cfg.proxyUrl || '').trim();
+    var proxyUrl = String(p.proxyUrl !== undefined ? p.proxyUrl : (cfg.proxyUrl || '')).trim();
     var judgePasskey = String(p.judgePasskey || cfg.judgePasskey || '').trim();
-    var apiKey = String(p.apiKey || cfg.apiKey || '').trim();
-    var model = String(p.model || cfg.model || DEFAULT_GEMINI_MODEL).trim();
+    var apiKey = String(p.apiKey !== undefined ? p.apiKey : (cfg.apiKey || '')).trim();
+    var model = normalizeGeminiModel(p.model || cfg.model || DEFAULT_GEMINI_MODEL);
     var timeoutMs = Number(p.timeoutMs) || 28000;
 
     if (typeof fetch !== 'function') {
       throw new Error('Môi trường không hỗ trợ fetch.');
     }
 
+    async function invokeProxy(signal, failoverNote) {
+      if (!proxyUrl) throw new Error('NO_PROXY_CONFIGURED');
+      var headers = { 'Content-Type': 'application/json' };
+      if (judgePasskey) headers['X-LP-Judge-Passkey'] = judgePasskey;
+      var reqBody = JSON.stringify({
+        model: model,
+        liveTurn: Boolean(p.liveTurn),
+        systemPrompt: p.systemPrompt || '',
+        userPrompt: p.userPrompt || '',
+        temperature: p.temperature != null ? p.temperature : 0.25,
+        maxOutputTokens: p.maxOutputTokens || 2048
+      });
+      var pRes = null;
+      var lastNetErr = null;
+      for (var attempt = 0; attempt < 2; attempt++) {
+        try {
+          pRes = await fetch(proxyUrl, {
+            method: 'POST',
+            headers: headers,
+            body: reqBody,
+            signal: signal
+          });
+          lastNetErr = null;
+          break;
+        } catch (netErr) {
+          lastNetErr = netErr;
+          if ((signal && signal.aborted) || attempt === 1) throw netErr;
+          await new Promise(function (r) { setTimeout(r, 260); });
+        }
+      }
+      if (lastNetErr) throw lastNetErr;
+      var pData = await pRes.json().catch(function () { return {}; });
+      if (!pRes.ok) {
+        throw new Error(pData.error || ('Proxy HTTP ' + pRes.status));
+      }
+      return {
+        rawText: String(pData.text || pData.content || ''),
+        tier: 'proxy',
+        tierLabel: failoverNote
+          ? 'Tầng 2 · Judge Proxy AI (Tự động chuyển dự phòng từ BYOK)'
+          : 'Tầng 2 · Judge Proxy AI + Lớp Kiểm Chứng',
+        model: pData.model || model
+      };
+    }
+
     var controller = typeof AbortController === 'function' ? new AbortController() : null;
     var timer = controller ? setTimeout(function () { controller.abort(); }, timeoutMs) : null;
 
     try {
-      // Tier 2: Cloudflare Worker Rate-Limited Proxy (Judge Sandbox — no client API key required)
-      if (proxyUrl && !apiKey) {
-        var headers = { 'Content-Type': 'application/json' };
-        if (judgePasskey) headers['X-LP-Judge-Passkey'] = judgePasskey;
-        var pRes = await fetch(proxyUrl, {
-          method: 'POST',
-          headers: headers,
-          body: JSON.stringify({
-            model: model,
-            systemPrompt: p.systemPrompt || '',
-            userPrompt: p.userPrompt || '',
-            temperature: p.temperature != null ? p.temperature : 0.25,
-            maxOutputTokens: p.maxOutputTokens || 2048
-          }),
-          signal: controller ? controller.signal : undefined
-        });
-        var pData = await pRes.json().catch(function () { return {}; });
-        if (!pRes.ok) {
-          throw new Error(pData.error || ('Proxy HTTP ' + pRes.status));
-        }
-        return {
-          rawText: String(pData.text || pData.content || ''),
-          tier: 'proxy',
-          tierLabel: 'Tầng 2 · Judge Proxy AI + Lớp Kiểm Chứng',
-          model: pData.model || model
-        };
-      }
-
+      // Zero-Key Mode -> Tier 2 Cloudflare Worker Proxy directly
       if (!apiKey) {
+        if (proxyUrl) {
+          return await invokeProxy(controller ? controller.signal : undefined, false);
+        }
         throw new Error('NO_KEY_OR_PROXY');
       }
 
-      // Tier 3A: OpenRouter BYOK
-      if (/^sk-or-/i.test(apiKey)) {
-        var orModel = /gemini/i.test(model) ? ('google/' + model.replace(/^google\//i, '')) : 'google/gemini-2.5-flash-lite';
-        var orRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            'Authorization': 'Bearer ' + apiKey,
-            'HTTP-Referer': typeof location !== 'undefined' ? location.origin : 'https://imizuto.github.io',
-            'X-Title': 'LinguaPath AI Verifier'
-          },
-          body: JSON.stringify({
-            model: orModel,
-            temperature: p.temperature != null ? p.temperature : 0.25,
-            max_tokens: p.maxOutputTokens || 2048,
-            response_format: { type: 'json_object' },
-            messages: [
-              { role: 'system', content: p.systemPrompt || '' },
-              { role: 'user', content: p.userPrompt || '' }
-            ]
-          }),
-          signal: controller ? controller.signal : undefined
-        });
-        var orJson = await orRes.json().catch(function () { return {}; });
-        if (!orRes.ok) {
-          throw new Error((orJson.error && orJson.error.message) || ('OpenRouter HTTP ' + orRes.status));
-        }
-        var orText = orJson.choices && orJson.choices[0] && orJson.choices[0].message ? orJson.choices[0].message.content : '';
-        return {
-          rawText: String(orText || ''),
-          tier: 'byok_openrouter',
-          tierLabel: 'Tầng 3 · BYOK OpenRouter + Lớp Kiểm Chứng',
-          model: orModel
-        };
-      }
-
-      // Tier 3B: Google Gemini BYOK
-      var gModel = model.replace(/^models\//i, '');
-      var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(gModel) + ':generateContent?key=' + encodeURIComponent(apiKey);
-      var gRes = await fetch(url, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          systemInstruction: { parts: [{ text: p.systemPrompt || '' }] },
-          contents: [{ role: 'user', parts: [{ text: p.userPrompt || '' }] }],
-          generationConfig: {
-            temperature: p.temperature != null ? p.temperature : 0.25,
-            maxOutputTokens: p.maxOutputTokens || 2048,
-            responseMimeType: 'application/json'
+      // Tier 3 BYOK (with automatic failover to Tier 2 Cloudflare Proxy on any error!)
+      try {
+        // Tier 3A: OpenRouter BYOK
+        if (/^sk-or-/i.test(apiKey)) {
+          var orModel = /gemini/i.test(model) ? ('google/' + model.replace(/^google\//i, '')) : ('google/' + DEFAULT_GEMINI_MODEL);
+          var orRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + apiKey,
+              'HTTP-Referer': (typeof location !== 'undefined' && location.origin && location.origin !== 'null') ? location.origin : 'https://imizuto.github.io',
+              'X-Title': 'LinguaPath AI Verifier'
+            },
+            body: JSON.stringify({
+              model: orModel,
+              temperature: p.temperature != null ? p.temperature : 0.25,
+              max_tokens: p.maxOutputTokens || 2048,
+              response_format: { type: 'json_object' },
+              messages: [
+                { role: 'system', content: p.systemPrompt || '' },
+                { role: 'user', content: p.userPrompt || '' }
+              ]
+            }),
+            signal: controller ? controller.signal : undefined
+          });
+          var orJson = await orRes.json().catch(function () { return {}; });
+          if (!orRes.ok) {
+            throw new Error((orJson.error && orJson.error.message) || ('OpenRouter HTTP ' + orRes.status));
           }
-        }),
-        signal: controller ? controller.signal : undefined
-      });
-      var gJson = await gRes.json().catch(function () { return {}; });
-      if (!gRes.ok) {
-        throw new Error((gJson.error && gJson.error.message) || ('Gemini HTTP ' + gRes.status));
+          var orText = orJson.choices && orJson.choices[0] && orJson.choices[0].message ? orJson.choices[0].message.content : '';
+          return {
+            rawText: String(orText || ''),
+            tier: 'byok_openrouter',
+            tierLabel: 'Tầng 3 · BYOK OpenRouter + Lớp Kiểm Chứng',
+            model: orModel
+          };
+        }
+
+        // Tier 3B: Google Gemini BYOK with active model fallback chain
+        var candidates = [model];
+        for (var ci = 0; ci < GEMINI_FALLBACK_CHAIN.length; ci++) {
+          if (candidates.indexOf(GEMINI_FALLBACK_CHAIN[ci]) === -1) candidates.push(GEMINI_FALLBACK_CHAIN[ci]);
+        }
+        var lastGeminiErr = null;
+        for (var gi = 0; gi < candidates.length; gi++) {
+          var gModel = candidates[gi];
+          var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(gModel) + ':generateContent?key=' + encodeURIComponent(apiKey);
+          var gRes = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: p.systemPrompt || '' }] },
+              contents: [{ role: 'user', parts: [{ text: p.userPrompt || '' }] }],
+              generationConfig: {
+                temperature: p.temperature != null ? p.temperature : 0.25,
+                maxOutputTokens: p.maxOutputTokens || 2048,
+                responseMimeType: 'application/json'
+              }
+            }),
+            signal: controller ? controller.signal : undefined
+          });
+          var gJson = await gRes.json().catch(function () { return {}; });
+          if (gRes.ok) {
+            var gText = '';
+            if (gJson.candidates && gJson.candidates[0] && gJson.candidates[0].content && Array.isArray(gJson.candidates[0].content.parts)) {
+              gText = gJson.candidates[0].content.parts.map(function (pt) { return (pt && pt.text && !pt.thought) ? pt.text : ''; }).join('\n');
+            }
+            if (gText) {
+              return {
+                rawText: String(gText),
+                tier: 'byok_gemini',
+                tierLabel: 'Tầng 3 · BYOK Gemini + Lớp Kiểm Chứng',
+                model: gModel
+              };
+            }
+          }
+          lastGeminiErr = new Error((gJson.error && gJson.error.message) || ('Gemini HTTP ' + gRes.status));
+          // Stop trying other models if key itself is invalid
+          if (gRes.status === 400 && /API_KEY_INVALID|API key not valid/i.test(lastGeminiErr.message)) break;
+        }
+        throw lastGeminiErr || new Error('Gemini BYOK failed');
+      } catch (byokErr) {
+        // Automatic seamless failover to Tier 2 Cloudflare Workers AI Proxy!
+        if (proxyUrl && !(controller && controller.signal && controller.signal.aborted)) {
+          return await invokeProxy(controller ? controller.signal : undefined, true);
+        }
+        throw byokErr;
       }
-      var gText = '';
-      if (gJson.candidates && gJson.candidates[0] && gJson.candidates[0].content && Array.isArray(gJson.candidates[0].content.parts)) {
-        gText = gJson.candidates[0].content.parts.map(function (pt) { return pt.text || ''; }).join('\n');
-      }
-      return {
-        rawText: String(gText || ''),
-        tier: 'byok_gemini',
-        tierLabel: 'Tầng 3 · BYOK Gemini + Lớp Kiểm Chứng',
-        model: gModel
-      };
     } finally {
       if (timer) clearTimeout(timer);
     }
@@ -1242,10 +1441,11 @@
     }
 
     var systemPrompt = [
-      'You are a Senior Certified IELTS Writing Examiner grading strictly on the official 1.0–9.0 scale (0.5 increments).',
+      'You are a Senior Certified IELTS Writing Examiner grading strictly on the official 1.0–9.0 scale (0.5 increments). NEVER be overly generous or inflate weak writing.',
+      'STRICT CALIBRATION ANCHORS: Band 3.5–4.0 = frequent basic A1/A2 errors (subject-verb agreement like "government need / it have / rain come", wrong quantifiers like "many money / many tree", missing articles, basic repetitive words like "good / bad / big") causing noticeable strain; Band 5.0 = noticeable errors but mostly accurate simple sentences and clearer control; Band 6.0 = mix of simple and complex sentences with occasional errors; Band 7.0+ = frequent error-free complex sentences, precise academic lexis, clear academic register.',
       'CRITICAL ANTI-HALLUCINATION RULE: Every item in grammarFixes[].evidenceQuote and lexicalUpgrades[].evidenceQuote MUST be copied VERBATIM (exact substring) from the student essay. Never invent or paraphrase quotes.',
       'Respond ONLY in valid JSON with exact keys:',
-      '{"scores":{"tr":6.5,"cc":6.5,"lr":6.5,"gra":6.5},"summaryVi":"2-3 concise Vietnamese sentences","criteriaFeedback":{"tr":"Vietnamese","cc":"Vietnamese","lr":"Vietnamese","gra":"Vietnamese"},"strengths":["Vietnamese"],"improvements":["Vietnamese"],"grammarFixes":[{"evidenceQuote":"exact phrase from essay","corrected":"fixed phrase","noteVi":"Vietnamese explanation"}],"lexicalUpgrades":[{"evidenceQuote":"exact weak phrase from essay","upgrade":"Band 7.5+ academic alternative","meaningVi":"Vietnamese meaning"}]}'
+      '{"scores":{"tr":5.0,"cc":5.0,"lr":5.0,"gra":4.5},"summaryVi":"2-3 concise Vietnamese sentences","criteriaFeedback":{"tr":"Vietnamese","cc":"Vietnamese","lr":"Vietnamese","gra":"Vietnamese"},"strengths":["Vietnamese"],"improvements":["Vietnamese"],"grammarFixes":[{"evidenceQuote":"exact phrase from essay","corrected":"fixed phrase","noteVi":"Vietnamese explanation"}],"lexicalUpgrades":[{"evidenceQuote":"exact weak phrase from essay","upgrade":"Band 7.5+ academic alternative","meaningVi":"Vietnamese meaning"}]}'
     ].join(' ');
 
     var userPrompt = JSON.stringify({
