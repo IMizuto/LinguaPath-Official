@@ -25,7 +25,8 @@
   };
 
   var DEFAULT_GEMINI_MODEL = 'gemini-3.5-flash-lite';
-  var GEMINI_FALLBACK_CHAIN = ['gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-3.8-flash'];
+  var DEFAULT_OPENAI_MODEL = 'gpt-6-luna';
+  var GEMINI_FALLBACK_CHAIN = ['gemini-3.5-flash-lite'];
   var DEFAULT_PROXY_URL = 'https://linguapath-ai-proxy.hoangtheanh398.workers.dev';
 
   // Curated Academic Word List (AWL) & Band 7.0-9.0 IELTS academic stems (open linguistic inventory)
@@ -1204,8 +1205,10 @@
 
   function normalizeGeminiModel(rawModel) {
     var m = String(rawModel || '').trim().replace(/^models\//i, '');
-    if (!m || /^gemini-(1\.5|2\.0|2\.5)-/i.test(m)) return DEFAULT_GEMINI_MODEL;
-    return m;
+    if (m === DEFAULT_OPENAI_MODEL) return DEFAULT_OPENAI_MODEL;
+    if (m === DEFAULT_GEMINI_MODEL) return DEFAULT_GEMINI_MODEL;
+    if (/^gpt-/i.test(m)) return DEFAULT_OPENAI_MODEL;
+    return DEFAULT_GEMINI_MODEL;
   }
 
   // Config helpers (safe in both Browser & Node)
@@ -1328,7 +1331,7 @@
       try {
         // Tier 3A: OpenRouter BYOK
         if (/^sk-or-/i.test(apiKey)) {
-          var orModel = /gemini/i.test(model) ? ('google/' + model.replace(/^google\//i, '')) : ('google/' + DEFAULT_GEMINI_MODEL);
+          var orModel = /gpt-/i.test(model) ? ('openai/' + model.replace(/^openai\//i, '')) : ('google/' + DEFAULT_GEMINI_MODEL);
           var orRes = await fetch('https://openrouter.ai/api/v1/chat/completions', {
             method: 'POST',
             headers: {
@@ -1357,23 +1360,60 @@
           return {
             rawText: String(orText || ''),
             tier: 'byok_openrouter',
-            tierLabel: 'Tầng 3 · BYOK OpenRouter + Lớp Kiểm Chứng',
+            tierLabel: 'AI Examiner (OpenRouter) + Kiểm chứng trích dẫn',
             model: orModel
           };
         }
 
-        // Tier 3B: Google Gemini BYOK with active model fallback chain
-        var candidates = [model];
+        // Tier 3B: OpenAI Direct BYOK (gpt-6-luna)
+        if (/^sk-/i.test(apiKey)) {
+          var oaModel = /^gpt-/i.test(model) ? model : DEFAULT_OPENAI_MODEL;
+          var oaRes = await fetch('https://api.openai.com/v1/chat/completions', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': 'Bearer ' + apiKey
+            },
+            body: JSON.stringify({
+              model: oaModel,
+              temperature: p.temperature != null ? p.temperature : 0.25,
+              max_tokens: p.maxOutputTokens || 2048,
+              response_format: { type: 'json_object' },
+              messages: [
+                { role: 'system', content: p.systemPrompt || '' },
+                { role: 'user', content: p.userPrompt || '' }
+              ]
+            }),
+            signal: controller ? controller.signal : undefined
+          });
+          var oaJson = await oaRes.json().catch(function () { return {}; });
+          if (!oaRes.ok) {
+            throw new Error((oaJson.error && oaJson.error.message) || ('OpenAI HTTP ' + oaRes.status));
+          }
+          var oaText = oaJson.choices && oaJson.choices[0] && oaJson.choices[0].message ? oaJson.choices[0].message.content : '';
+          return {
+            rawText: String(oaText || ''),
+            tier: 'byok_openai',
+            tierLabel: 'AI Examiner (OpenAI) + Kiểm chứng trích dẫn',
+            model: oaModel
+          };
+        }
+
+        // Tier 3C: Google Gemini BYOK (API key via header, never in URL)
+        var candidates = [/gemini-/i.test(model) ? model : DEFAULT_GEMINI_MODEL];
         for (var ci = 0; ci < GEMINI_FALLBACK_CHAIN.length; ci++) {
           if (candidates.indexOf(GEMINI_FALLBACK_CHAIN[ci]) === -1) candidates.push(GEMINI_FALLBACK_CHAIN[ci]);
         }
         var lastGeminiErr = null;
         for (var gi = 0; gi < candidates.length; gi++) {
           var gModel = candidates[gi];
-          var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(gModel) + ':generateContent?key=' + encodeURIComponent(apiKey);
+          var url = 'https://generativelanguage.googleapis.com/v1beta/models/' + encodeURIComponent(gModel) + ':generateContent';
           var gRes = await fetch(url, {
             method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey
+            },
             body: JSON.stringify({
               systemInstruction: { parts: [{ text: p.systemPrompt || '' }] },
               contents: [{ role: 'user', parts: [{ text: p.userPrompt || '' }] }],

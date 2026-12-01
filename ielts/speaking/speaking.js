@@ -5734,27 +5734,19 @@
     var TIMEOUT_MS = 18000;
     var LIVE_TIMEOUT_MS = 12000;
     var GOOGLE_FALLBACK_CHAIN = [
-      'gemini-3.5-flash-lite',
-      'gemini-3.1-flash-lite',
-      'gemini-3.8-flash',
-      'gemini-4-hydrogen'
+      'gemini-3.5-flash-lite'
     ];
     var ALLOWED_MODELS = [
       'gemini-3.5-flash-lite',
-      'gemini-3.1-flash-lite',
-      'gemini-3.8-flash',
-      'gemini-4-hydrogen',
-      'gemini-4-neon',
-      'gemini-4-argon',
-      'gpt-4o-mini',
-      'gpt-4o',
-      'llama-3.3-70b-versatile'
+      'gpt-6-luna'
     ];
     var THINKING_LEVELS = { low: 1, medium: 1, high: 1, xhigh: 1 };
 
     function normalizeModel(model) {
       var m = String(model || '').trim();
-      return ALLOWED_MODELS.indexOf(m) !== -1 ? m : ALLOWED_MODELS[0];
+      if (ALLOWED_MODELS.indexOf(m) !== -1) return m;
+      if (/^gpt-/i.test(m)) return 'gpt-6-luna';
+      return 'gemini-3.5-flash-lite';
     }
 
     function isGoogleModelName(model) {
@@ -5793,7 +5785,7 @@
         return list;
       }
       if (chosenModel && !isGoogleModelName(chosenModel)) pushUnique(chosenModel);
-      pushUnique('gpt-4o-mini');
+      pushUnique('gpt-6-luna');
       return list;
     }
 
@@ -6046,7 +6038,7 @@
 
       function tryGoogleCandidate(idx) {
         var model = candidates[idx];
-        var url = API_ROOT + encodeURIComponent(model) + ':generateContent?key=' + encodeURIComponent(apiKey);
+        var url = API_ROOT + encodeURIComponent(model) + ':generateContent';
         var ctrl = typeof AbortController === 'function' ? new AbortController() : null;
         var timedOut = false;
         var timerId = setTimeout(function () {
@@ -6084,7 +6076,10 @@
 
         return fetch(url, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
+          headers: {
+            'Content-Type': 'application/json',
+            'x-goog-api-key': apiKey
+          },
           body: JSON.stringify(payload),
           signal: ctrl ? ctrl.signal : undefined
         }).then(function (resp) {
