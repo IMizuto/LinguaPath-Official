@@ -1,4 +1,4 @@
-const CACHE_NAME = "linguapath-cache-v166";
+const CACHE_NAME = "linguapath-cache-v167";
 const OFFLINE_CACHE = "linguapath-offline-packs-v1";
 const WHISPER_CACHE = "lp-whisper-runtime-v1";
 const CORE_ASSETS = [
@@ -97,6 +97,7 @@ const CORE_ASSETS = [
   "./hsk/speaking/index.html",
   "./hsk/mock/index.html",
   "./toeic/index.html",
+  "./toeic/toeic-lectures-modal.js",
   "./toeic/roadmap/index.html",
   "./toeic/roadmap/roadmap_data.js",
   "./toeic/roadmap/roadmap.js",
@@ -106,12 +107,15 @@ const CORE_ASSETS = [
   "./toeic/grammar/index.html",
   "./toeic/listening/index.html",
   "./toeic/listening/data/listening_manifest.js",
+  "./toeic/listening/data/listening_lectures.js",
   "./toeic/reading/index.html",
   "./toeic/reading/data/reading_manifest.js",
+  "./toeic/reading/data/reading_lectures.js",
   "./toeic/mock/index.html",
   "./toeic/mock/data/mock_catalog.js",
   "./toeic/speaking-writing/index.html",
-  "./toeic/speaking-writing/data/sw_manifest.js"
+  "./toeic/speaking-writing/data/sw_manifest.js",
+  "./toeic/speaking-writing/data/sw_lectures.js"
 ];
 
 const OFFLINE_PACKS = {
@@ -148,7 +152,7 @@ const OFFLINE_PACKS = {
     "./assets/lp-vocab-collector.js", "./assets/s4-word-dict.js"
   ],
   toeic: [
-    "./toeic/index.html",
+    "./toeic/index.html", "./toeic/toeic-lectures-modal.js",
     "./toeic/roadmap/index.html", "./toeic/roadmap/roadmap_data.js", "./toeic/roadmap/roadmap.js",
     "./toeic/vocab/index.html", "./toeic/vocab/data/vocab_manifest.js",
     "./toeic/vocab/data/confusables_data.js",
@@ -159,10 +163,10 @@ const OFFLINE_PACKS = {
     "./toeic/vocab/media/u4_finance_law.svg", "./toeic/vocab/media/u4_sw_academic.svg",
     "./toeic/grammar/index.html", "./toeic/grammar/data/grammar_part1.js",
     "./toeic/grammar/data/grammar_part2.js", "./toeic/grammar/data/grammar_cheatsheets.js",
-    "./toeic/listening/index.html", "./toeic/listening/data/listening_manifest.js",
-    "./toeic/reading/index.html", "./toeic/reading/data/reading_manifest.js",
+    "./toeic/listening/index.html", "./toeic/listening/data/listening_manifest.js", "./toeic/listening/data/listening_lectures.js",
+    "./toeic/reading/index.html", "./toeic/reading/data/reading_manifest.js", "./toeic/reading/data/reading_lectures.js",
     "./toeic/mock/index.html", "./toeic/mock/data/mock_catalog.js",
-    "./toeic/speaking-writing/index.html", "./toeic/speaking-writing/data/sw_manifest.js"
+    "./toeic/speaking-writing/index.html", "./toeic/speaking-writing/data/sw_manifest.js", "./toeic/speaking-writing/data/sw_lectures.js"
   ]
 };
 
