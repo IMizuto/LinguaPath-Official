@@ -1421,7 +1421,7 @@
 
     if (typeof o.onStatus === 'function') {
       try {
-        o.onStatus('⏳ Đang chuẩn hóa & phân tích giọng nói...');
+        o.onStatus('Đang chuẩn hóa & phân tích giọng nói...');
       } catch (e) {}
     }
 
@@ -1475,7 +1475,7 @@
       var tryProxyOrLocal = function (prevRes) {
         if (hasProxyStt) {
           if (typeof o.onStatus === 'function') {
-            try { o.onStatus('⚡ Đang chuẩn hóa câu nói bằng Whisper Large v3 Turbo...'); } catch (e) {}
+            try { o.onStatus('Đang chuẩn hóa câu nói bằng Whisper Large v3 Turbo...'); } catch (e) {}
           }
           // Ưu tiên gửi trực tiếp blob nén gốc (.webm Opus / .mp4 / .ogg <= 2.4MB): nhẹ hơn 7 lần so với WAV và giữ nguyên dải động gốc không bị nén méo!
           var canSendNativeBlob = Boolean(
