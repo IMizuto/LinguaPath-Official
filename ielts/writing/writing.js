@@ -671,14 +671,41 @@
     });
     const reportEl = document.getElementById('writingVerifierReport');
     if (reportEl) {
+      const findSourceSentence = (quote) => {
+        if (!quote || !ctx.essayText) return '';
+        const qNorm = String(quote).toLowerCase().trim();
+        const sents = String(ctx.essayText).split(/(?<=[.!?])\s+|\n+/).map(s => s.trim()).filter(Boolean);
+        return sents.find(s => s.toLowerCase().includes(qNorm)) || '';
+      };
       const itemsHtml = audit.items.length
-        ? `<div class="lp-v-list-card"><h5>Đối Khớp Trích Dẫn Từ Nhận Xét AI Đã Dán (${audit.items.length} mục)</h5><div class="lp-v-items">${audit.items.map(it => `<div class="lp-v-item ${it.verified ? '' : 'is-flagged'}"><div class="lp-v-item-top"><div class="lp-v-diff"><span class="lp-v-orig">"${escHtml(it.evidenceQuote)}"</span></div>${window.LPAIVerifier.renderQuoteBadgeHtml(it)}</div><div class="lp-v-note">${escHtml(it.noteVi)}</div></div>`).join('')}</div></div>`
-        : `<div class="lp-v-summary">Không phát hiện cụm trích dẫn dạng <code>'cụm từ' → ...</code> trong văn bản đã dán. Bộ kiểm định đã hoàn tất đối chiếu Band Sanity Guard theo độ dài thực tế (${audit.metrics.wordCount} từ).</div>`;
+        ? `<div class="lp-v-list-card"><h5>Đối khớp trích dẫn từ nhận xét đã dán (${audit.items.length} mục)</h5><div class="lp-v-items">${audit.items.map(it => {
+          const srcSent = it.verified ? (findSourceSentence(it.matchedSpan || it.evidenceQuote) || it.matchedSpan || '') : '';
+          const srcHtml = it.verified
+            ? (srcSent ? `<div class="lp-v-note"><b>Câu nguồn trong bài:</b> “${escHtml(srcSent)}”</div>` : '')
+            : `<div class="lp-v-note"><b>Đối chiếu bài làm:</b> Không tìm thấy cụm từ này trong nguyên văn (${audit.metrics.wordCount} từ) — AI bên ngoài có thể đã tự suy diễn.</div>`;
+          return `<div class="lp-v-item ${it.verified ? '' : 'is-flagged'}"><div class="lp-v-item-top"><div class="lp-v-diff"><span class="lp-v-orig">“${escHtml(it.evidenceQuote)}”</span></div>${window.LPAIVerifier.renderQuoteBadgeHtml(it)}</div>${srcHtml}</div>`;
+        }).join('')}</div></div>`
+        : `<div class="lp-v-summary">Không phát hiện cụm trích dẫn dạng <code>'cụm từ' → ...</code> trong văn bản đã dán. Đã đối chiếu Band Sanity Guard theo độ dài thực tế (${audit.metrics.wordCount} từ).</div>`;
       reportEl.innerHTML = `<div class="lp-v-report">${window.LPAIVerifier.renderVerificationStripHtml(audit.verification, audit.metrics, { skill: 'writing' })}${itemsHtml}</div>`;
+    }
+    if (ctx.sub) {
+      const prevEval = (ctx.sub.aiEvaluation && typeof ctx.sub.aiEvaluation === 'object') ? ctx.sub.aiEvaluation : {};
+      ctx.sub.aiEvaluation = Object.assign({}, prevEval, {
+        bandOverall: prevEval.bandOverall || (document.getElementById('aiScoreOverall')?.value || ''),
+        bandTR: prevEval.bandTR || (document.getElementById('aiScoreTR')?.value || ''),
+        bandCC: prevEval.bandCC || (document.getElementById('aiScoreCC')?.value || ''),
+        bandLR: prevEval.bandLR || (document.getElementById('aiScoreLR')?.value || ''),
+        bandGRA: prevEval.bandGRA || (document.getElementById('aiScoreGRA')?.value || ''),
+        feedback: document.getElementById('aiFeedbackText')?.value.trim() || prevEval.feedback || '',
+        corrections: document.getElementById('aiCorrectionsText')?.value.trim() || prevEval.corrections || '',
+        verification: audit.verification,
+        updatedAt: new Date().toISOString()
+      });
+      saveWritingSubmissionRecord(ctx.sub);
     }
     if (window.S4UI) {
       const v = audit.verification;
-      window.S4UI.toast(v.unverifiedCount > 0 ? 'warn' : 'success', `Kiểm chứng trích dẫn: ${v.verifiedCount}/${v.totalChecked} khớp nguyên văn (${v.groundingRatePct}%).`);
+      window.S4UI.toast(v.unverifiedCount > 0 ? 'warn' : 'success', `Kiểm tra trích dẫn: ${v.verifiedCount}/${v.totalChecked} khớp nguyên văn (${v.groundingRatePct}%).`);
     }
   };
 

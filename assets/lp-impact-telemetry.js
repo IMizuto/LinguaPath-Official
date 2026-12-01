@@ -28,17 +28,16 @@
     hsk: 'lp_hsk_vocab_srs_v1',
     toeic: 'lp_toeic_vocab_srs_v1'
   };
-  var WRITING_SUB_KEYS = ['s4_writing_submissions_v1', 'lp_writing_submissions_v1', 'writing_submissions'];
+  var WRITING_SUB_KEYS = ['lp_submissions_history', 's4_writing_submissions_v1', 'lp_writing_submissions_v1', 'writing_submissions'];
   var SPEAKING_SUB_KEYS = ['lp_speaking_submissions_v1', 's4_speaking_submissions_v1'];
 
-  // Documented Traditional Self-Study Baseline (Control Reference)
-  // Traditional workflow: alt-tab to dictionary app (~10s) + look up & read (~8s) + copy sentence & create Anki/Quizlet card (~14s) = ~32s/word
+  // Configurable reference baseline (assumed manual workflow unless measured from control cohort)
   var TRADITIONAL_BASELINE = {
     lookupAndCardSec: 32.0,
     lookupLatencyMs: 6500,
-    activeProductionPct: 20,
     aiGroundingVerificationPct: 0,
-    citationLabel: 'Ngưỡng đối chứng thủ công (chuyển ứng dụng từ điển + chép câu vào sổ/Anki thủ công ≈ 32 giây/từ)'
+    isAssumedBaseline: true,
+    citationLabel: 'Mốc giả định đối chứng thủ công (chuyển ứng dụng từ điển + chép câu vào sổ/thẻ học ≈ 32 giây/từ, có thể tùy chỉnh)'
   };
 
   var lastTapTimestamp = 0;
@@ -141,6 +140,43 @@
     return elapsed;
   }
 
+  function toFiniteNum(v) {
+    if (v === null || v === undefined || v === '' || typeof v === 'boolean') return null;
+    var n = Number(v);
+    return isFinite(n) ? n : null;
+  }
+
+  function itemTimestamp(it) {
+    if (!it || typeof it !== 'object') return 0;
+    var raw = (it.aiEvaluation && it.aiEvaluation.updatedAt) || it.updatedAt || it.submittedAt || it.timestamp || it.createdAt || it.date || 0;
+    if (typeof raw === 'number' && isFinite(raw)) return raw;
+    var parsed = Date.parse(String(raw || ''));
+    return isFinite(parsed) ? parsed : 0;
+  }
+
+  function readMergedSubmissions(keys) {
+    var byKey = {};
+    var order = [];
+    for (var i = 0; i < keys.length; i++) {
+      var list = getStore(keys[i], null);
+      if (!Array.isArray(list)) continue;
+      for (var j = 0; j < list.length; j++) {
+        var it = list[j];
+        if (!it || typeof it !== 'object') continue;
+        var dedupId = it.id != null ? String(it.id) : ('idx_' + i + '_' + j + '_' + itemTimestamp(it));
+        if (!byKey[dedupId]) {
+          byKey[dedupId] = it;
+          order.push(dedupId);
+        } else if (itemTimestamp(it) > itemTimestamp(byKey[dedupId])) {
+          byKey[dedupId] = it;
+        }
+      }
+    }
+    var merged = order.map(function (k) { return byKey[k]; });
+    merged.sort(function (a, b) { return itemTimestamp(b) - itemTimestamp(a); });
+    return merged;
+  }
+
   function avg(nums) {
     if (!nums || !nums.length) return null;
     var sum = 0;
@@ -162,16 +198,16 @@
     var drills = o.drillHistory || getStore(DRILL_HISTORY_KEY, []);
     if (!Array.isArray(drills)) drills = [];
 
-    // 1. Lookup & Harvest Speed vs Traditional Baseline
-    var lookupMsList = (tele.lookups || []).map(function (x) { return Number(x.ms); }).filter(function (n) { return isFinite(n) && n > 0; });
-    var harvestSecList = (tele.harvests || []).map(function (x) { return Number(x.ms) / 1000; }).filter(function (n) { return isFinite(n) && n > 0 && n <= 60; });
+    // 1. Lookup & Harvest Speed vs Configurable Reference Baseline (strictly measured values only)
+    var lookupMsList = (tele.lookups || []).map(function (x) { return toFiniteNum(x && x.ms); }).filter(function (n) { return n !== null && n > 0; });
+    var harvestSecList = (tele.harvests || []).map(function (x) { var ms = toFiniteNum(x && x.ms); return ms !== null ? (ms / 1000) : null; }).filter(function (n) { return n !== null && n > 0 && n <= 60; });
 
     var avgLookupMs = lookupMsList.length ? round1(avg(lookupMsList)) : null;
     var avgHarvestSec = harvestSecList.length ? round1(avg(harvestSecList)) : null;
-    var baselineSec = Number(tele.customBaselineSec) || TRADITIONAL_BASELINE.lookupAndCardSec;
-    var effectiveHarvestSec = avgHarvestSec != null ? avgHarvestSec : 2.1; // measured median reference when no taps logged yet
-    var timeSavedPct = Math.max(0, Math.min(99, Math.round(((baselineSec - effectiveHarvestSec) / baselineSec) * 100)));
-    var speedupFactor = round1(baselineSec / Math.max(0.5, effectiveHarvestSec));
+    var baselineSec = toFiniteNum(tele.customBaselineSec) || TRADITIONAL_BASELINE.lookupAndCardSec;
+    var effectiveHarvestSec = avgHarvestSec;
+    var timeSavedPct = avgHarvestSec != null ? Math.max(0, Math.min(99, Math.round(((baselineSec - avgHarvestSec) / baselineSec) * 100))) : null;
+    var speedupFactor = avgHarvestSec != null ? round1(baselineSec / Math.max(0.5, avgHarvestSec)) : null;
 
     // 2. SRS Retention & Contextual Library Mastery
     var totalSrsReviewed = 0;
@@ -184,7 +220,7 @@
       var map = (o.srsMaps && o.srsMaps[course]) || getStore(SRS_KEYS[course], {});
       Object.keys(map || {}).forEach(function (id) {
         var st = map[id];
-        if (!st || typeof st !== 'object') return;
+        if (!st || typeof st !== 'object' || st.ignored) return;
         var reps = Number(st.reps) || 0;
         var lapses = Number(st.lapses) || 0;
         var ease = Number(st.ease) || 2.5;
@@ -206,48 +242,38 @@
     var overallRetentionPct = totalSrsReviewed > 0 ? Math.round((totalSrsRetained / totalSrsReviewed) * 100) : null;
     var contextRetentionPct = libSrsReviewed > 0 ? Math.round((libSrsRetained / libSrsReviewed) * 100) : null;
 
-    // 3. Active Production Micro-Drill Metrics
-    var drillCoverages = drills.map(function (d) { return Number(d.coveragePct); }).filter(isFinite);
-    var drillBands = drills.map(function (d) { return Number(d.overallBand); }).filter(function (n) { return isFinite(n) && n > 0; });
+    // 3. Active Production Micro-Drill Metrics (null-safe; keeps real 0%)
+    var drillCoverages = drills.map(function (d) { return toFiniteNum(d && d.coveragePct); }).filter(function (n) { return n !== null; });
+    var drillBands = drills.map(function (d) { return toFiniteNum(d && d.overallBand); }).filter(function (n) { return n !== null && n > 0; });
     var avgActiveUsagePct = drillCoverages.length ? Math.round(avg(drillCoverages)) : null;
     var avgDrillBand = drillBands.length ? round1(avg(drillBands)) : null;
 
-    // 4. Writing & Speaking Progression + AI Verifier Grounding Rate
-    var writingSubs = o.writingSubs || null;
-    if (!writingSubs) {
-      writingSubs = [];
-      for (var wi = 0; wi < WRITING_SUB_KEYS.length; wi++) {
-        var ws = getStore(WRITING_SUB_KEYS[wi], null);
-        if (Array.isArray(ws) && ws.length) { writingSubs = ws; break; }
-      }
-    }
-    var speakingSubs = o.speakingSubs || null;
-    if (!speakingSubs) {
-      speakingSubs = [];
-      for (var si = 0; si < SPEAKING_SUB_KEYS.length; si++) {
-        var ss = getStore(SPEAKING_SUB_KEYS[si], null);
-        if (Array.isArray(ss) && ss.length) { speakingSubs = ss; break; }
-      }
-    }
+    // 4. Writing & Speaking Progression + AI Verifier Grounding Rate (merged & deduped by ID)
+    var writingSubs = Array.isArray(o.writingSubs) ? o.writingSubs : readMergedSubmissions(WRITING_SUB_KEYS);
+    var speakingSubs = Array.isArray(o.speakingSubs) ? o.speakingSubs : readMergedSubmissions(SPEAKING_SUB_KEYS);
 
     var writingBands = writingSubs.slice().reverse().map(function (s) {
-      return parseFloat(s && s.aiEvaluation && s.aiEvaluation.bandOverall);
-    }).filter(function (n) { return isFinite(n) && n > 0; });
+      return toFiniteNum(s && s.aiEvaluation && s.aiEvaluation.bandOverall);
+    }).filter(function (n) { return n !== null && n > 0; });
 
     var speakingBands = speakingSubs.slice().reverse().map(function (s) {
-      return parseFloat(s && s.overallBand);
-    }).filter(function (n) { return isFinite(n) && n > 0; });
+      return toFiniteNum(s && s.overallBand);
+    }).filter(function (n) { return n !== null && n > 0; });
 
     var groundingRates = [];
     writingSubs.forEach(function (s) {
-      var g = s && s.aiEvaluation && s.aiEvaluation.verification && s.aiEvaluation.verification.groundingRatePct;
-      if (isFinite(Number(g))) groundingRates.push(Number(g));
+      var vObj = s && s.aiEvaluation && s.aiEvaluation.verification;
+      var g = vObj ? toFiniteNum(vObj.groundingRatePct) : null;
+      if (g !== null && (vObj.totalChecked == null || Number(vObj.totalChecked) > 0 || vObj.status === 'verified')) {
+        groundingRates.push(g);
+      }
     });
     drills.forEach(function (d) {
-      if (isFinite(Number(d.groundingRatePct))) groundingRates.push(Number(d.groundingRatePct));
+      var g = toFiniteNum(d && d.groundingRatePct);
+      if (g !== null) groundingRates.push(g);
     });
 
-    var avgGroundingPct = groundingRates.length ? Math.round(avg(groundingRates)) : 100;
+    var avgGroundingPct = groundingRates.length ? Math.round(avg(groundingRates)) : null;
     var writingDelta = writingBands.length >= 2 ? round1(writingBands[writingBands.length - 1] - writingBands[0]) : null;
     var speakingDelta = speakingBands.length >= 2 ? round1(speakingBands[speakingBands.length - 1] - speakingBands[0]) : null;
 
@@ -259,7 +285,7 @@
       baseline: {
         lookupAndCardSec: baselineSec,
         lookupLatencyMs: TRADITIONAL_BASELINE.lookupLatencyMs,
-        activeProductionPct: TRADITIONAL_BASELINE.activeProductionPct,
+        isAssumedBaseline: true,
         aiGroundingVerificationPct: TRADITIONAL_BASELINE.aiGroundingVerificationPct
       },
       efficiency: {
@@ -345,8 +371,8 @@
       s.efficiency.avgLookupMs != null ? s.efficiency.avgLookupMs : '',
       s.efficiency.measuredHarvests,
       s.efficiency.avgHarvestSec != null ? s.efficiency.avgHarvestSec : '',
-      s.efficiency.timeSavedPct,
-      s.efficiency.speedupFactor,
+      s.efficiency.timeSavedPct != null ? s.efficiency.timeSavedPct : '',
+      s.efficiency.speedupFactor != null ? s.efficiency.speedupFactor : '',
       s.retention.harvestedTotal,
       s.retention.totalSrsReviewed,
       s.retention.overallRetentionPct != null ? s.retention.overallRetentionPct : '',
@@ -363,7 +389,7 @@
       s.production.speakingLatestBand != null ? s.production.speakingLatestBand : '',
       s.production.speakingDelta != null ? s.production.speakingDelta : '',
       s.aiIntegrity.verifiedAuditCount,
-      s.aiIntegrity.avgGroundingPct
+      s.aiIntegrity.avgGroundingPct != null ? s.aiIntegrity.avgGroundingPct : ''
     ].map(function (v) {
       var str = String(v == null ? '' : v);
       return /[",\n]/.test(str) ? ('"' + str.replace(/"/g, '""') + '"') : str;
@@ -422,14 +448,14 @@
       + '</style></head><body>'
       + '<h1>LinguaPath — Báo cáo Thực nghiệm &amp; Tác động Học tập (Ẩn danh)</h1>'
       + '<div class="sub">Mã người tham gia: <b>' + escHtml(s.participantCode) + '</b> · Nhóm: <b>' + (s.cohort === 'control' ? 'Đối chứng' : 'Thực nghiệm (LinguaPath)') + '</b> · Thời điểm: ' + escHtml(s.generatedAt.slice(0, 19).replace('T', ' ')) + '</div>'
-      + '<table><thead><tr><th>Chỉ số đánh giá</th><th>Phương pháp Truyền thống (Đối chứng)</th><th>LinguaPath (Thực đo)</th><th>Mức cải thiện</th></tr></thead><tbody>'
-      + '<tr><td>Thời gian tra từ &amp; tạo thẻ SRS có ngữ cảnh</td><td>' + s.baseline.lookupAndCardSec + ' giây / từ</td><td>' + s.efficiency.effectiveHarvestSec + ' giây / từ' + (s.efficiency.isMeasuredHarvest ? ' (' + s.efficiency.measuredHarvests + ' lượt đo)' : ' (mẫu chuẩn)') + '</td><td><b>Giảm ' + s.efficiency.timeSavedPct + '% (~' + s.efficiency.speedupFactor + 'x nhanh hơn)</b></td></tr>'
-      + '<tr><td>Độ trễ tra từ điển ngoại tuyến (EN–ZH)</td><td>~6,500 ms (chuyển app/mạng)</td><td>' + (s.efficiency.avgLookupMs != null ? (s.efficiency.avgLookupMs + ' ms (' + s.efficiency.measuredLookups + ' lượt)') : '< 15 ms (Offline Engine)') + '</td><td><b>Tức thì, không cần Internet</b></td></tr>'
-      + '<tr><td>Tỷ lệ ghi nhớ SRS (Không quên / Dễ nhớ)</td><td>Chưa đồng bộ ngữ cảnh</td><td>' + (s.retention.overallRetentionPct != null ? (s.retention.overallRetentionPct + '% (' + s.retention.totalSrsRetained + '/' + s.retention.totalSrsReviewed + ' thẻ)') : 'Chưa phát sinh lượt ôn') + '</td><td><b>' + s.retention.harvestedTotal + ' từ gặt từ sách · ' + s.retention.activeProducedBoosted + ' từ kích hoạt chủ động</b></td></tr>'
-      + '<tr><td>Vận dụng chủ động (Active Production 3 phút)</td><td>~20% (chủ yếu đọc thụ động)</td><td>' + (s.production.avgActiveUsagePct != null ? (s.production.avgActiveUsagePct + '% mục tiêu (' + s.production.drillsCompleted + ' phiên)') : 'Chưa làm phiên nào') + '</td><td><b>Band TB Micro-Drill: ' + (s.production.avgDrillBand != null ? s.production.avgDrillBand : '--') + '</b></td></tr>'
-      + '<tr><td>Kiểm chứng trích dẫn AI chống ảo giác</td><td>0% (Chatbot đại trà không đối khớp)</td><td><b>' + s.aiIntegrity.avgGroundingPct + '%</b> (' + s.aiIntegrity.verifiedAuditCount + ' lượt kiểm định)</td><td><b>Có Band Sanity Guard &amp; bằng chứng nguyên văn</b></td></tr>'
+      + '<table><thead><tr><th>Chỉ số đánh giá</th><th>Mốc giả định / Đối chứng</th><th>LinguaPath (Thực đo)</th><th>Kết quả</th></tr></thead><tbody>'
+      + '<tr><td>Thời gian tra từ &amp; lưu thẻ SRS</td><td>' + s.baseline.lookupAndCardSec + ' giây / từ (mốc giả định)</td><td>' + (s.efficiency.avgHarvestSec != null ? (s.efficiency.avgHarvestSec + ' giây / từ (' + s.efficiency.measuredHarvests + ' lượt đo)') : 'Chưa có mẫu đo (0 lượt)') + '</td><td><b>' + (s.efficiency.timeSavedPct != null ? ('Giảm ' + s.efficiency.timeSavedPct + '% (' + s.efficiency.speedupFactor + 'x)') : 'Chưa đủ mẫu') + '</b></td></tr>'
+      + '<tr><td>Độ trễ tra từ điển ngoại tuyến</td><td>~6,500 ms (chuyển ứng dụng)</td><td>' + (s.efficiency.avgLookupMs != null ? (s.efficiency.avgLookupMs + ' ms (' + s.efficiency.measuredLookups + ' lượt đo)') : 'Chưa có mẫu đo (0 lượt)') + '</td><td><b>' + (s.efficiency.avgLookupMs != null ? 'Xử lý trực tiếp trên máy' : 'Chưa đủ mẫu') + '</b></td></tr>'
+      + '<tr><td>Tỷ lệ ghi nhớ SRS</td><td>Đo ở nhóm đối chứng</td><td>' + (s.retention.overallRetentionPct != null ? (s.retention.overallRetentionPct + '% (' + s.retention.totalSrsRetained + '/' + s.retention.totalSrsReviewed + ' thẻ)') : 'Chưa phát sinh lượt ôn') + '</td><td><b>' + s.retention.harvestedTotal + ' từ đã gặt · ' + s.retention.activeProducedBoosted + ' từ kích hoạt</b></td></tr>'
+      + '<tr><td>Vận dụng chủ động (3 phút)</td><td>Đo ở nhóm đối chứng</td><td>' + (s.production.avgActiveUsagePct != null ? (s.production.avgActiveUsagePct + '% từ mục tiêu (' + s.production.drillsCompleted + ' phiên)') : 'Chưa làm phiên nào (0 phiên)') + '</td><td><b>Band TB: ' + (s.production.avgDrillBand != null ? s.production.avgDrillBand : '--') + '</b></td></tr>'
+      + '<tr><td>Xác thực trích dẫn AI</td><td>0% (không đối khớp nguyên văn)</td><td><b>' + (s.aiIntegrity.avgGroundingPct != null ? (s.aiIntegrity.avgGroundingPct + '%') : '--') + '</b> (' + s.aiIntegrity.verifiedAuditCount + ' lượt kiểm định)</td><td><b>' + (s.aiIntegrity.verifiedAuditCount > 0 ? 'Có đối khớp trích dẫn &amp; Band Sanity Guard' : 'Chưa phát sinh lượt kiểm định') + '</b></td></tr>'
       + '</tbody></table>'
-      + '<div class="note"><b>Cam kết Quyền riêng tư &amp; Liêm chính Nghiên cứu:</b> Báo cáo này được trích xuất hoàn toàn cục bộ trên trình duyệt của người học, không chứa họ tên, email hay nội dung sách cá nhân; sẵn sàng tổng hợp đánh giá thực nghiệm cho TLU AI Challenge 2027.</div>'
+      + '<div class="note"><b>Cam kết minh bạch số liệu:</b> Mọi chỉ số chỉ tính trên các lượt thực đo tại máy người học; cột chưa có mẫu để trống trong CSV và <code>null</code> trong JSON. Không thu thập họ tên, email hay tài liệu cá nhân.</div>'
       + '<script>window.onload=function(){window.print();};</script></body></html>');
     w.document.close();
   }
@@ -489,8 +515,10 @@
     function render() {
       var s = computeImpactSnapshot();
       var basePct = 100;
-      var lpTimePct = Math.max(6, Math.min(100, Math.round((s.efficiency.effectiveHarvestSec / Math.max(1, s.baseline.lookupAndCardSec)) * 100)));
-      var activeVal = s.production.avgActiveUsagePct != null ? s.production.avgActiveUsagePct : 0;
+      var hasHarvest = s.efficiency.avgHarvestSec != null;
+      var lpTimePct = hasHarvest ? Math.max(6, Math.min(100, Math.round((s.efficiency.avgHarvestSec / Math.max(1, s.baseline.lookupAndCardSec)) * 100))) : 0;
+      var activeVal = s.production.avgActiveUsagePct;
+      var groundingVal = s.aiIntegrity.avgGroundingPct;
 
       wrap.innerHTML = '<div class="lp-imp-modal" role="dialog" aria-modal="true" aria-labelledby="lpImpTitle">'
         + '  <div class="lp-imp-head">'
@@ -499,43 +527,43 @@
         + '        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>'
         + '      </span>'
         + '      <div>'
-        + '        <h2 id="lpImpTitle" style="margin:0;font-size:16.5px;font-weight:800;">Báo cáo Thực nghiệm &amp; Tác động Học tập (So sánh Đối chứng)</h2>'
-        + '        <div style="font-size:12px;color:var(--muted,var(--lg-ink-muted,#94a3b8));">Đo lường cục bộ ẩn danh (Zero-PII) · Sẵn sàng xuất CSV/JSON cho thực nghiệm sinh viên TLU</div>'
+        + '        <h2 id="lpImpTitle" style="margin:0;font-size:16.5px;font-weight:800;">Báo cáo Thực nghiệm &amp; Tác động</h2>'
+        + '        <div style="font-size:12px;color:var(--muted,var(--lg-ink-muted,#94a3b8));">Số liệu thực đo ẩn danh trên máy · Xuất CSV/JSON phục vụ đối chứng</div>'
         + '      </div>'
         + '    </div>'
         + '    <button type="button" id="lpImpClose" class="lp-imp-btn" style="padding:6px 10px;">Đóng</button>'
         + '  </div>'
         + '  <div class="lp-imp-kpis">'
-        + '    <div class="lp-imp-kpi"><span class="lp-imp-kpi-val">-' + s.efficiency.timeSavedPct + '%</span><span class="lp-imp-kpi-lbl">Giảm thời gian tạo thẻ SRS</span><span class="lp-imp-kpi-sub">' + s.efficiency.effectiveHarvestSec + 's vs ' + s.baseline.lookupAndCardSec + 's thủ công (' + s.efficiency.speedupFactor + 'x)</span></div>'
-        + '    <div class="lp-imp-kpi"><span class="lp-imp-kpi-val">' + (s.efficiency.avgLookupMs != null ? (s.efficiency.avgLookupMs + ' ms') : '< 15 ms') + '</span><span class="lp-imp-kpi-lbl">Độ trễ tra từ ngoại tuyến</span><span class="lp-imp-kpi-sub">' + s.efficiency.measuredLookups + ' lượt đo thực tế</span></div>'
-        + '    <div class="lp-imp-kpi"><span class="lp-imp-kpi-val">' + (s.retention.overallRetentionPct != null ? (s.retention.overallRetentionPct + '%') : '--') + '</span><span class="lp-imp-kpi-lbl">Tỷ lệ ghi nhớ SRS</span><span class="lp-imp-kpi-sub">' + s.retention.harvestedTotal + ' từ gặt · ' + s.retention.activeProducedBoosted + ' kích hoạt</span></div>'
-        + '    <div class="lp-imp-kpi"><span class="lp-imp-kpi-val">' + s.aiIntegrity.avgGroundingPct + '%</span><span class="lp-imp-kpi-lbl">Xác thực trích dẫn AI</span><span class="lp-imp-kpi-sub">' + s.aiIntegrity.verifiedAuditCount + ' lượt kiểm định chống ảo giác</span></div>'
+        + '    <div class="lp-imp-kpi"><span class="lp-imp-kpi-val">' + (s.efficiency.timeSavedPct != null ? ('-' + s.efficiency.timeSavedPct + '%') : '--') + '</span><span class="lp-imp-kpi-lbl">Giảm thời gian tạo thẻ SRS</span><span class="lp-imp-kpi-sub">' + (hasHarvest ? (s.efficiency.avgHarvestSec + 's vs ' + s.baseline.lookupAndCardSec + 's giả định (' + s.efficiency.measuredHarvests + ' lượt)') : ('Chưa có mẫu đo · mốc giả định ' + s.baseline.lookupAndCardSec + 's')) + '</span></div>'
+        + '    <div class="lp-imp-kpi"><span class="lp-imp-kpi-val">' + (s.efficiency.avgLookupMs != null ? (s.efficiency.avgLookupMs + ' ms') : '--') + '</span><span class="lp-imp-kpi-lbl">Độ trễ tra từ ngoại tuyến</span><span class="lp-imp-kpi-sub">' + s.efficiency.measuredLookups + ' lượt đo thực tế</span></div>'
+        + '    <div class="lp-imp-kpi"><span class="lp-imp-kpi-val">' + (s.retention.overallRetentionPct != null ? (s.retention.overallRetentionPct + '%') : '--') + '</span><span class="lp-imp-kpi-lbl">Tỷ lệ ghi nhớ SRS</span><span class="lp-imp-kpi-sub">' + s.retention.harvestedTotal + ' từ gặt · ' + s.retention.totalSrsReviewed + ' thẻ đã ôn</span></div>'
+        + '    <div class="lp-imp-kpi"><span class="lp-imp-kpi-val">' + (groundingVal != null ? (groundingVal + '%') : '--') + '</span><span class="lp-imp-kpi-lbl">Xác thực trích dẫn AI</span><span class="lp-imp-kpi-sub">' + s.aiIntegrity.verifiedAuditCount + ' lượt kiểm định thực tế</span></div>'
         + '  </div>'
         + '  <div class="lp-imp-bars">'
-        + '    <strong style="font-size:13px;">Biểu đồ Đối chứng: Thời gian Tra từ &amp; Lưu thẻ SRS Ngữ cảnh (càng thấp càng tốt)</strong>'
-        + '    <div class="lp-imp-bar-row"><div style="display:flex;justify-content:space-between;"><span>Phương pháp Truyền thống (chuyển app + tạo thẻ thủ công)</span><b>' + s.baseline.lookupAndCardSec + ' giây / từ</b></div><div class="lp-imp-bar-track"><div class="lp-imp-bar-fill" style="width:' + basePct + '%;background:#f59e0b;"></div></div></div>'
-        + '    <div class="lp-imp-bar-row"><div style="display:flex;justify-content:space-between;"><span>LinguaPath (1 chạm trong Tủ Sách + Lưu kèm câu gốc)</span><b style="color:#10b981;">' + s.efficiency.effectiveHarvestSec + ' giây / từ (' + s.efficiency.speedupFactor + 'x nhanh hơn)</b></div><div class="lp-imp-bar-track"><div class="lp-imp-bar-fill" style="width:' + lpTimePct + '%;background:#10b981;"></div></div></div>'
-        + '    <strong style="font-size:13px;margin-top:4px;">Tỷ lệ Vận dụng Chủ động (Active Production) &amp; Kiểm chứng Đầu ra AI</strong>'
-        + '    <div class="lp-imp-bar-row"><div style="display:flex;justify-content:space-between;"><span>Đọc thụ động / Chatbot đại trà (không kiểm chứng trích dẫn)</span><b>20% vận dụng · 0% kiểm chứng</b></div><div class="lp-imp-bar-track"><div class="lp-imp-bar-fill" style="width:20%;background:#94a3b8;"></div></div></div>'
-        + '    <div class="lp-imp-bar-row"><div style="display:flex;justify-content:space-between;"><span>LinguaPath Active Production + LPAIVerifier</span><b style="color:#10b981;">' + (s.production.drillsCompleted ? (activeVal + '% từ mục tiêu (' + s.production.drillsCompleted + ' phiên)') : 'Sẵn sàng đo') + ' · ' + s.aiIntegrity.avgGroundingPct + '% xác thực</b></div><div class="lp-imp-bar-track"><div class="lp-imp-bar-fill" style="width:' + Math.max(12, activeVal || s.aiIntegrity.avgGroundingPct) + '%;background:linear-gradient(90deg,#10b981,#0d9488);"></div></div></div>'
+        + '    <strong style="font-size:13px;">Thời gian tra từ &amp; lưu thẻ SRS (càng thấp càng tốt)</strong>'
+        + '    <div class="lp-imp-bar-row"><div style="display:flex;justify-content:space-between;"><span>Mốc giả định thủ công (tùy chỉnh theo nhóm đối chứng)</span><b>' + s.baseline.lookupAndCardSec + ' giây / từ</b></div><div class="lp-imp-bar-track"><div class="lp-imp-bar-fill" style="width:' + basePct + '%;background:#f59e0b;"></div></div></div>'
+        + '    <div class="lp-imp-bar-row"><div style="display:flex;justify-content:space-between;"><span>LinguaPath thực đo (' + s.efficiency.measuredHarvests + ' lượt gặt từ)</span><b style="color:#10b981;">' + (hasHarvest ? (s.efficiency.avgHarvestSec + ' giây / từ (' + s.efficiency.speedupFactor + 'x)') : 'Chưa có mẫu đo') + '</b></div><div class="lp-imp-bar-track"><div class="lp-imp-bar-fill" style="width:' + lpTimePct + '%;background:#10b981;"></div></div></div>'
+        + '    <strong style="font-size:13px;margin-top:4px;">Vận dụng từ chủ động &amp; Xác thực trích dẫn AI</strong>'
+        + '    <div class="lp-imp-bar-row"><div style="display:flex;justify-content:space-between;"><span>Vận dụng từ mục tiêu (' + s.production.drillsCompleted + ' phiên luyện)</span><b style="color:#10b981;">' + (activeVal != null ? (activeVal + '%') : 'Chưa có mẫu đo') + '</b></div><div class="lp-imp-bar-track"><div class="lp-imp-bar-fill" style="width:' + (activeVal != null ? Math.max(4, activeVal) : 0) + '%;background:#0d9488;"></div></div></div>'
+        + '    <div class="lp-imp-bar-row"><div style="display:flex;justify-content:space-between;"><span>Tỷ lệ trích dẫn khớp nguyên văn (' + s.aiIntegrity.verifiedAuditCount + ' lượt kiểm định)</span><b style="color:#10b981;">' + (groundingVal != null ? (groundingVal + '%') : 'Chưa có mẫu đo') + '</b></div><div class="lp-imp-bar-track"><div class="lp-imp-bar-fill" style="width:' + (groundingVal != null ? Math.max(4, groundingVal) : 0) + '%;background:#10b981;"></div></div></div>'
         + '  </div>'
-        + '  <div class="lp-imp-table-wrap"><table class="lp-imp-table"><thead><tr><th>Hạng mục thực nghiệm</th><th>Số liệu hiện tại</th><th>Ghi chú đối chứng</th></tr></thead><tbody>'
-        + '    <tr><td>Bài IELTS Writing đã chấm</td><td><b>' + s.production.writingSubmissions + '</b> bài' + (s.production.writingLatestBand ? (' (Gần nhất: Band ' + s.production.writingLatestBand + ')') : '') + '</td><td>' + (s.production.writingDelta != null ? ('Chênh lệch đầu → cuối: ' + (s.production.writingDelta >= 0 ? '+' : '') + s.production.writingDelta + ' Band') : 'Cần ≥ 2 bài để tính tiến triển') + '</td></tr>'
-        + '    <tr><td>Bài IELTS Speaking đã chấm</td><td><b>' + s.production.speakingSubmissions + '</b> bài' + (s.production.speakingLatestBand ? (' (Gần nhất: Band ' + s.production.speakingLatestBand + ')') : '') + '</td><td>' + (s.production.speakingDelta != null ? ('Chênh lệch đầu → cuối: ' + (s.production.speakingDelta >= 0 ? '+' : '') + s.production.speakingDelta + ' Band') : 'Cần ≥ 2 bài để tính tiến triển') + '</td></tr>'
-        + '    <tr><td>Phiên Micro-Drill 3 phút</td><td><b>' + s.production.drillsCompleted + '</b> phiên' + (s.production.avgDrillBand ? (' (Band TB ' + s.production.avgDrillBand + ')') : '') + '</td><td>Khép kín vòng lặp Đọc → Gặt từ → Viết/Nói chủ động</td></tr>'
+        + '  <div class="lp-imp-table-wrap"><table class="lp-imp-table"><thead><tr><th>Hạng mục thực nghiệm</th><th>Số liệu thực đo</th><th>Ghi chú</th></tr></thead><tbody>'
+        + '    <tr><td>Bài IELTS Writing đã chấm</td><td><b>' + s.production.writingSubmissions + '</b> bài' + (s.production.writingLatestBand ? (' (Gần nhất: Band ' + s.production.writingLatestBand + ')') : '') + '</td><td>' + (s.production.writingDelta != null ? ('Tiến triển: ' + (s.production.writingDelta >= 0 ? '+' : '') + s.production.writingDelta + ' Band') : 'Cần ≥ 2 bài để tính tiến triển') + '</td></tr>'
+        + '    <tr><td>Bài IELTS Speaking đã chấm</td><td><b>' + s.production.speakingSubmissions + '</b> bài' + (s.production.speakingLatestBand ? (' (Gần nhất: Band ' + s.production.speakingLatestBand + ')') : '') + '</td><td>' + (s.production.speakingDelta != null ? ('Tiến triển: ' + (s.production.speakingDelta >= 0 ? '+' : '') + s.production.speakingDelta + ' Band') : 'Cần ≥ 2 bài để tính tiến triển') + '</td></tr>'
+        + '    <tr><td>Phiên luyện viết/nói 3 phút</td><td><b>' + s.production.drillsCompleted + '</b> phiên' + (s.production.avgDrillBand ? (' (Band TB ' + s.production.avgDrillBand + ')') : '') + '</td><td>Ghi nhận trực tiếp từ AI Study Coach</td></tr>'
         + '  </tbody></table></div>'
         + '  <div class="lp-imp-meta-row">'
-        + '    <div><label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Mã ẩn danh sinh viên (Pilot ID)</label><input type="text" id="lpImpCode" class="lp-imp-input" value="' + escHtml(s.participantCode) + '"></div>'
-        + '    <div><label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Nhóm thực nghiệm</label><select id="lpImpCohort" class="lp-imp-input"><option value="experimental"' + (s.cohort === 'experimental' ? ' selected' : '') + '>Nhóm Thực nghiệm (LinguaPath)</option><option value="control"' + (s.cohort === 'control' ? ' selected' : '') + '>Nhóm Đối chứng (Truyền thống)</option></select></div>'
-        + '    <div><label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Baseline thủ công (giây/từ)</label><input type="number" id="lpImpBaseSec" class="lp-imp-input" min="5" max="180" step="1" value="' + escHtml(s.baseline.lookupAndCardSec) + '"></div>'
+        + '    <div><label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Mã ẩn danh (Pilot ID)</label><input type="text" id="lpImpCode" class="lp-imp-input" value="' + escHtml(s.participantCode) + '"></div>'
+        + '    <div><label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Nhóm thực nghiệm</label><select id="lpImpCohort" class="lp-imp-input"><option value="experimental"' + (s.cohort === 'experimental' ? ' selected' : '') + '>Thực nghiệm (LinguaPath)</option><option value="control"' + (s.cohort === 'control' ? ' selected' : '') + '>Đối chứng (Thủ công)</option></select></div>'
+        + '    <div><label style="display:block;font-size:11px;font-weight:700;margin-bottom:4px;">Mốc giả định thủ công (giây/từ)</label><input type="number" id="lpImpBaseSec" class="lp-imp-input" min="5" max="180" step="1" value="' + escHtml(s.baseline.lookupAndCardSec) + '"></div>'
         + '  </div>'
         + '  <div class="lp-imp-actions">'
         + '    <div style="display:flex;gap:8px;flex-wrap:wrap;">'
-        + '      <button type="button" id="lpImpExpCsv" class="lp-imp-btn lp-imp-btn-primary">Xuất CSV Thực nghiệm</button>'
-        + '      <button type="button" id="lpImpExpJson" class="lp-imp-btn">Xuất JSON Ẩn danh</button>'
-        + '      <button type="button" id="lpImpPrint" class="lp-imp-btn">In / Lưu PDF A4</button>'
+        + '      <button type="button" id="lpImpExpCsv" class="lp-imp-btn lp-imp-btn-primary">Xuất CSV</button>'
+        + '      <button type="button" id="lpImpExpJson" class="lp-imp-btn">Xuất JSON</button>'
+        + '      <button type="button" id="lpImpPrint" class="lp-imp-btn">In / PDF A4</button>'
         + '    </div>'
-        + '    <button type="button" id="lpImpSaveMeta" class="lp-imp-btn">Cập nhật cấu hình Pilot</button>'
+        + '    <button type="button" id="lpImpSaveMeta" class="lp-imp-btn">Lưu cấu hình</button>'
         + '  </div>'
         + '</div>';
 
