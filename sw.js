@@ -1,10 +1,32 @@
-const CACHE_NAME = "linguapath-cache-v155";
+const CACHE_NAME = "linguapath-cache-v164";
 const OFFLINE_CACHE = "linguapath-offline-packs-v1";
 const WHISPER_CACHE = "lp-whisper-runtime-v1";
 const CORE_ASSETS = [
   "./index.html",
   "./assets/s4-ui.css",
   "./assets/s4-ui.js",
+  "./assets/lp-ipa-audio.js",
+  "./assets/audio/ipa/the_weak.mp3",
+  "./assets/audio/ipa/the_strong.mp3",
+  "./assets/audio/ipa/j_glide.mp3",
+  "./assets/audio/ipa/jua.mp3",
+  "./assets/audio/ipa/w_one.mp3",
+  "./assets/audio/ipa/hour.mp3",
+  "./assets/audio/ipa/honest.mp3",
+  "./assets/audio/ipa/honourable.mp3",
+  "./assets/audio/ipa/heir.mp3",
+  "./assets/audio/ipa/mba.mp3",
+  "./assets/audio/ipa/ngo.mp3",
+  "./assets/audio/ipa/xray.mp3",
+  "./assets/audio/ipa/h_sound.mp3",
+  "./assets/audio/ipa/vowels_sample.mp3",
+  "./assets/audio/ipa/uh_short.mp3",
+  "./assets/audio/ipa/ed_id.mp3",
+  "./assets/audio/ipa/ed_t.mp3",
+  "./assets/audio/ipa/ed_d.mp3",
+  "./assets/audio/ipa/s_iz.mp3",
+  "./assets/audio/ipa/s_s.mp3",
+  "./assets/audio/ipa/s_z.mp3",
   "./assets/lp-ai-verifier.js",
   "./assets/lp-ai-coach.js",
   "./assets/lp-impact-telemetry.js",
