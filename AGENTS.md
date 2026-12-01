@@ -26,3 +26,5 @@ The WASM self-tests use Node’s built-in `assert`. There is no general test sui
 ## Commit & Pull Request Guidelines
 
 Use a short, action-oriented subject. Recent history mixes plain subjects with prefixes such as `fix(speaking):`, `perf:`, and `refactor:`. In the pull request, summarize the affected modules, list verification steps, link related issues when available, and attach screenshots for visible changes.
+
+After completing and verifying a coherent milestone in `D:\LinguaPath_Official` (syntax checks pass, local browser verification succeeds, and no scratch or unrelated files are staged), the agent may proactively create a scoped local `git commit` to preserve clear development history. Still wait for explicit user confirmation before running `git push`.
