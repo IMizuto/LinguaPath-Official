@@ -10939,21 +10939,21 @@ window.LP_HSK_LEVEL_META = [
     "lv": 4,
     "label": "HSK 4",
     "count": 20,
-    "file": "./lessons_hsk4.js?v=2",
+    "file": "./lessons_hsk4.js?v=3",
     "globalVar": "LP_HSK_LESSONS_L4"
   },
   {
     "lv": 5,
     "label": "HSK 5",
     "count": 18,
-    "file": "./lessons_hsk5.js?v=2",
+    "file": "./lessons_hsk5.js?v=3",
     "globalVar": "LP_HSK_LESSONS_L5"
   },
   {
     "lv": 6,
     "label": "HSK 6",
     "count": 15,
-    "file": "./lessons_hsk6.js?v=2",
+    "file": "./lessons_hsk6.js?v=3",
     "globalVar": "LP_HSK_LESSONS_L6"
   }
 ];
