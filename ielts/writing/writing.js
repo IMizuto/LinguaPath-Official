@@ -1216,7 +1216,14 @@
     loadLessonToStudio(lesson);
   };
 
+  function stopIpaAudio() {
+    if (global.LPIpaAudio && typeof global.LPIpaAudio.stop === 'function') {
+      global.LPIpaAudio.stop();
+    }
+  }
+
   function loadLessonToStudio(lesson) {
+    stopIpaAudio();
     if (lesson && lesson._stub && lesson.unitId && lesson.unitId !== 'u_6') {
       const targetId = lesson.id;
       const uId = lesson.unitId;
@@ -1839,13 +1846,18 @@
         ${videoHtml}
         <div class="w-prompt-card">
           <div class="w-prompt-lbl" style="display:inline-flex;align-items:center;gap:5px;">${wIcon('book', 13)}<span>Giáo Trình & Lý Thuyết Phương Pháp Viết</span></div>
-          <div class="w-prompt-desc" style="font-size:14.5px;line-height:1.7;">
+          <div class="w-prompt-desc w-theory-desc">
             ${lesson.htmlContent || '<p>Hãy xem kỹ video bài giảng phía trên để nắm trọn vẹn phương pháp làm bài.</p>'}
           </div>
         </div>
         ${slidesHtml}
       </div>
     `;
+
+    stopIpaAudio();
+    if (global.LPIpaAudio && typeof global.LPIpaAudio.enhanceContainer === 'function') {
+      global.LPIpaAudio.enhanceContainer(pane.querySelector('.w-prompt-desc'));
+    }
 
     // Ẩn pane right khi học lý thuyết
     const rightPane = document.getElementById('studioRightPane');

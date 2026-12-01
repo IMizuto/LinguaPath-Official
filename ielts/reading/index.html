@@ -64,7 +64,7 @@
   <link rel="stylesheet" href="../../assets/s4-ui.css?v=71">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=32">
+  <link rel="stylesheet" href="../../assets/ghibli/ghibli-theme.css?v=33">
 <style>
   :root {
     --lp-sidebar-w: 336px;
@@ -576,13 +576,108 @@
     font-size: 15px;
     color:var(--text);
   }
-  .theory-card h1, .theory-card h2, .theory-card h3 { color:var(--hl-cyan); margin: 18px 0 10px; font-size: 18px; }
+  .theory-card h1 { color: var(--lg-accent, var(--primary)); margin: 18px 0 10px; font-size: 20px; font-weight: 800; }
+  .theory-card h2 {
+    font-size: 1.12em;
+    font-weight: 800;
+    color: var(--lg-accent, var(--primary));
+    margin: 24px 0 12px;
+    padding-bottom: 7px;
+    border-bottom: 1.5px solid var(--lg-divider, var(--border));
+    line-height: 1.38;
+  }
+  .theory-card h2:first-child { margin-top: 4px; }
+  .theory-card h3 {
+    font-size: 1.02em;
+    font-weight: 800;
+    color: var(--lg-ink, var(--text));
+    margin: 16px 0 8px;
+    padding-left: 10px;
+    border-left: 3px solid var(--lg-accent, var(--primary));
+  }
   .theory-card p { margin-bottom: 12px; }
   .theory-card ul, .theory-card ol { margin: 8px 0 14px 24px; }
   .theory-card li { margin-bottom: 6px; }
   .theory-card table { width: 100% !important; border-collapse: collapse; margin: 14px 0; background:var(--box-sub); }
   .theory-card td, .theory-card th { border: 1px solid var(--border) !important; padding: 8px 12px !important; color:var(--text) !important; }
   .theory-card img { max-width: 100% !important; height: auto !important; border-radius: 10px; margin: 10px 0; }
+  .theory-card blockquote {
+    margin: 12px 0;
+    padding: 12px 15px;
+    border-radius: 12px;
+    background: var(--lg-wash, var(--box-sub));
+    border-left: 4px solid var(--lg-accent, var(--primary));
+    border-top: 1px solid var(--lg-divider, var(--border));
+    border-right: 1px solid var(--lg-divider, var(--border));
+    border-bottom: 1px solid var(--lg-divider, var(--border));
+  }
+  .theory-card blockquote p:first-child { margin-top: 0; }
+  .theory-card blockquote p:last-child { margin-bottom: 0; }
+  .theory-card details {
+    margin: 12px 0;
+    padding: 10px 14px;
+    border-radius: 12px;
+    background: var(--lg-wash, var(--box-sub));
+    border: 1px solid var(--lg-hairline, var(--border));
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .theory-card details[open] {
+    border-color: var(--lg-accent, var(--primary));
+    background: var(--lg-surface, var(--panel));
+  }
+  .theory-card summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--lg-accent, var(--primary));
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    user-select: none;
+  }
+  .theory-card summary::-webkit-details-marker { display: none; }
+  .theory-card summary::before {
+    content: "▸";
+    display: inline-block;
+    font-size: 0.9em;
+    transition: transform 0.15s ease;
+  }
+  .theory-card details[open] > summary::before { transform: rotate(90deg); }
+  .theory-card details[open] > summary {
+    margin-bottom: 10px;
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--lg-divider, var(--border));
+  }
+  .theory-card details ol, .theory-card details ul { margin: 6px 0 0; padding-left: 20px; }
+  .theory-card del {
+    color: var(--lg-rose, #dc2626);
+    background: var(--lg-rose-soft, rgba(220, 38, 38, 0.12));
+    padding: 1px 5px;
+    border-radius: 5px;
+    text-decoration: line-through;
+  }
+  .theory-card code {
+    font-family: inherit;
+    font-weight: 700;
+    font-size: 0.94em;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--lg-accent-soft, rgba(45, 106, 79, 0.14));
+    color: var(--lg-accent, var(--primary));
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+  .theory-card code.lp-ex, .theory-card .lp-ex {
+    font-family: inherit;
+    font-style: italic;
+    font-weight: 600;
+    font-size: inherit;
+    color: var(--lg-ink, var(--text));
+    background: transparent;
+    border: none;
+    padding: 0;
+    border-radius: 0;
+  }
 
   /* Reading Split Layout */
   .reading-grid {
@@ -1176,6 +1271,7 @@
 <audio id="ttsAudioPlayer" style="display:none;"></audio>
 <script src="data/reading_manifest.js"></script>
 <script src="../../assets/s4-ui.js?v=69"></script>
+<script src="../../assets/lp-ipa-audio.js?v=2"></script>
 <script src="reading_tactics_data.js?v=1"></script>
 <script src="../../assets/s4-search-engine.js?v=1"></script>
 <script src="../../assets/s4-vocab-engine.js?v=69"></script>
@@ -2484,7 +2580,8 @@ window.S4FormatTheoryHtml = function(rawHtml) {
   // 6. Merge accidentally split paragraph lines right before "⇒ Paragraph X" (e.g. Question 18 in L15)
   html = html.replace(/<p>([\s\S]*?,)<\/p>\s*<p>(\s*(?:<span[^>]*>)*\s*[a-z][\s\S]*?)<\/p>(?=\s*<p[^>]*>\s*(?:<[^>]+>)*\s*(?:⇒|→|=>)\s*Paragraph)/gi, '<p>$1 $2</p>');
 
-  // 7. Classify <p> blocks into Step Callouts, Question Cards, Passage Excerpts, Answer Pills, and Note Callouts
+  // 7. Classify <p> blocks into Step Callouts, Question Cards, Passage Excerpts, Answer Pills, and Note Callouts (skip structured OER lectures using <details> or <blockquote>)
+  if (!/<details\b|<blockquote\b/i.test(html)) {
   html = html.replace(/<p(\b[^>]*)>([\s\S]*?)<\/p>/gi, function(full, pAttr, inner) {
     if (/s4-pseudo-li/i.test(pAttr)) return full;
     const plain = inner.replace(/<[^>]+>/g, '').replace(/&nbsp;|\u00a0/g, ' ').replace(/&rarr;/g, '→').replace(/\s+/g, ' ').trim();
@@ -2523,6 +2620,7 @@ window.S4FormatTheoryHtml = function(rawHtml) {
 
     return full;
   });
+  }
 
   return html;
 };
@@ -2874,6 +2972,11 @@ function renderMain() {
   try {
     saveCacheSafe('s4_read_last_rendered_html', container.innerHTML, 120000);
   } catch(e) {}
+  if (window.LPIpaAudio) {
+    window.LPIpaAudio.stop();
+    const tc = document.querySelector('.theory-card');
+    if (tc) window.LPIpaAudio.enhanceContainer(tc);
+  }
   if (window.applyThemeState) window.applyThemeState();
 }
 

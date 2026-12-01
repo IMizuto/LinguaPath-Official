@@ -2883,6 +2883,12 @@
           : '';
         htmlBox.innerHTML = (lesson.htmlContent ? upgradePronunciationHtml(lesson.htmlContent) : '<p>Bài lý thuyết phát âm.</p>') + extraYt;
         attachTheoryVideoFallbacks(htmlBox, lesson);
+        if (global.LPIpaAudio) {
+          global.LPIpaAudio.stop();
+          var ipaGeneric = lesson.id !== 'sp_pr_cluster_1';
+          global.LPIpaAudio.wrapIpaTextNodes(htmlBox, ipaGeneric);
+          global.LPIpaAudio.enhanceContainer(htmlBox, { generic: ipaGeneric });
+        }
       }
 
       if (!htmlBox._spAudioBound) {
