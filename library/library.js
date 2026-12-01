@@ -1435,7 +1435,7 @@
         title: finalTitle,
         author: authorInp || payload.author || "",
         format: payload.format || "txt",
-        sourceNote: "Tài liệu cá nhân (Lưu cục bộ trong IndexedDB)",
+        sourceNote: "Tài liệu cá nhân (Lưu trên máy)",
         isSample: false,
         coverColor: COVER_PALETTES[finalCourse] || COVER_PALETTES.ielts,
         langMode: chosenMode,
@@ -1447,13 +1447,13 @@
         audioName: audioFile ? audioFile.name : "",
         levelBadge: chosenMode === "auto"
           ? payload.levelBadge
-          : (COURSE_LABELS[finalCourse] + " (Chọn thủ công)")
+          : COURSE_LABELS[finalCourse]
       }, payload.chapters);
       closeAddModal();
       await refreshShelf();
       await openBook(saved.id);
     } catch (e) {
-      showAddError((e && e.message) ? e.message : "Không thể lưu tài liệu vào IndexedDB.");
+      showAddError((e && e.message) ? e.message : "Không thể lưu tài liệu lên máy.");
     } finally {
       btn.disabled = false;
       btn.textContent = "Lưu vào Tủ Sách";

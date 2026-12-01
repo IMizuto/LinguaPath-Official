@@ -842,7 +842,7 @@
     if (m.wordCount < 5) {
       return {
         source: 'deterministic',
-        tierLabel: 'Tầng 1 · Kiểm định Định lượng Cục bộ (0ms)',
+        tierLabel: 'Kiểm định định lượng cục bộ',
         model: 'lp-deterministic-rubric-v1',
         notRated: true,
         metrics: m,
@@ -951,7 +951,7 @@
 
     return {
       source: 'deterministic',
-      tierLabel: 'Tầng 1 · Kiểm định Định lượng Cục bộ (0ms)',
+      tierLabel: 'Kiểm định định lượng cục bộ',
       model: 'lp-deterministic-rubric-v1',
       notRated: false,
       metrics: m,
@@ -1187,7 +1187,7 @@
 
     return {
       source: 'external_verified',
-      tierLabel: 'Kiểm chứng Nhận xét AI Ngoài (Clipboard Audit)',
+      tierLabel: 'Kiểm tra trích dẫn nhận xét đã dán',
       metrics: metrics,
       items: items,
       verification: {
@@ -1593,7 +1593,7 @@
 
     return '<div class="lp-v-strip lp-v-tone-' + shieldTone + '">'
       + '  <div class="lp-v-strip-head">'
-      + '    <div class="lp-v-strip-title">' + svgIcon(isOk ? 'shield-check' : 'alert', 15) + '<span>Lớp Kiểm Chứng Đầu Ra AI (Anti-Hallucination)</span></div>'
+      + '    <div class="lp-v-strip-title">' + svgIcon(isOk ? 'shield-check' : 'alert', 15) + '<span>Kiểm chứng đầu ra AI</span></div>'
       + '    <span class="lp-v-pill lp-v-pill-' + shieldTone + '">' + escHtml(statusText) + '</span>'
       + '  </div>'
       + (metricsChips.length ? '<div class="lp-v-metrics-row">' + metricsChips.join('') + '</div>' : '')

@@ -66,20 +66,16 @@
         <div class="lp-lib-stats-row" id="shelfStats">
           <div class="lp-lib-stat">
             <span class="lp-lib-stat-val" id="statBooksCount">0</span>
-            <span class="lp-lib-stat-lbl">Cuốn trong tủ</span>
+            <span class="lp-lib-stat-lbl">Sách trong tủ</span>
           </div>
           <div class="lp-lib-stat">
             <span class="lp-lib-stat-val" id="statWordsCount">0</span>
-            <span class="lp-lib-stat-lbl">Từ đã thu hoạch</span>
-          </div>
-          <div class="lp-lib-stat">
-            <span class="lp-lib-stat-val" id="statStorage">Cục bộ</span>
-            <span class="lp-lib-stat-lbl">Lưu trữ IndexedDB</span>
+            <span class="lp-lib-stat-lbl">Từ đã gặt</span>
           </div>
         </div>
-        <div class="lp-lib-privacy-pill">
+        <div class="lp-lib-privacy-pill" id="statStorage">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-          <span>Tệp sách lưu riêng trên máy bạn (Offline 100%)</span>
+          <span>Sách lưu trên máy</span>
         </div>
       </section>
 
@@ -105,7 +101,7 @@
       <div class="lp-shelf-footer">
         <button type="button" class="lp-lib-btn lp-lib-btn-ghost" id="btnRestoreSamples">
           <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
-          <span>Nạp lại 3 tác phẩm mẫu mở (OpenStax / Gutenberg / HSK)</span>
+          <span>Khôi phục sách mẫu</span>
         </button>
       </div>
     </main>
@@ -192,9 +188,9 @@
         <div class="lp-r-aa-label">Nền giấy toàn màn hình</div>
         <div class="lp-r-theme-row" id="readerPaperRow">
           <button type="button" class="lp-r-swatch is-white" data-paper="white" title="Trắng sách in"><span>Trắng</span></button>
-          <button type="button" class="lp-r-swatch is-paper" data-paper="paper" title="Giấy ấm Readwise"><span>Giấy ấm</span></button>
-          <button type="button" class="lp-r-swatch is-sage" data-paper="sage" title="Xanh dịu mắt WeRead"><span>Xanh dịu</span></button>
-          <button type="button" class="lp-r-swatch is-amoled" data-paper="amoled" title="Đêm AMOLED"><span>Đêm tối</span></button>
+          <button type="button" class="lp-r-swatch is-paper" data-paper="paper" title="Giấy ấm"><span>Giấy ấm</span></button>
+          <button type="button" class="lp-r-swatch is-sage" data-paper="sage" title="Xanh dịu mắt"><span>Xanh dịu</span></button>
+          <button type="button" class="lp-r-swatch is-amoled" data-paper="amoled" title="Nền tối"><span>Đêm tối</span></button>
         </div>
       </div>
 
@@ -314,7 +310,7 @@
       <div class="lp-r-audio-head">
         <div class="lp-r-audio-tabs">
           <button type="button" class="lp-r-seg-btn active" data-audio-tab="player">Sách nói &amp; Lặp A–B</button>
-          <button type="button" class="lp-r-seg-btn" data-audio-tab="shadow">Shadowing (Whisper)</button>
+          <button type="button" class="lp-r-seg-btn" data-audio-tab="shadow">Shadowing</button>
         </div>
         <button type="button" class="lp-r-icon-btn" id="btnCloseAudioDock" aria-label="Thu gọn bảng âm thanh">
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -390,8 +386,8 @@
       </div>
 
       <div class="lp-modal-tabs">
-        <button type="button" class="lp-modal-tab active" data-add-tab="file">Tải tệp từ máy (.epub, .pdf, .txt, .md, .srt)</button>
-        <button type="button" class="lp-modal-tab" data-add-tab="paste">Dán văn bản / Chương truyện</button>
+        <button type="button" class="lp-modal-tab active" data-add-tab="file">Tải tệp</button>
+        <button type="button" class="lp-modal-tab" data-add-tab="paste">Dán văn bản</button>
       </div>
 
       <div id="addTabFile" class="lp-modal-pane">
@@ -399,14 +395,14 @@
           <input type="file" id="bookFileInput" accept=".epub,.pdf,.txt,.md,.markdown,.srt,.vtt" hidden>
           <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
           <strong>Kéo thả tệp vào đây hoặc bấm để chọn</strong>
-          <span>Hỗ trợ Sách điện tử EPUB, tài liệu PDF (có chữ), truyện TXT/MD, phụ đề SRT/VTT</span>
+          <span>Hỗ trợ .epub, .pdf, .txt, .md, .srt, .vtt</span>
         </label>
         <div class="lp-parse-status hidden" id="fileParseStatus"></div>
       </div>
 
       <div id="addTabPaste" class="lp-modal-pane hidden">
-        <label class="lp-field-label" for="pasteContentInput">Nội dung văn bản / truyện (Anh, Trung hoặc Song ngữ):</label>
-        <textarea id="pasteContentInput" class="lp-textarea" rows="7" placeholder="Dán bài báo, chương truyện tiếng Anh/tiếng Trung hoặc tài liệu học tập vào đây... (Tự động chia chương nếu có Chapter / 第1章 / # Tiêu đề)"></textarea>
+        <label class="lp-field-label" for="pasteContentInput">Nội dung văn bản</label>
+        <textarea id="pasteContentInput" class="lp-textarea" rows="7" placeholder="Dán bài đọc tiếng Anh, tiếng Trung hoặc song ngữ vào đây..."></textarea>
       </div>
 
       <div class="lp-detect-box hidden" id="detectPreviewBox">
@@ -419,28 +415,28 @@
 
       <div class="lp-form-grid">
         <div>
-          <label class="lp-field-label" for="bookTitleInput">Tên sách / tài liệu:</label>
-          <input type="text" id="bookTitleInput" class="lp-input" maxlength="140" placeholder="VD: Atomic Habits, Truyện HSK 3...">
+          <label class="lp-field-label" for="bookTitleInput">Tên sách</label>
+          <input type="text" id="bookTitleInput" class="lp-input" maxlength="140" placeholder="VD: Truyện đọc HSK 3...">
         </div>
         <div>
-          <label class="lp-field-label" for="bookAuthorInput">Tác giả / Nguồn (tùy chọn):</label>
-          <input type="text" id="bookAuthorInput" class="lp-input" maxlength="80" placeholder="VD: James Clear, Báo khoa học...">
+          <label class="lp-field-label" for="bookAuthorInput">Tác giả</label>
+          <input type="text" id="bookAuthorInput" class="lp-input" maxlength="80" placeholder="Tùy chọn">
         </div>
       </div>
 
       <div class="lp-form-row">
-        <label class="lp-field-label" for="bookCourseSelect">Kết nối khóa học &amp; từ điển (tự động hoặc chọn thủ công):</label>
+        <label class="lp-field-label" for="bookCourseSelect">Khóa học kết nối</label>
         <select id="bookCourseSelect" class="lp-input">
-          <option value="auto">Tự động nhận diện theo nội dung</option>
-          <option value="ielts">Tiếng Anh — IELTS Academic</option>
-          <option value="hsk">Tiếng Trung — HSK (1–6 &amp; 3.0)</option>
+          <option value="auto">Tự động nhận diện</option>
+          <option value="ielts">Tiếng Anh — IELTS</option>
+          <option value="hsk">Tiếng Trung — HSK</option>
           <option value="toeic">Tiếng Anh — TOEIC</option>
-          <option value="bilingual">Song ngữ Anh – Trung (IELTS &amp; HSK)</option>
+          <option value="bilingual">Song ngữ Anh – Trung</option>
         </select>
       </div>
 
       <div class="lp-form-row">
-        <label class="lp-field-label" for="bookAudioInput">Đính kèm Sách nói / Audio cục bộ (.mp3, .m4a, .wav — tùy chọn):</label>
+        <label class="lp-field-label" for="bookAudioInput">Âm thanh đính kèm (tùy chọn)</label>
         <input type="file" id="bookAudioInput" class="lp-input" accept="audio/*,.mp3,.m4a,.wav,.ogg">
       </div>
 
