@@ -49,7 +49,7 @@
   let lobbySelectedTimer = 60; // 60 | 40 | 20 | 0
   let lobbySelectedFont = 'cbt-font-std'; // 'cbt-font-std' | 'cbt-font-lg' | 'cbt-font-xl'
 
-  // Study4 Practice Zone 1,183-Prompt Lazy Bank & UI State
+  // Practice Zone Lazy Bank & UI State
   let writingPzLoading = false;
   const writingPzCallbacks = [];
   let sidebarPzFilter = 'all'; // 'all' | 'full' | 'task1' | 'task2'
@@ -894,36 +894,38 @@
   // =========================================================================
   function renderPracticeZoneSidebar(listEl, query, doneList) {
     const pzCatalog = WritingParser.getStudy4PzCatalog();
-    const t1Total = pzCatalog.length ? pzCatalog.filter(p => p.tag === 'Task 1').length : 497;
-    const t2Total = pzCatalog.length ? pzCatalog.filter(p => p.tag === 'Task 2').length : 686;
+    const curatedAll = allLessons.filter(l => l.unitId === 'u_6');
+    const t1Total = pzCatalog.filter(p => p.tag === 'Task 1').length;
+    const t2Total = pzCatalog.filter(p => p.tag === 'Task 2').length;
+    const totalPz = pzCatalog.length;
     const comboCount = (t1Total * t2Total).toLocaleString('en-US');
 
     let html = `
       <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:10px;">
         <div style="padding:10px 12px;border-radius:10px;background:rgba(37, 99, 235, 0.1);border:1.5px solid rgba(37,99,235,0.45);cursor:pointer;display:flex;align-items:center;gap:10px;transition:all 0.2s;"
              onclick="window.openWritingTestPicker();"
-             title="Mở Kho đề Practice Zone đầy đủ (1,183 đề Study4 + lọc theo nguồn/dạng bài)">
+             title="Mở kho đề luyện viết đầy đủ và lọc theo dạng bài">
           <span style="display:inline-flex;align-items:center;color:var(--primary);">${wIcon('book', 19)}</span>
           <div style="line-height:1.25;min-width:0;">
-            <div style="font-size:12.5px;font-weight:800;color:var(--text);">Duyệt Kho 1,183 Đề Study4</div>
-            <div style="font-size:11px;color:var(--muted);">${t1Total} Task 1 • ${t2Total} Task 2 • Lọc theo kỳ thi</div>
+            <div style="font-size:12.5px;font-weight:800;color:var(--text);">Duyệt kho đề luyện viết${totalPz ? ` (${totalPz})` : ''}</div>
+            <div style="font-size:11px;color:var(--muted);">${totalPz ? `${t1Total} Task 1 • ${t2Total} Task 2` : 'Đang nạp danh mục đề...'}</div>
           </div>
         </div>
         <div style="padding:10px 12px;border-radius:10px;background:rgba(147, 51, 234, 0.12);border:1.5px dashed #9333ea;cursor:pointer;display:flex;align-items:center;gap:10px;transition:all 0.2s;"
              onclick="window.generateRandomWritingTest();"
-             title="Tự động bốc ngẫu nhiên 1 Task 1 và 1 Task 2 từ kho Study4">
+             title="Bốc ngẫu nhiên 1 Task 1 và 1 Task 2">
           <span style="display:inline-flex;align-items:center;color:#9333ea;">${wIcon('shuffle', 19)}</span>
           <div style="line-height:1.25;min-width:0;">
             <div style="font-size:12.5px;font-weight:800;color:var(--text);">Bốc đề Full Exam ngẫu nhiên</div>
-            <div style="font-size:11px;color:var(--muted);">Kho ${comboCount} tổ hợp (Task 1 + 2)</div>
+            <div style="font-size:11px;color:var(--muted);">${totalPz ? `${comboCount} tổ hợp (Task 1 + 2)` : 'Ghép ngẫu nhiên Task 1 + 2'}</div>
           </div>
         </div>
       </div>
       <div class="w-sb-pz-pills">
         <button type="button" class="w-sb-pz-pill ${sidebarPzFilter === 'all' ? 'active' : ''}" onclick="window.setSidebarPzFilter('all')">Tất cả</button>
-        <button type="button" class="w-sb-pz-pill ${sidebarPzFilter === 'full' ? 'active' : ''}" onclick="window.setSidebarPzFilter('full')">Full (3)</button>
-        <button type="button" class="w-sb-pz-pill ${sidebarPzFilter === 'task1' ? 'active' : ''}" onclick="window.setSidebarPzFilter('task1')">T1 (${t1Total})</button>
-        <button type="button" class="w-sb-pz-pill ${sidebarPzFilter === 'task2' ? 'active' : ''}" onclick="window.setSidebarPzFilter('task2')">T2 (${t2Total})</button>
+        <button type="button" class="w-sb-pz-pill ${sidebarPzFilter === 'full' ? 'active' : ''}" onclick="window.setSidebarPzFilter('full')">Full (${curatedAll.length})</button>
+        <button type="button" class="w-sb-pz-pill ${sidebarPzFilter === 'task1' ? 'active' : ''}" onclick="window.setSidebarPzFilter('task1')">T1${totalPz ? ` (${t1Total})` : ''}</button>
+        <button type="button" class="w-sb-pz-pill ${sidebarPzFilter === 'task2' ? 'active' : ''}" onclick="window.setSidebarPzFilter('task2')">T2${totalPz ? ` (${t2Total})` : ''}</button>
       </div>
     `;
 
@@ -931,9 +933,8 @@
       ? window.S4UI.matchesSearch(hay, query)
       : (!query || String(hay || '').toLowerCase().includes(query.toLowerCase()));
 
-    // Curated Full Tests (pz_test_1..3 + any custom active non-Study4-part PZ test)
-    const curatedTests = allLessons.filter(l => {
-      if (l.unitId !== 'u_6') return false;
+    // Curated Full Tests
+    const curatedTests = curatedAll.filter(l => {
       if (sidebarPzFilter === 'task1' || sidebarPzFilter === 'task2') return false;
       if (!query) return true;
       return matchSidebar(`${l.title} ${l.chartType || ''} ${l.questionType || ''} ${l.topic || ''}`);
@@ -944,7 +945,7 @@
       html += `
         <div class="folder-group">
           <div class="folder-header" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'flex' : 'none'">
-            <span style="display:inline-flex;align-items:center;gap:6px;">${wIcon('folder', 13)}<span>Đề Full Chuẩn + Bài mẫu (${curatedTests.length})</span></span>
+            <span style="display:inline-flex;align-items:center;gap:6px;">${wIcon('folder', 13)}<span>Đề Full chuẩn + Bài mẫu (${curatedTests.length})</span></span>
             <span style="font-size:10px;opacity:0.7;">▼</span>
           </div>
           <div class="folder-items" style="display:${isOpen ? 'flex' : 'none'};">
@@ -955,7 +956,7 @@
                 <div class="lesson-item ${isActive ? 'active' : ''} ${isDone ? 'done' : ''}" onclick="window.selectWritingLesson('${it.id}')">
                   <div style="min-width:0;flex:1;">
                     <div class="lesson-item-title">${escHtml(it.title)}</div>
-                    <div class="lesson-item-sub">60p • 2 Tasks • Bài mẫu Simon Band 8+</div>
+                    <div class="lesson-item-sub">60p • 2 Tasks • Bài mẫu Band 8.0+</div>
                   </div>
                   <div class="done-badge">${isDone ? wIcon('check', 11) : '•'}</div>
                 </div>
@@ -966,11 +967,11 @@
       `;
     }
 
-    // Active Study4 PZ item banner if currently open and beyond current page window
+    // Active Practice Zone item banner if currently open and beyond current page window
     if (activeLesson && activeLesson.pzSource === 'study4') {
       html += `
         <div style="margin:6px 0 8px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--primary);background:rgba(37,99,235,0.08);font-size:11.5px;">
-          <div style="font-weight:800;color:var(--primary);margin-bottom:2px;display:inline-flex;align-items:center;gap:5px;">${wIcon('target', 12)}<span>Đang chọn Practice Zone:</span></div>
+          <div style="font-weight:800;color:var(--primary);margin-bottom:2px;display:inline-flex;align-items:center;gap:5px;">${wIcon('target', 12)}<span>Đang chọn đề luyện:</span></div>
           <div style="font-weight:700;color:var(--text);line-height:1.35;">${escHtml(activeLesson.title)}</div>
         </div>
       `;
@@ -978,7 +979,7 @@
 
     if (sidebarPzFilter !== 'full') {
       if (!pzCatalog.length) {
-        html += `<div style="padding:18px 10px;text-align:center;color:var(--muted);font-size:12px;">Đang tải kho 1,183 đề Study4...</div>`;
+        html += `<div style="padding:18px 10px;text-align:center;color:var(--muted);font-size:12px;">Đang tải kho đề luyện viết...</div>`;
         ensureWritingPzLoaded(() => { if (currentUnitId === 'u_6') renderSidebar(); });
       } else {
         const filteredPz = pzCatalog.filter(p => {
@@ -993,7 +994,7 @@
         if (filteredPz.length === 0) {
           html += `<div class="s4-empty-state" style="margin-top:8px;padding:22px 12px;">
             <div style="color:var(--muted);">${wIcon('search', 24)}</div>
-            <div style="font-size:13px;font-weight:800;color:var(--text);">Không tìm thấy đề Practice Zone</div>
+            <div style="font-size:13px;font-weight:800;color:var(--text);">Không tìm thấy đề phù hợp</div>
             ${query ? `<div style="font-size:12px;">Từ khóa "<strong>${escHtml(query)}</strong>" không khớp đề nào.</div>` : ''}
             ${query ? `<button type="button" class="s4-pz-clear-chip" onclick="window.clearWritingSidebarSearch()">Xóa tìm kiếm</button>` : ''}
           </div>`;
@@ -1001,7 +1002,7 @@
           html += `
             <div class="folder-group">
               <div class="folder-header" onclick="this.nextElementSibling.style.display = this.nextElementSibling.style.display === 'none' ? 'flex' : 'none'">
-                <span style="display:inline-flex;align-items:center;gap:6px;">${wIcon('globe', 13)}<span>Kho Study4 (${filteredPz.length.toLocaleString('en-US')} đề)</span></span>
+                <span style="display:inline-flex;align-items:center;gap:6px;">${wIcon('globe', 13)}<span>Kho đề lẻ (${filteredPz.length.toLocaleString('en-US')} đề)</span></span>
                 <span style="font-size:10px;opacity:0.7;">▼</span>
               </div>
               <div class="folder-items" style="display:${isOpen ? 'flex' : 'none'};">
@@ -2855,7 +2856,7 @@
     }
   };
 
-  // 4. BỘ TẠO ĐỀ THI THỬ NGẪU NHIÊN THÔNG MINH (STUDY4 497 x 686 = 340,942+ TỔ HỢP ĐỀ)
+  // 4. BỘ TẠO ĐỀ THI THỬ NGẪU NHIÊN (TỔ HỢP TỰ ĐỘNG TASK 1 + TASK 2)
   global.generateRandomWritingTest = function (mode = 'both', usePickerFilters = false) {
     ensureWritingPzLoaded((pzCatalog) => {
       const cat = Array.isArray(pzCatalog) ? pzCatalog : [];
@@ -2900,7 +2901,7 @@
 
           const t1 = t1Pool[Math.floor(Math.random() * t1Pool.length)];
           const t2 = t2Pool[Math.floor(Math.random() * t2Pool.length)];
-          const randomTestLesson = WritingParser.buildPzPairLesson(t1.id, t2.id, `Study4 Random Exam #${t1.id}-${t2.id}`);
+          const randomTestLesson = WritingParser.buildPzPairLesson(t1.id, t2.id, `Writing Random Exam #${t1.id}-${t2.id}`);
           if (randomTestLesson) {
             localStorage.setItem(STORAGE_KEY_LAST, randomTestLesson.id);
             activeLesson = randomTestLesson;
@@ -2913,7 +2914,7 @@
         }
       }
 
-      // Fallback về khóa học Units 3-5 nếu kho Study4 chưa sẵn sàng
+      // Fallback về khóa học Units 3-5 nếu kho đề lẻ chưa sẵn sàng
       const lessons = (typeof WritingParser !== 'undefined' && WritingParser.cache) ? WritingParser.getAllLessons() : allLessons;
       const t1List = lessons.filter(l => l.type === 'practice_task1' && l.images && l.images.length > 0 && l.sampleText);
       const t2List = lessons.filter(l => l.type === 'practice_task2' && l.prompt && l.sampleText);
@@ -3035,11 +3036,32 @@
 
     const pzCatalog = WritingParser.getStudy4PzCatalog();
     if (!pzCatalog.length) {
-      bodyEl.innerHTML = `<div style="padding:36px 16px;text-align:center;color:var(--muted);font-weight:700;">Đang nạp kho 1,183 đề Writing Practice Zone từ Study4...</div>`;
+      bodyEl.innerHTML = `<div style="padding:36px 16px;text-align:center;color:var(--muted);font-weight:700;">Đang nạp kho đề luyện viết...</div>`;
       return;
     }
 
     const res = getFilteredPickerEntries();
+    const headTitleEl = document.getElementById('wPickerModalTitleText');
+    const headSubEl = document.getElementById('wPickerModalSubText');
+    const sampleLblEl = document.getElementById('wPickerSampleCountText');
+    const seriesSelEl = document.getElementById('wPickerSeriesSelect');
+    if (headTitleEl) headTitleEl.textContent = `Kho đề luyện viết (${res.totalStudy4} đề + ${res.fullCount} Full Test)`;
+    if (headSubEl) headSubEl.textContent = `${res.totalStudy4T1} đề Task 1 • ${res.totalStudy4T2} đề Task 2 • Luyện riêng từng Task hoặc ghép Full Exam`;
+    if (sampleLblEl) sampleLblEl.textContent = `Có bài mẫu (${res.sampleCount})`;
+    if (seriesSelEl) {
+      const seriesMap = {};
+      pzCatalog.forEach(p => {
+        if (!p.series) return;
+        if (!seriesMap[p.series]) seriesMap[p.series] = { label: p.seriesLabel || p.series, count: 0 };
+        seriesMap[p.series].count++;
+      });
+      const optsHtml = `<option value="ALL"${pickerState.series === 'ALL' ? ' selected' : ''}>Tất cả bộ đề (${pzCatalog.length})</option>`
+        + Object.keys(seriesMap).map(k => `<option value="${escHtml(k)}"${pickerState.series === k ? ' selected' : ''}>${escHtml(seriesMap[k].label)} (${seriesMap[k].count})</option>`).join('');
+      if (seriesSelEl.dataset.builtCount !== String(pzCatalog.length)) {
+        seriesSelEl.innerHTML = optsHtml;
+        seriesSelEl.dataset.builtCount = String(pzCatalog.length);
+      }
+    }
     const totalPages = Math.max(1, Math.ceil(res.combined.length / pickerState.pageSize));
     if (pickerState.page > totalPages) pickerState.page = totalPages;
     if (pickerState.page < 1) pickerState.page = 1;
@@ -3104,7 +3126,7 @@
             <div class="w-picker-card ${isActive ? 'active' : ''}" onclick="window.selectWritingPzItem('${escHtml(t.id)}')">
               <div class="w-picker-card-top">
                 <span class="w-picker-tag full" style="display:inline-flex;align-items:center;gap:4px;">${wIcon('target', 11)}<span>FULL TEST • 60 PHÚT</span></span>
-                <span class="w-picker-sample-badge" style="display:inline-flex;align-items:center;gap:3px;">${wIcon('award', 11)}<span>Bài mẫu Simon 8.0+</span></span>
+                <span class="w-picker-sample-badge" style="display:inline-flex;align-items:center;gap:3px;">${wIcon('award', 11)}<span>Bài mẫu Band 8.0+</span></span>
               </div>
               <div class="w-picker-card-title">${escHtml(t.title)}</div>
               <div class="w-picker-card-meta">Task 1: ${escHtml(t.chartType || 'Chart')} • Task 2: ${escHtml(t.questionType || 'Essay')}${isDone ? ' • Đã hoàn thành' : ''}</div>
@@ -3224,7 +3246,7 @@
     global.selectWritingLesson(lessonId);
   };
 
-  // 5. Mở popup Đổi đề thi thử trong Kho đề Study4 (1,183 đề)
+  // 5. Mở popup chọn đề luyện viết
   global.openWritingTestPicker = function () {
     document.getElementById('wTestPickerModal')?.remove();
     const modal = document.createElement('div');
@@ -3235,7 +3257,7 @@
       ? window.S4UI.buildSearchBarHtml({
           id: 'wPickerSearchInput',
           value: pickerState.query || '',
-          placeholder: 'Tìm theo từ khóa, ngày [06/2020], biểu đồ Line Graph, Opinion...',
+          placeholder: 'Tìm theo chủ đề, biểu đồ Line Graph, Opinion...',
           trackIme: true,
           wrapStyle: 'flex:1;min-width:240px;',
           oninput: 'window.filterWritingPicker(this.value, this)',
@@ -3243,29 +3265,24 @@
           onclear: 'window.clearWritingPickerSearch()',
           onsubmit: 'window.submitWritingPickerSearch()'
         })
-      : `<input type="text" id="wPickerSearchInput" class="search-box" style="flex:1;min-width:200px;margin:0;" placeholder="Tìm theo từ khóa, ngày [06/2020], biểu đồ Line Graph, Opinion..." value="${escHtml(pickerState.query)}" oninput="window.filterWritingPicker(this.value)">`;
+      : `<input type="text" id="wPickerSearchInput" class="search-box" style="flex:1;min-width:200px;margin:0;" placeholder="Tìm theo chủ đề, biểu đồ Line Graph, Opinion..." value="${escHtml(pickerState.query)}" oninput="window.filterWritingPicker(this.value)">`;
     modal.innerHTML = `
       <div class="w-history-modal-box" style="max-width:980px;max-height:90vh;">
         <div class="w-history-modal-head">
           <div>
-            <h3 style="margin:0;font-size:16px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:7px;">${wIcon('book', 17)}<span>KHO ĐỀ WRITING PRACTICE ZONE (1,183 ĐỀ STUDY4 + 3 FULL TEST)</span></h3>
-            <div style="font-size:12px;color:var(--muted);margin-top:2px;">497 đề Task 1 • 686 đề Task 2 • Luyện từng Task (20p/40p) hoặc ghép Full Exam (60p)</div>
+            <h3 style="margin:0;font-size:16px;font-weight:800;color:var(--text);display:flex;align-items:center;gap:7px;">${wIcon('book', 17)}<span id="wPickerModalTitleText">Kho đề luyện viết</span></h3>
+            <div id="wPickerModalSubText" style="font-size:12px;color:var(--muted);margin-top:2px;">Luyện riêng từng Task hoặc ghép đề Full Exam (60 phút)</div>
           </div>
           <button type="button" style="background:none;border:none;cursor:pointer;color:var(--muted);display:inline-flex;align-items:center;" onclick="document.getElementById('wTestPickerModal')?.remove()" aria-label="Đóng">${wIcon('x', 20)}</button>
         </div>
         <div class="w-picker-controls">
           ${searchHtml}
           <select id="wPickerSeriesSelect" class="w-picker-select" onchange="window.setWritingPickerSeries(this.value)">
-            <option value="ALL" ${pickerState.series === 'ALL' ? 'selected' : ''}>Tất cả nguồn (1,183)</option>
-            <option value="actual_tests" ${pickerState.series === 'actual_tests' ? 'selected' : ''}>Actual Tests theo ngày (632)</option>
-            <option value="sample_pack" ${pickerState.series === 'sample_pack' ? 'selected' : ''}>IELTS Sample Pack 1 (313)</option>
-            <option value="sample_test" ${pickerState.series === 'sample_test' ? 'selected' : ''}>Sample Tests 1–76 (152)</option>
-            <option value="recent_actual" ${pickerState.series === 'recent_actual' ? 'selected' : ''}>Recent Actual Tests (68)</option>
-            <option value="bc_ielts" ${pickerState.series === 'bc_ielts' ? 'selected' : ''}>BC IELTS Writing (18)</option>
+            <option value="ALL" ${pickerState.series === 'ALL' ? 'selected' : ''}>Tất cả bộ đề</option>
           </select>
           <label class="w-picker-check">
             <input type="checkbox" id="wPickerOnlySample" ${pickerState.onlySample ? 'checked' : ''} onchange="window.toggleWritingPickerSample(this.checked)">
-            <span style="display:inline-flex;align-items:center;gap:4px;">${wIcon('award', 13)}<span>Có bài mẫu (218)</span></span>
+            <span style="display:inline-flex;align-items:center;gap:4px;">${wIcon('award', 13)}<span id="wPickerSampleCountText">Có bài mẫu</span></span>
           </label>
         </div>
         <div id="wPickerDynamicBody" class="w-picker-scroll"></div>
@@ -3749,7 +3766,7 @@
 
     if (reviewUser) reviewUser.textContent = userText || '(Chưa có bài làm cho Task này)';
     if (reviewSample) {
-      reviewSample.textContent = sampleText || '(Đề luyện tập Study4 Practice Zone — bấm nút "Copy Prompt gửi ChatGPT / Gemini chấm" ở góc trên để gửi sang AI chấm điểm 4 tiêu chí IELTS & viết bài mẫu Band 8.0+ tham khảo.)';
+      reviewSample.textContent = sampleText || '(Chưa có bài mẫu sẵn cho đề này — bấm "Chấm sâu AI" bên dưới để nhận đánh giá 4 tiêu chí IELTS và gợi ý nâng cấp câu văn.)';
     }
     if (userBadge) {
       const minW = taskData.minWords || (taskKey === 'task1' ? 150 : 250);

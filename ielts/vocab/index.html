@@ -2104,7 +2104,7 @@
 
     /* ---------- Sao lưu / Khôi phục / Đặt lại ---------- */
     function exportProgress() {
-      const data = { app: "study4-vocab", version: 2, exportedAt: new Date().toISOString(), srsData, dayLog, userSettings, activeSessions: readSessionMap() };
+      const data = { app: "linguapath-vocab", version: 2, exportedAt: new Date().toISOString(), srsData, dayLog, userSettings, activeSessions: readSessionMap() };
       const a = document.createElement("a");
       const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
       a.href = url;

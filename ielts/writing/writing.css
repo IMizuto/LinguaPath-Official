@@ -3151,7 +3151,7 @@ body.s4-cbt-mode #practiceZoneContainer {
   }
 }
 
-/* Practice Zone Sidebar Pills & Study4 Prompt Tables + Picker Modal */
+/* Practice Zone Sidebar Pills & Prompt Tables + Picker Modal */
 .w-sb-pz-pills {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

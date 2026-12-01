@@ -1028,19 +1028,19 @@
           unitLabel: "chủ đề"
         },
         {
-          id: "m4_ted_shadow",
-          module: "tedtalks",
-          moduleLabel: "TED Talks",
-          icon: "🎙️",
-          title: "Bổ trợ 10 bài TED Talks Song ngữ & Shadowing",
-          desc: "Nghe chép & nhại giọng bản xứ tăng độ trôi chảy.",
+          id: "m4_library_harvest",
+          module: "library",
+          moduleLabel: "Tủ Sách",
+          icon: "library",
+          title: "Đọc hiểu & Thu hoạch 15 từ vựng ngữ cảnh từ Tủ Sách",
+          desc: "Đọc sách học thuật, chạm tra từ điển và luyện Shadowing.",
           evalType: "prefix_quota",
-          storageKey: "s4_ted_done",
+          storageKey: "lp_library_vocab_v1",
           prefix: "",
           offset: 0,
-          target: 10,
-          defaultUrl: "tedtalks/index.html",
-          unitLabel: "bài"
+          target: 15,
+          defaultUrl: "library/index.html",
+          unitLabel: "từ"
         }
       ]
     },

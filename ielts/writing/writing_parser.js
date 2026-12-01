@@ -178,15 +178,16 @@
       }
 
       const allLessons = [];
+      const pzCat = this.getStudy4PzCatalog();
       const stats = {
         total: 0,
         theory: 0,
         task1: 0,
         task2: 0,
         practiceZone: PRACTICE_ZONE_TESTS.length,
-        pzStudy4Bank: 1183,
-        pzTask1: 497,
-        pzTask2: 686,
+        pzStudy4Bank: pzCat.length || 24,
+        pzTask1: pzCat.filter(p => p.tag === 'Task 1').length || 12,
+        pzTask2: pzCat.filter(p => p.tag === 'Task 2').length || 12,
         byUnit: {}
       };
 
@@ -447,7 +448,7 @@
       if (!t1 || !t2) return null;
 
       const pairId = `writing_pz_pair_${t1.id}_${t2.id}`;
-      const labelTitle = customTitle || `Study4 Full Exam #${t1.id}-${t2.id}`;
+      const labelTitle = customTitle || `Writing Full Exam #${t1.id}-${t2.id}`;
       return {
         id: pairId,
         unitId: 'u_6',
@@ -460,8 +461,8 @@
         actTitle: labelTitle,
         chartType: t1.subType || 'Task 1',
         questionType: t2.subType || 'Task 2',
-        topic: `${t1.seriesLabel || 'Study4'} • ${t2.seriesLabel || 'Study4'}`,
-        prompt: 'Bài thi thử chuẩn IELTS 60 phút ghép từ kho Practice Zone Study4.',
+        topic: `${t1.seriesLabel || 'LinguaPath'} • ${t2.seriesLabel || 'LinguaPath'}`,
+        prompt: 'Bài thi thử IELTS Writing 60 phút gồm Task 1 và Task 2.',
         promptHtml: '',
         images: t1.images || [],
         sampleText: '',
@@ -517,7 +518,7 @@
         actTitle: part.title,
         chartType: isT1 ? (part.subType || 'Task 1') : (t1Part ? (t1Part.subType || 'Task 1') : 'Task 1'),
         questionType: !isT1 ? (part.subType || 'Task 2') : (t2Part ? (t2Part.subType || 'Task 2') : 'Task 2'),
-        topic: part.seriesLabel || 'Study4 Practice Zone',
+        topic: part.seriesLabel || 'IELTS Practice Zone',
         prompt: part.prompt || '',
         promptHtml: part.promptHtml || '',
         images: part.images || [],

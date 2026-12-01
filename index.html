@@ -1308,7 +1308,7 @@
       return Object.keys(localStorage).filter(isAppProgressKey);
     }
     function backupAll() {
-      const data = { app: "study4-all", version: 1, exportedAt: new Date().toISOString(), items: {} };
+      const data = { app: "linguapath-all", version: 2, exportedAt: new Date().toISOString(), items: {} };
       appKeys().forEach(k => data.items[k] = localStorage.getItem(k));
       const a = document.createElement("a");
       const url = URL.createObjectURL(new Blob([JSON.stringify(data)], { type: "application/json" }));
@@ -1328,7 +1328,7 @@
       r.onload = () => {
         try {
           const obj = JSON.parse(r.result);
-          if (obj.app !== "study4-all" || !obj.items) throw new Error("invalid");
+          if ((obj.app !== "linguapath-all" && obj.app !== "study4-all") || !obj.items) throw new Error("invalid");
           const doRestore = async () => {
             const validItems = {};
             Object.keys(obj.items).forEach(k => {
