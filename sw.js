@@ -1,4 +1,4 @@
-const CACHE_NAME = "linguapath-cache-v169";
+const CACHE_NAME = "linguapath-cache-v170";
 const OFFLINE_CACHE = "linguapath-offline-packs-v1";
 const WHISPER_CACHE = "lp-whisper-runtime-v1";
 const CORE_ASSETS = [
@@ -84,6 +84,7 @@ const CORE_ASSETS = [
   "./hsk/roadmap/roadmap.js",
   "./hsk/hsk-tts.js",
   "./hsk/hsk-lecture-audio.js",
+  "./hsk/hsk-lectures-modal.js",
   "./hsk/hanzi-writer.min.js",
   "./hsk/lessons/index.html",
   "./hsk/writing/radicals_214_data.js",
@@ -92,9 +93,13 @@ const CORE_ASSETS = [
   "./hsk/vocab/hsk-shooter.js",
   "./hsk/grammar/index.html",
   "./hsk/writing/index.html",
+  "./hsk/writing/writing_lectures.js",
   "./hsk/listening/index.html",
+  "./hsk/listening/listening_lectures.js",
   "./hsk/reading/index.html",
+  "./hsk/reading/reading_lectures.js",
   "./hsk/speaking/index.html",
+  "./hsk/speaking/speaking_lectures.js",
   "./hsk/mock/index.html",
   "./toeic/index.html",
   "./toeic/toeic-lectures-modal.js",
@@ -136,6 +141,9 @@ const OFFLINE_PACKS = {
   hsk: [
     "./hsk/lessons/index.html", "./hsk/lessons/lessons_data.js", "./hsk/lessons/lessons-slides-workbook.js",
     "./hsk/vocab/vocab_examples_vi.js", "./hsk/vocab/vocab_hsk3_modern.js",
+    "./hsk/hsk-lecture-audio.js", "./hsk/hsk-lectures-modal.js",
+    "./hsk/listening/listening_lectures.js", "./hsk/reading/reading_lectures.js",
+    "./hsk/writing/writing_lectures.js", "./hsk/speaking/speaking_lectures.js",
     "./hsk/speaking/index.html", "./hsk/speaking/speaking_data.js", "./hsk/hsk-tts.js",
     "./hsk/mock/index.html", "./hsk/mock/mock_data.js",
     "./hsk/mock/mock_full_13.js", "./hsk/mock/mock_full_13_p2.js",
