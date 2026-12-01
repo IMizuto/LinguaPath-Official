@@ -1,4 +1,4 @@
-const CACHE_NAME = "linguapath-cache-v164";
+const CACHE_NAME = "linguapath-cache-v165";
 const OFFLINE_CACHE = "linguapath-offline-packs-v1";
 const WHISPER_CACHE = "lp-whisper-runtime-v1";
 const CORE_ASSETS = [
@@ -83,6 +83,7 @@ const CORE_ASSETS = [
   "./hsk/roadmap/roadmap_data.js",
   "./hsk/roadmap/roadmap.js",
   "./hsk/hsk-tts.js",
+  "./hsk/hsk-lecture-audio.js",
   "./hsk/hanzi-writer.min.js",
   "./hsk/lessons/index.html",
   "./hsk/writing/radicals_214_data.js",

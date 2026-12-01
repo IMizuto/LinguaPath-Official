@@ -1,6 +1,6 @@
 /**
  * LinguaPath — Interactive IPA & English Example Pronunciation Helper
- * Combines bundled en-GB MP3 recordings for IPA sounds with S4UI.speakEnglish for words/phrases.
+ * Combines bundled en-GB MP3 recordings for IPA sounds with S4UI.speakEnglish (en-GB / en-US) for words/phrases.
  */
 (function (root) {
   "use strict";
@@ -164,22 +164,34 @@
     }
   }
 
-  function playIpa(ipaText, btnEl, contextPhrase, generic) {
+  function normalizeLang(lang) {
+    var l = String(lang || "").trim();
+    if (/^en[-_]us$/i.test(l)) return "en-US";
+    if (/^en[-_]gb$/i.test(l)) return "en-GB";
+    return "en-GB";
+  }
+
+  function langShortLabel(lang) {
+    return normalizeLang(lang) === "en-US" ? "US" : "UK";
+  }
+
+  function playIpa(ipaText, btnEl, contextPhrase, generic, lang) {
     if (!root.S4UI || typeof root.S4UI.speakEnglish !== "function") return;
     var entry = lookupIpa(ipaText, generic);
     var ctx = cleanPhrase(contextPhrase || "");
+    var targetLang = normalizeLang(lang);
     toggleOrPlay(btnEl, function (onEnd) {
       if (entry) {
         return root.S4UI.speakEnglish(entry.fallback, {
           audioUrl: BASE_IPA_URL + entry.file,
-          lang: "en-GB",
+          lang: targetLang,
           rate: 0.98,
           onEnd: onEnd
         });
       }
       if (ctx) {
         return root.S4UI.speakEnglish(ctx, {
-          lang: "en-GB",
+          lang: targetLang,
           rate: 0.94,
           onEnd: onEnd
         });
@@ -188,14 +200,15 @@
     });
   }
 
-  function playPhrase(text, btnEl) {
+  function playPhrase(text, btnEl, lang) {
     if (!root.S4UI || typeof root.S4UI.speakEnglish !== "function") return;
     var clean = cleanPhrase(text);
     if (!clean) return;
+    var targetLang = normalizeLang(lang);
     toggleOrPlay(btnEl, function (onEnd) {
       return root.S4UI.speakEnglish(clean, {
-        lang: "en-GB",
-        rate: 0.94,
+        lang: targetLang,
+        rate: targetLang === "en-US" ? 0.95 : 0.94,
         onEnd: onEnd
       });
     });
@@ -244,7 +257,10 @@
   function enhanceContainer(containerEl, opts) {
     if (!containerEl) return;
     var generic = !!(opts && opts.generic);
+    var lang = normalizeLang(opts && opts.lang);
+    var shortLbl = langShortLabel(lang);
     containerEl.setAttribute("data-lp-generic", generic ? "1" : "0");
+    containerEl.setAttribute("data-lp-lang", lang);
 
     var ipaEls = containerEl.querySelectorAll(".lp-ipa");
     for (var i = 0; i < ipaEls.length; i++) {
@@ -288,7 +304,7 @@
       btn.type = "button";
       btn.className = "lp-ex-speak";
       btn.setAttribute("data-lp-phrase", phrase);
-      btn.setAttribute("title", "Nghe đọc ví dụ tiếng Anh (UK)");
+      btn.setAttribute("title", "Nghe đọc ví dụ tiếng Anh (" + shortLbl + ")");
       btn.setAttribute("aria-label", "Nghe phát âm: " + phrase);
       btn.innerHTML = SVG_SPEAKER;
       if (ex.nextSibling) {
@@ -301,26 +317,39 @@
     if (containerEl.getAttribute("data-lp-audio-bound") !== "1") {
       containerEl.setAttribute("data-lp-audio-bound", "1");
       containerEl.addEventListener("click", function (ev) {
+        var curLang = containerEl.getAttribute("data-lp-lang") || "en-GB";
         var chip = ev.target.closest(".lp-audio-chip");
         if (chip && containerEl.contains(chip)) {
           ev.preventDefault();
-          playIpa(chip.getAttribute("data-lp-ipa"), chip, chip.getAttribute("data-lp-context"), containerEl.getAttribute("data-lp-generic") === "1");
+          playIpa(chip.getAttribute("data-lp-ipa"), chip, chip.getAttribute("data-lp-context"), containerEl.getAttribute("data-lp-generic") === "1", curLang);
           return;
         }
         var spBtn = ev.target.closest(".lp-ex-speak");
         if (spBtn && containerEl.contains(spBtn)) {
           ev.preventDefault();
-          playPhrase(spBtn.getAttribute("data-lp-phrase"), spBtn);
+          playPhrase(spBtn.getAttribute("data-lp-phrase"), spBtn, curLang);
         }
       });
       containerEl.addEventListener("keydown", function (ev) {
         if (ev.key !== "Enter" && ev.key !== " ") return;
+        var curLang = containerEl.getAttribute("data-lp-lang") || "en-GB";
         var chip = ev.target.closest(".lp-audio-chip");
         if (chip && containerEl.contains(chip)) {
           ev.preventDefault();
-          playIpa(chip.getAttribute("data-lp-ipa"), chip, chip.getAttribute("data-lp-context"), containerEl.getAttribute("data-lp-generic") === "1");
+          playIpa(chip.getAttribute("data-lp-ipa"), chip, chip.getAttribute("data-lp-context"), containerEl.getAttribute("data-lp-generic") === "1", curLang);
         }
       });
+    }
+  }
+
+  function setContainerLang(containerEl, lang) {
+    if (!containerEl) return;
+    var norm = normalizeLang(lang);
+    var shortLbl = langShortLabel(norm);
+    containerEl.setAttribute("data-lp-lang", norm);
+    var btns = containerEl.querySelectorAll(".lp-ex-speak");
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].setAttribute("title", "Nghe đọc ví dụ tiếng Anh (" + shortLbl + ")");
     }
   }
 
@@ -332,6 +361,7 @@
     playPhrase: playPhrase,
     stop: stopPlayback,
     wrapIpaTextNodes: wrapIpaTextNodes,
-    enhanceContainer: enhanceContainer
+    enhanceContainer: enhanceContainer,
+    setContainerLang: setContainerLang
   };
 })(window);
