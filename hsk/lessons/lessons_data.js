@@ -10925,14 +10925,14 @@ window.LP_HSK_LEVEL_META = [
     "lv": 2,
     "label": "HSK 2",
     "count": 15,
-    "file": "./lessons_hsk2.js?v=2",
+    "file": "./lessons_hsk2.js?v=3",
     "globalVar": "LP_HSK_LESSONS_L2"
   },
   {
     "lv": 3,
     "label": "HSK 3",
     "count": 20,
-    "file": "./lessons_hsk3.js?v=2",
+    "file": "./lessons_hsk3.js?v=3",
     "globalVar": "LP_HSK_LESSONS_L3"
   },
   {

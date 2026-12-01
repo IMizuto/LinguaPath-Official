@@ -1150,7 +1150,7 @@
   function isFormulaCode(txt) {
     const s = String(txt || "").trim();
     if (!s) return true;
-    if (/[+…]/.test(s)) return true;
+    if (/[+…]|\.\.\./.test(s)) return true;
     if (/(^|\s)(A|B|S|O|V\d?|N|Adj|Adv)(\s|$)/.test(s)) return true;
     return false;
   }

@@ -32,7 +32,9 @@
     lang: "en-US",
     doneIds: {},
     mobileListOpen: false,
-    modalEl: null
+    modalEl: null,
+    prevOverflow: "",
+    releaseFocus: null
   };
 
   function esc(str) {
@@ -882,7 +884,7 @@
     return !!(state.modalEl && state.modalEl.classList.contains("open"));
   }
 
-  function openModal(lectureId) {
+  function openModal(lectureId, triggerEl) {
     if (!state.initialized) init();
     injectStyles();
     buildModalDom();
@@ -899,9 +901,28 @@
       state.activeId = hasSaved ? savedLast : items[0].id;
     }
 
+    var wasOpen = isOpen();
+    var prevFocus = triggerEl || document.activeElement;
     setMobileListOpen(false);
     renderAll();
-    state.modalEl.classList.add("open");
+
+    if (!wasOpen) {
+      state.prevOverflow = document.body.style.overflow;
+      document.body.style.overflow = "hidden";
+      state.modalEl.classList.add("open");
+
+      var closeBtn = document.getElementById("lpTlmCloseBtn");
+      if (root.S4UI && typeof root.S4UI.keepDialogFocus === "function") {
+        state.releaseFocus = root.S4UI.keepDialogFocus(state.modalEl, closeBtn, prevFocus);
+      } else {
+        state.releaseFocus = function () {
+          if (prevFocus && prevFocus.isConnected && typeof prevFocus.focus === "function") {
+            prevFocus.focus({ preventScroll: true });
+          }
+        };
+        closeBtn.focus({ preventScroll: true });
+      }
+    }
 
     var trig = state.config && state.config.triggerId ? document.getElementById(state.config.triggerId) : null;
     if (trig) trig.classList.add("active");
@@ -914,10 +935,16 @@
 
   function closeModal() {
     stopAudio();
-    if (state.modalEl) state.modalEl.classList.remove("open");
+    if (!isOpen()) return;
+    state.modalEl.classList.remove("open");
+    document.body.style.overflow = state.prevOverflow;
     setMobileListOpen(false);
     var trig = state.config && state.config.triggerId ? document.getElementById(state.config.triggerId) : null;
     if (trig) trig.classList.remove("active");
+
+    var releaseFocus = state.releaseFocus;
+    state.releaseFocus = null;
+    if (releaseFocus) releaseFocus();
   }
 
   function init(opts) {
@@ -933,7 +960,7 @@
       trig.setAttribute("data-lp-lectures-bound", "1");
       trig.addEventListener("click", function (ev) {
         ev.preventDefault();
-        openModal();
+        openModal(undefined, ev.currentTarget);
       });
     }
 

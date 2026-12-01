@@ -122,7 +122,7 @@
     var s = String(txt || "").trim();
     if (!s) return true;
     // Bỏ qua khung công thức trừu tượng chứa dấu +, …, /, hoặc biến giữ chỗ A/B/V/N/Adj/tiếng Việt
-    if (/[+…]/.test(s)) return true;
+    if (/[+…]|\.\.\./.test(s)) return true;
     if (/(^|\s)(A|B|S|O|V\d?|N|Adj|Adv)(\s|$)/.test(s)) return true;
     return false;
   }

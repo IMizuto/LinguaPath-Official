@@ -100,6 +100,7 @@
   }
 
   var activeBtn = null;
+  var playSeq = 0;
 
   function lookupIpa(raw, generic) {
     var s = String(raw || "").replace(/\s+/g, "").trim();
@@ -132,6 +133,7 @@
   }
 
   function stopPlayback() {
+    playSeq++;
     clearActive();
     if (root.S4UI && typeof root.S4UI.stopEnglish === "function") {
       root.S4UI.stopEnglish();
@@ -143,24 +145,22 @@
       stopPlayback();
       return;
     }
+    var mySeq = ++playSeq;
     clearActive();
     if (btnEl) {
       activeBtn = btnEl;
       btnEl.classList.add("lp-audio-playing");
     }
+    var finish = function () {
+      if (mySeq === playSeq && activeBtn === btnEl) clearActive();
+    };
     try {
-      var res = playFn(function () {
-        if (activeBtn === btnEl) clearActive();
-      });
+      var res = playFn(finish);
       if (res && typeof res.then === "function") {
-        res.then(function () {
-          if (activeBtn === btnEl) clearActive();
-        }).catch(function () {
-          if (activeBtn === btnEl) clearActive();
-        });
+        res.then(finish, finish);
       }
     } catch (e) {
-      clearActive();
+      finish();
     }
   }
 
