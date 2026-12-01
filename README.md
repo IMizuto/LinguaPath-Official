@@ -54,7 +54,7 @@ node rust-core/build-wasm.js
 - `cloudflare-worker/`: Template Proxy giới hạn tốc độ (`ai-proxy-worker.js`) hỗ trợ chế độ BGK chấm thử không lộ API key.
 - `demo-kit/`: Bộ tài liệu mẫu 100% OER cho thử thách demo trực tiếp 4 phút (tệp song ngữ `.txt`, `.srt` + `.wav`, bài luận mẫu cài lỗi & nhận xét ảo giác).
 - `docs/`: Bộ hồ sơ dự thi [TLU_SUBMISSION_PACKAGE.md](docs/TLU_SUBMISSION_PACKAGE.md) (Phiếu đăng ký, Kịch bản Video, Poster A1, Quy trình Pilot & Q&A phản biện).
-- `ielts/`: Lộ trình 5 mốc, Foundation A0–A2, Vocab SRS (2.206 từ), Grammar (156 bài), Listening, Reading, Writing & Speaking OER.
-- `hsk/`: Lộ trình HSK 1–6 & 3.0 (5.212 từ SRS, bài giảng Pinyin, viết nét chữ Hán, luyện 4 kỹ năng & đề thi thử).
-- `toeic/`: Lộ trình TOEIC 0–990 (3.470 từ SRS, ngữ pháp, Nghe–Đọc & Speaking–Writing).
+- `ielts/`: Lộ trình 5 mốc, Foundation A0–A2, Vocab SRS (2.206 từ), 99 bài giảng tự học & 55 âm IPA MP3, Listening, Reading, Writing (24 đề CBT) & Speaking.
+- `hsk/`: Lộ trình HSK 1–6 & 3.0 (5.212 từ SRS, 262 bài giảng tự học, 4-part Workbooks, 214 bộ thủ, luyện 4 kỹ năng & phòng thi thử).
+- `toeic/`: Lộ trình TOEIC 0–990 (3.470 từ SRS, 84 bài giảng tự học, Nghe–Đọc, 20 đề mô phỏng & Speaking–Writing).
 - `rust-core/`: Mã nguồn Rust và trình biên dịch + kiểm thử tự động `s4-core.wasm`.

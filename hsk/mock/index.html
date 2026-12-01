@@ -38,7 +38,7 @@
   </script>
   <link rel="icon" href="../../icon-192.png" type="image/png">
   <link rel="apple-touch-icon" href="../../icon-192.png">
-  <title>Phòng Thi Thử HSK Chuẩn CTI IBT (Đề Thật Hanban) | LinguaPath</title>
+  <title>Phòng Thi Thử HSK &amp; HSKK (Đề Tham Khảo) | LinguaPath</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -1393,7 +1393,7 @@
       <div class="lp-brand">
         <span class="lp-brand-icon" id="mockBrandIcon" aria-hidden="true"></span>
         <div class="lp-brand-text">
-          <span class="lp-brand-title">Phòng thi thử HSK Chuẩn CTI</span>
+          <span class="lp-brand-title">Phòng thi thử HSK &amp; HSKK</span>
         </div>
       </div>
     </div>
@@ -2982,7 +2982,7 @@
           loadingKey: "full13Loading",
           errorKey: "full13Error",
           src: "./mock_full_13.js?v=3",
-          label: "Đề Thật CTI (HSK 1–3 • Đợt 1)"
+          label: "Đề tham khảo Hanban/CTI (HSK 1–3 · Đợt 1)"
         });
       }
 
@@ -2994,7 +2994,7 @@
           loadingKey: "full13P2Loading",
           errorKey: "full13P2Error",
           src: "./mock_full_13_p2.js?v=1",
-          label: "Đề Thật CTI (HSK 1–3 • Đợt 2)"
+          label: "Đề tham khảo Hanban/CTI (HSK 1–3 · Đợt 2)"
         });
       }
 
@@ -3006,7 +3006,7 @@
           loadingKey: "full46Loading",
           errorKey: "full46Error",
           src: "./mock_full_46.js?v=1",
-          label: "Đề Thật CTI (HSK 4–6 • Đợt 1)"
+          label: "Đề tham khảo Hanban/CTI (HSK 4–6 · Đợt 1)"
         });
       }
 
@@ -3018,7 +3018,7 @@
           loadingKey: "full46P2Loading",
           errorKey: "full46P2Error",
           src: "./mock_full_46_p2.js?v=1",
-          label: "Đề Thật CTI (HSK 4–6 • Đợt 2)"
+          label: "Đề tham khảo Hanban/CTI (HSK 4–6 · Đợt 2)"
         });
       }
 
@@ -4073,7 +4073,7 @@
           const hskkFiltered = HSKK_TESTS.filter((m) => state.filterHskkTier === "all" || m.tier === state.filterHskkTier);
           const hskkErrMsg = getHskkLoadError();
           cardsHtml = isAnyHskkLoading() && !hskkFiltered.length
-            ? `<div class="surface-card" style="text-align:center;color:var(--muted);">Đang nạp kho 18 đề Khẩu ngữ HSKK (15 đề thật CTI 2014 + 3 tổng hợp)...</div>`
+            ? `<div class="surface-card" style="text-align:center;color:var(--muted);">Đang nạp kho 18 đề Khẩu ngữ HSKK...</div>`
             : (hskkErrMsg && !hskkFiltered.length
               ? `<div class="surface-card" style="text-align:center;color:var(--danger);">${esc(hskkErrMsg)} <div style="margin-top:10px;"><button class="tool-btn" onclick="retryLoadFull13()">Thử tải lại</button></div></div>`
               : (hskkFiltered.length ? hskkFiltered.map((m) => {
@@ -4097,7 +4097,7 @@
                       </div>
                       <div>
                         <div class="mock-meta" style="margin-bottom:10px;">
-                          <span class="meta-tag">${mockSvg("mic", 13)} ${m.isOfficialReal ? "Đề thật CTI 2014" : "Tổng hợp Speaking"} (${(m.items || []).length} câu)</span>
+                          <span class="meta-tag">${mockSvg("mic", 13)} ${m.isOfficialReal ? "Đề tham khảo HSKK" : "Tổng hợp Speaking"} (${(m.items || []).length} câu)</span>
                           <span class="meta-tag">${mockSvg("clock", 13)} ~${m.durationMin || 20} phút</span>
                           ${hasPics ? `<span class="meta-tag">${mockSvg("image", 13)} Ảnh đề gốc CTI</span>` : ""}
                           <span class="meta-tag">${mockSvg("target", 13)} Ngưỡng &ge;${m.passScore}/${m.maxScore}</span>
@@ -4173,7 +4173,7 @@
               </div>
               <div>
                 <div class="mock-meta" style="margin-bottom:10px;">
-                  <span class="meta-tag">${mockSvg("layers", 13)} ${m.isOfficialReal ? "Đề thật CTI" : (m.isFullMock ? "Chuẩn CTI" : "Luyện nhanh")} (${totalQ} câu)</span>
+                  <span class="meta-tag">${mockSvg("layers", 13)} ${m.isOfficialReal ? "Đề tham khảo Hanban/CTI" : (m.isFullMock ? "Full Mock" : "Luyện nhanh")} (${totalQ} câu)</span>
                   <span class="meta-tag">${mockSvg("volume", 13)} ${lLen} Nghe</span>
                   <span class="meta-tag">${mockSvg("book", 13)} ${rLen} Đọc</span>
                   ${wLen > 0 ? `<span class="meta-tag">${mockSvg("edit", 13)} ${wLen} Viết</span>` : ""}
@@ -4217,11 +4217,11 @@
           <section class="surface-card">
             <div class="lobby-hero">
               <div>
-                <h1>${mockSvg("award", 20)} Phòng Thi Thử HSK Chuẩn CTI IBT (Đề Thật Hanban)</h1>
-                <p>Thực hành trên giao diện phòng thi máy giống kỳ thi thật CTI (Check-in thí sinh, Khóa thời gian từng phần, Phát nghe tự động đúng số lượt, Split-Screen Đọc hiểu, Kho 30 đề thật nguyên bản H11008–H61218 kèm tranh ảnh gốc, 18 đề Khẩu ngữ HSKK bấm giờ [15 đề thật CTI + 3 tổng hợp] và 12 bài luyện nhanh 20–25 câu).</p>
+                <h1>${mockSvg("award", 20)} Phòng Thi Thử HSK &amp; HSKK</h1>
+                <p>Mô phỏng phòng thi máy IBT bấm giờ theo từng phần, gồm 30 đề tham khảo Hanban/CTI (H11008–H61218), 18 đề Khẩu ngữ HSKK và 12 bài luyện nhanh · <a href="../../ATTRIBUTIONS_AND_AI_TRANSPARENCY.md" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-weight:700;">Xem nguồn</a>.</p>
               </div>
               <div class="lobby-stats">
-                <span class="stat-pill">${mockSvg("layers", 13)} Kho đề: ${totalExpectedFull} đề thật CTI + ${totalExpectedHskk} HSKK + ${compactTests.length} luyện nhanh</span>
+                <span class="stat-pill">${mockSvg("layers", 13)} ${totalExpectedFull} đề tham khảo Hanban/CTI · ${totalExpectedHskk} HSKK · ${compactTests.length} luyện nhanh</span>
                 <span class="stat-pill">${mockSvg("award", 13)} Đạt ngưỡng: ${Math.min(passedCount, totalExpectedAll)}/${totalExpectedAll} đề</span>
               </div>
             </div>

@@ -14,7 +14,7 @@
         htmlContent: `
 <h2>I. Dẫn nhập Bài giảng &amp; Bản chất Kiểm tra của Đề Reading</h2>
 <p>Chào mừng bạn đến với bài giảng mở đầu học phần IELTS Academic Reading. Hãy nhìn thẳng vào áp lực thực tế của phòng thi: bạn phải xử lý <strong>3 bài đọc học thuật dài khoảng 2.200–2.700 từ và trả lời 40 câu hỏi trong đúng 60 phút</strong> — hoàn toàn không có thêm 10 phút chép đáp án như Listening. Tính trung bình, bạn chỉ có khoảng <strong>1 phút 30 giây cho mỗi câu hỏi</strong>, đã bao gồm toàn bộ thời gian đọc bài, định vị dẫn chứng và rà lại chính tả.</p>
-<p>Vì sao phần lớn thí sinh Band 5.0–6.0 bị thiếu 8–12 câu cuối ở Passage 3? Nguyên nhân cốt lõi không nằm ở vốn từ vựng, mà ở thói quen <strong>đọc dịch tuần tự từng từ từ đầu tới cuối bài đọc</strong>. Theo <em>The Official Cambridge Guide to IELTS</em> và phân tích từ bộ đề <em>Cambridge IELTS 14–19</em>, IELTS Reading không kiểm tra khả năng dịch văn bản sang tiếng Việt mà kiểm tra ba năng lực đại học cốt lõi: (1) <strong>Skimming</strong> để nắm khung cấu trúc và luận điểm chính; (2) <strong>Scanning</strong> để định vị chính xác tọa độ thông tin; và (3) <strong>Close Reading &amp; Paraphrase Recognition</strong> — đọc sâu đúng 2–3 câu chứa đáp án để giải mã cách diễn đạt lại.</p>
+<p>Vì sao phần lớn thí sinh Band 5.0–6.0 bị thiếu 8–12 câu cuối ở Passage 3? Nguyên nhân cốt lõi không nằm ở vốn từ vựng, mà ở thói quen <strong>đọc dịch tuần tự từng từ từ đầu tới cuối bài đọc</strong>. Theo <em>chuẩn sư phạm IELTS quốc tế</em> và phân tích từ bộ đề <em>đề thi IELTS chuẩn quốc tế</em>, IELTS Reading không kiểm tra khả năng dịch văn bản sang tiếng Việt mà kiểm tra ba năng lực đại học cốt lõi: (1) <strong>Skimming</strong> để nắm khung cấu trúc và luận điểm chính; (2) <strong>Scanning</strong> để định vị chính xác tọa độ thông tin; và (3) <strong>Close Reading &amp; Paraphrase Recognition</strong> — đọc sâu đúng 2–3 câu chứa đáp án để giải mã cách diễn đạt lại.</p>
 <p>Nếu bạn cố dịch 100% Passage 1, bạn dễ mất tới 25 phút chỉ cho 13 câu đầu và rơi vào thế hoảng loạn khi gặp văn phong nghị luận dày đặc mệnh đề quan hệ ở Passage 3. Bài giảng hôm nay sẽ thiết lập cho bạn bộ khung quản trị 60 phút, kỹ thuật gạch từ khóa hai lớp, và thứ tự giải các nhóm câu hỏi tối ưu trên cả thi giấy lẫn thi máy (CBT).</p>
 
 <h2>II. Quy trình Xử lý Từng Bước &amp; Phân bổ Thời gian Thực chiến</h2>
@@ -228,8 +228,8 @@
         idxInUnit: 1,
         htmlContent: `
 <h2>I. Dẫn nhập Bài giảng &amp; Bản chất Kiểm tra của Đề Reading</h2>
-<p>Nếu hỏi dạng câu hỏi nào khiến thí sinh Band 5.5–6.5 mất điểm oan nhiều nhất dù hiểu nghĩa tới 80% bài đọc, câu trả lời chắc chắn là <strong>TRUE / FALSE / NOT GIVEN (T/F/NG)</strong> và <strong>YES / NO / NOT GIVEN (Y/N/NG)</strong>. Qua thống kê bộ đề <em>Cambridge IELTS 14–19</em>, hai dạng này chiếm 20%–30% tổng số câu hỏi của đề thi (8–12 điểm), đóng vai trò trực tiếp phân loại thí sinh ở ngưỡng Band 7.5+.</p>
-<p>Sai lầm phổ biến nhất của thí sinh là dùng <em>kiến thức nền cá nhân</em> để suy diễn theo đời thực, hoặc đánh đồng <strong>"không thấy nhắc đến" (NOT GIVEN)</strong> với <strong>"sai sự thật" (FALSE)</strong>. Theo chuẩn thiết kế của <em>The Official Cambridge Guide to IELTS</em>, bạn phải hành xử như một luật sư đối chiếu hồ sơ: chỉ kết luận dựa trên đúng chứng cứ nằm trên mặt giấy của bài đọc, tuyệt đối không tự suy luận bắc cầu.</p>
+<p>Nếu hỏi dạng câu hỏi nào khiến thí sinh Band 5.5–6.5 mất điểm oan nhiều nhất dù hiểu nghĩa tới 80% bài đọc, câu trả lời chắc chắn là <strong>TRUE / FALSE / NOT GIVEN (T/F/NG)</strong> và <strong>YES / NO / NOT GIVEN (Y/N/NG)</strong>. Qua thống kê bộ đề <em>đề thi IELTS chuẩn quốc tế</em>, hai dạng này chiếm 20%–30% tổng số câu hỏi của đề thi (8–12 điểm), đóng vai trò trực tiếp phân loại thí sinh ở ngưỡng Band 7.5+.</p>
+<p>Sai lầm phổ biến nhất của thí sinh là dùng <em>kiến thức nền cá nhân</em> để suy diễn theo đời thực, hoặc đánh đồng <strong>"không thấy nhắc đến" (NOT GIVEN)</strong> với <strong>"sai sự thật" (FALSE)</strong>. Theo chuẩn thiết kế của <em>chuẩn sư phạm IELTS quốc tế</em>, bạn phải hành xử như một luật sư đối chiếu hồ sơ: chỉ kết luận dựa trên đúng chứng cứ nằm trên mặt giấy của bài đọc, tuyệt đối không tự suy luận bắc cầu.</p>
 <p>Trước khi học quy trình, cần phân biệt rạch ròi hai biến thể:</p>
 <ul>
   <li><strong>TRUE / FALSE / NOT GIVEN:</strong> Thường ở Passage 1–2, kiểm tra <strong>sự kiện thực tế (factual information)</strong> như số liệu, thời gian, kết quả thí nghiệm.</li>
@@ -244,7 +244,7 @@
     <tr>
       <th>Bước thực hiện</th>
       <th>Thời gian</th>
-      <th>Thao tác kỹ thuật chuẩn Cambridge</th>
+      <th>Thao tác kỹ thuật chuẩn IELTS</th>
       <th>Kiểm soát lỗi</th>
     </tr>
   </thead>
@@ -450,7 +450,7 @@ Câu hỏi (Y/N/NG): <span class="lp-ex">The writer believes artificial intellig
         htmlContent: `
 <h2>I. Dẫn nhập Bài giảng &amp; Bản chất Kiểm tra của Đề Reading</h2>
 <p><strong>Matching Headings (Nối Tiêu đề cho Đoạn văn)</strong> là dạng bài dễ khiến thí sinh Band 5.5–6.5 mất điểm nhất vì chọn theo cảm tính, nhưng lại là mỏ điểm ổn định ở Band 8.0+ khi bạn nắm đúng cấu trúc diễn ngôn. Khác với câu hỏi chi tiết, Matching Headings không kiểm tra kỹ năng quét từ khóa (Scanning) — nó kiểm tra năng lực <strong>tổng hợp ý bao quát của cả đoạn văn (Main Idea Synthesis)</strong>.</p>
-<p>Theo <em>The Official Cambridge Guide to IELTS</em> và các đề trong <em>Cambridge IELTS 14–19</em>, dạng bài này luôn cung cấp <strong>nhiều tiêu đề hơn số đoạn văn</strong> (ví dụ: 8 tiêu đề <code>i–viii</code> cho 6 đoạn <code>A–F</code>). Những tiêu đề thừa không phải viết ngẫu nhiên: giám khảo cố tình nhặt 1–2 từ khóa xuất hiện nguyên xi trong một ví dụ nhỏ ở giữa đoạn để đánh bẫy thí sinh chỉ quét mặt chữ. Ngoài ra, hãy luôn đẩy Matching Headings xuống <strong>Vòng 3</strong> (làm sau Gap Fill và T/F/NG) để tận dụng việc bạn đã đọc hiểu sẵn phần lớn các đoạn văn.</p>
+<p>Theo chuẩn cấu trúc bài thi <em>IELTS Academic quốc tế</em>, dạng bài này luôn cung cấp <strong>nhiều tiêu đề hơn số đoạn văn</strong> (ví dụ: 8 tiêu đề <code>i–viii</code> cho 6 đoạn <code>A–F</code>). Những tiêu đề thừa không phải viết ngẫu nhiên: giám khảo cố tình nhặt 1–2 từ khóa xuất hiện nguyên xi trong một ví dụ nhỏ ở giữa đoạn để đánh bẫy thí sinh chỉ quét mặt chữ. Ngoài ra, hãy luôn đẩy Matching Headings xuống <strong>Vòng 3</strong> (làm sau Gap Fill và T/F/NG) để tận dụng việc bạn đã đọc hiểu sẵn phần lớn các đoạn văn.</p>
 
 <h2>II. Quy trình Xử lý Từng Bước &amp; Phân bổ Thời gian Thực chiến</h2>
 <p>Một cụm Matching Headings gồm 5–7 đoạn cần khoảng <strong>7–9 phút</strong>. Quy tắc bất di bất dịch là: <strong>Đọc đoạn văn TRƯỚC, tự tóm tắt ý chính trong đầu, rồi MỚI nhìn danh sách tiêu đề</strong>.</p>
@@ -459,7 +459,7 @@ Câu hỏi (Y/N/NG): <span class="lp-ex">The writer believes artificial intellig
     <tr>
       <th>Bước thực hiện</th>
       <th>Thời gian</th>
-      <th>Thao tác kỹ thuật chuẩn Cambridge</th>
+      <th>Thao tác kỹ thuật chuẩn IELTS</th>
       <th>Lỗi cần tránh</th>
     </tr>
   </thead>
@@ -629,7 +629,7 @@ Câu hỏi (Y/N/NG): <span class="lp-ex">The writer believes artificial intellig
     <tr>
       <td><del>Chỉ đọc câu đầu và câu cuối, bỏ qua hoàn toàn câu 2 và từ nối giữa đoạn.</del></td>
       <td><strong>Đọc kỹ câu 1 + câu 2 + quét từ chuyển hướng (However/Yet) + câu kết đoạn.</strong></td>
-      <td>Tác giả Cambridge rất hay đặt cú đảo chiều ở câu 2, khiến người chỉ đọc câu đầu chọn sai hoàn toàn.</td>
+      <td>Người ra đề IELTS rất hay đặt cú đảo chiều ở câu 2, khiến người chỉ đọc câu đầu chọn sai hoàn toàn.</td>
     </tr>
     <tr>
       <td><del>Nhầm Matching Headings với Matching Information nên đi tìm chi tiết nhỏ.</del></td>
@@ -667,9 +667,9 @@ Câu hỏi (Y/N/NG): <span class="lp-ex">The writer believes artificial intellig
         idxInUnit: 3,
         htmlContent: `
 <h2>I. Dẫn nhập Bài giảng &amp; Bản chất Kiểm tra của Đề Reading</h2>
-<p>Trong 40 câu hỏi của đề thi IELTS Academic Reading, nhóm câu hỏi <strong>Gap Fill (Điền từ vào chỗ trống)</strong> — bao gồm <em>Note Completion</em>, <em>Summary Completion</em>, <em>Table Completion</em>, <em>Flow-chart Completion</em> và <em>Sentence Completion</em> — là "xương sống giữ điểm" ở cả 3 Passages. Theo thống kê từ <em>Cambridge IELTS 14–19</em>, dạng này chiếm trung bình 10–15 câu mỗi đề, và đáp án luôn <strong>trích nguyên văn từ bài đọc</strong> (không phải tự chia lại động từ hay đổi từ loại — ngoại trừ biến thể Summary Completion có hộp chọn từ <code>A–H</code>).</p>
+<p>Trong 40 câu hỏi của đề thi IELTS Academic Reading, nhóm câu hỏi <strong>Gap Fill (Điền từ vào chỗ trống)</strong> — bao gồm <em>Note Completion</em>, <em>Summary Completion</em>, <em>Table Completion</em>, <em>Flow-chart Completion</em> và <em>Sentence Completion</em> — là "xương sống giữ điểm" ở cả 3 Passages. Theo thống kê từ <em>đề thi IELTS chuẩn quốc tế</em>, dạng này chiếm trung bình 10–15 câu mỗi đề, và đáp án luôn <strong>trích nguyên văn từ bài đọc</strong> (không phải tự chia lại động từ hay đổi từ loại — ngoại trừ biến thể Summary Completion có hộp chọn từ <code>A–H</code>).</p>
 <p>Vậy tại sao nhiều thí sinh tìm được đúng câu chứa đáp án vẫn mất 2–3 điểm oan? Nguyên nhân nằm ở 4 lỗi kỹ thuật: (1) Vượt quá <strong>giới hạn từ (Word Limit)</strong>; (2) Sai <strong>dạng từ hoặc thiếu đuôi số nhiều <code>-s/-es</code></strong>; (3) Tự ý <strong>chia lại động từ hoặc đổi từ loại</strong>; và (4) Nhầm lẫn giữa <strong>Summary chép từ bài đọc</strong> với <strong>Summary chọn từ trong hộp chữ cái</strong> (nơi đáp án thường là từ đồng nghĩa chứ không giống hệt mặt chữ).</p>
-<p>Bài giảng hôm nay trang bị cho bạn quy trình 4 bước chuẩn từ <em>The Official Cambridge Guide to IELTS</em> và <em>IELTS Trainer</em> để lấy trọn 100% điểm ở nhóm câu hỏi Vòng 1 này chỉ trong 5–6 phút cho mỗi cụm.</p>
+<p>Bài giảng hôm nay trang bị cho bạn quy trình 4 bước chuẩn từ chuẩn sư phạm <em>IELTS Academic</em> để lấy trọn 100% điểm ở nhóm câu hỏi Vòng 1 này chỉ trong 5–6 phút cho mỗi cụm.</p>
 
 <h2>II. Quy trình Xử lý Từng Bước &amp; Phân bổ Thời gian Thực chiến</h2>
 <p>Hầu hết các câu hỏi Note, Summary và Sentence Completion <strong>đi theo thứ tự từ trên xuống dưới</strong> trong bài đọc, và <strong>Summary Completion thường gói gọn trong 1–3 đoạn liền kề</strong>. Hãy áp dụng quy trình 4 bước chuẩn:</p>
@@ -678,7 +678,7 @@ Câu hỏi (Y/N/NG): <span class="lp-ex">The writer believes artificial intellig
     <tr>
       <th>Bước thực hiện</th>
       <th>Thời gian</th>
-      <th>Thao tác kỹ thuật chuẩn Cambridge</th>
+      <th>Thao tác kỹ thuật chuẩn IELTS</th>
       <th>Quy tắc an toàn</th>
     </tr>
   </thead>
@@ -873,7 +873,7 @@ Hộp lựa chọn: <span class="lp-ex">A. subsidies</span> | <span class="lp-ex
         idxInUnit: 4,
         htmlContent: `
 <h2>I. Dẫn nhập Bài giảng &amp; Bản chất Kiểm tra của Đề Reading</h2>
-<p>Ở Passage 2 và Passage 3, dạng bài <strong>Multiple Choice (Trắc nghiệm 4 lựa chọn A–D)</strong> xuất hiện dày đặc để kiểm tra khả năng hiểu sâu luận điểm tác giả, mục đích đưa ví dụ, quan hệ nhân quả và sắc thái phê bình. Theo phân tích từ <em>The Official Cambridge Guide to IELTS</em> và bộ đề <em>Cambridge IELTS 14–19</em>, đây là dạng bài có tỷ lệ phương án nhiễu (distractors) tinh vi nhất toàn đề thi.</p>
+<p>Ở Passage 2 và Passage 3, dạng bài <strong>Multiple Choice (Trắc nghiệm 4 lựa chọn A–D)</strong> xuất hiện dày đặc để kiểm tra khả năng hiểu sâu luận điểm tác giả, mục đích đưa ví dụ, quan hệ nhân quả và sắc thái phê bình. Theo phân tích từ <em>chuẩn sư phạm IELTS quốc tế</em> và bộ đề <em>đề thi IELTS chuẩn quốc tế</em>, đây là dạng bài có tỷ lệ phương án nhiễu (distractors) tinh vi nhất toàn đề thi.</p>
 <p>Vì sao nhiều thí sinh đọc hiểu nghĩa của cả 4 đáp án A, B, C, D vẫn khoanh sai? Nguyên nhân nằm ở thói quen <strong>đọc ngay 4 lựa chọn A–D trước khi đọc đoạn văn</strong>. Làm như vậy khiến bộ não nạp sẵn 3 kịch bản sai vào trí nhớ ngắn hạn; khi quay sang quét bài đọc, chỉ cần thấy 1–2 từ khóa của đáp án B xuất hiện trong đoạn, bạn lập tức bị thôi miên chọn B dù ngữ nghĩa hoàn toàn lệch.</p>
 <p>Bài giảng này trang bị cho bạn quy trình <strong>"Tự trả lời trước khi nhìn A–D"</strong> kết hợp bản đồ loại trừ thẳng tay <strong>4 dạng bẫy kinh điển</strong>, giúp độ chính xác phần MCQ Passage 3 tăng vọt lên mức Band 8.0+.</p>
 
@@ -884,7 +884,7 @@ Hộp lựa chọn: <span class="lp-ex">A. subsidies</span> | <span class="lp-ex
     <tr>
       <th>Bước thực hiện</th>
       <th>Thời gian</th>
-      <th>Thao tác kỹ thuật chuẩn Cambridge</th>
+      <th>Thao tác kỹ thuật chuẩn IELTS</th>
       <th>Lỗi cần tránh</th>
     </tr>
   </thead>
@@ -919,7 +919,7 @@ Hộp lựa chọn: <span class="lp-ex">A. subsidies</span> | <span class="lp-ex
 <h2>III. Kỹ thuật Giải đề Chuyên sâu &amp; Phân tích Paraphrase</h2>
 
 <h3>3.1. Giải mã 4 Dạng Bẫy Kinh điển (Distractors) trong MCQ Reading</h3>
-<p>Ba phương án sai trong một câu MCQ Cambridge không hề được viết ngẫu nhiên; chúng luôn tuân theo đúng 4 công thức đánh lạc hướng dưới đây:</p>
+<p>Ba phương án sai trong một câu MCQ IELTS không hề được viết ngẫu nhiên; chúng luôn tuân theo đúng 4 công thức đánh lạc hướng dưới đây:</p>
 <ol>
   <li><strong>Bẫy 1 — Đúng thông tin nhưng sai câu hỏi (True but Irrelevant):</strong> Chi tiết có thật 100% trong bài nhưng không phải nguyên nhân hay mục đích mà thân câu hỏi đang hỏi.<br>
   <em>→ Phân tích: Luôn rà lại từ hỏi ở thân câu hỏi (<span class="lp-ex">Why</span>, <span class="lp-ex">What is the purpose of</span>, <span class="lp-ex">The writer mentions X to show that...</span>) để tránh chọn nhầm một chi tiết bối cảnh có thật nhưng lạc đề.</em></li>
@@ -1086,17 +1086,17 @@ Câu hỏi: <span class="lp-ex">The writer refers to the walnut experiment to il
         idxInUnit: 5,
         htmlContent: `
 <h2>I. Dẫn nhập Bài giảng &amp; Bản chất Kiểm tra của Đề Reading</h2>
-<p>Trong bài giảng chốt hạ Unit 1, chúng ta sẽ làm chủ hai trụ cột quyết định điểm số Band 7.5–9.0: (1) Chiến thuật giải <strong>Matching Features (Nối tên Nhà nghiên cứu / Tổ chức / Thời kỳ với Luận điểm tương ứng)</strong>; và (2) <strong>4 Quy luật Paraphrase Học thuật</strong> xuất hiện ở tới 90% câu hỏi phân loại cao trong bộ đề <em>Cambridge IELTS 14–19</em>.</p>
+<p>Trong bài giảng chốt hạ Unit 1, chúng ta sẽ làm chủ hai trụ cột quyết định điểm số Band 7.5–9.0: (1) Chiến thuật giải <strong>Matching Features (Nối tên Nhà nghiên cứu / Tổ chức / Thời kỳ với Luận điểm tương ứng)</strong>; và (2) <strong>4 Quy luật Paraphrase Học thuật</strong> xuất hiện ở tới 90% câu hỏi phân loại cao trong bộ đề <em>đề thi IELTS chuẩn quốc tế</em>.</p>
 <p>Đặc điểm cốt lõi của Matching Features là các câu hỏi <strong>KHÔNG đi theo thứ tự từ trên xuống dưới trong bài đọc</strong>: câu 27 có thể nằm ở Đoạn F, câu 28 ở Đoạn B, và câu 29 quay về Đoạn D. Nếu đọc từng câu hỏi rồi đi scan lại cả bài 4–5 lần, bạn sẽ kiệt sức vì mất thời gian. Bù lại, dạng bài này sở hữu một lợi thế tuyệt đối: <strong>tên riêng nhà nghiên cứu hoặc tổ chức là mỏ neo Lớp 1 viết hoa cực dễ Scan</strong>! Và khi đã đứng đúng trước phát ngôn của họ, vũ khí giải mã cuối cùng chính là 4 quy luật chuyển hóa ngôn ngữ học thuật Cambridge.</p>
 
 <h2>II. Quy trình Xử lý Từng Bước &amp; Phân bổ Thời gian Thực chiến</h2>
-<p>Với Matching Features, bạn không làm cuốn chiếu theo thứ tự câu hỏi mà <strong>làm cuốn chiếu theo tên nhân vật trong bài đọc</strong>. Quy trình 4 bước chuẩn từ <em>The Official Cambridge Guide to IELTS</em> giúp giải trọn 4–6 câu trong <strong>5–6 phút</strong>:</p>
+<p>Với Matching Features, bạn không làm cuốn chiếu theo thứ tự câu hỏi mà <strong>làm cuốn chiếu theo tên nhân vật trong bài đọc</strong>. Quy trình 4 bước chuẩn từ <em>chuẩn sư phạm IELTS quốc tế</em> giúp giải trọn 4–6 câu trong <strong>5–6 phút</strong>:</p>
 <table>
   <thead>
     <tr>
       <th>Bước thực hiện</th>
       <th>Thời gian</th>
-      <th>Thao tác kỹ thuật chuẩn Cambridge</th>
+      <th>Thao tác kỹ thuật chuẩn IELTS</th>
       <th>Lưu ý sống còn</th>
     </tr>
   </thead>

@@ -13,8 +13,8 @@
         idxInUnit: 0,
         htmlContent: `
 <h2>I. Dẫn nhập Bài giảng &amp; Bản chất Tốc độ Nghe thực tế</h2>
-<p>Chào mừng bạn bước vào bài giảng đầu tiên của chuỗi chiến thuật IELTS Listening. Nếu coi cả bài thi 40 câu là một cuộc chạy tiếp sức kéo dài khoảng 30 phút nghe băng (cộng 2 phút rà soát trên máy tính hoặc 10 phút chép đáp án trên giấy), thì <strong>Part 1 (Q1–Q10)</strong> chính là đoạn đường bằng phẳng nhất để bạn bứt tốc và tích lũy trọn vẹn <strong>9–10/10 điểm</strong>. Theo cấu trúc chuẩn của <em>The Official Cambridge Guide to IELTS</em>, Part 1 luôn là hội thoại hai người trong bối cảnh đời sống thực tế: đăng ký câu lạc bộ thể thao, đặt phòng khách sạn, hỏi thông tin khóa học, báo mất hành lý, đăng ký thẻ thư viện hay đặt lịch tham quan bảo tàng.</p>
-<p>Tuy nhiên, thực tế phòng thi cho thấy rất nhiều thí sinh đặt mục tiêu Band 7.0–8.0 lại mất oan 2–3 câu ngay ở Part 1. Nguyên nhân không nằm ở từ vựng khó mà ở <strong>ba đặc trưng tốc độ thực tế</strong> của audio chuẩn Cambridge IELTS 14–19:</p>
+<p>Chào mừng bạn bước vào bài giảng đầu tiên của chuỗi chiến thuật IELTS Listening. Nếu coi cả bài thi 40 câu là một cuộc chạy tiếp sức kéo dài khoảng 30 phút nghe băng (cộng 2 phút rà soát trên máy tính hoặc 10 phút chép đáp án trên giấy), thì <strong>Part 1 (Q1–Q10)</strong> chính là đoạn đường bằng phẳng nhất để bạn bứt tốc và tích lũy trọn vẹn <strong>9–10/10 điểm</strong>. Theo cấu trúc chuẩn của <em>chuẩn sư phạm IELTS quốc tế</em>, Part 1 luôn là hội thoại hai người trong bối cảnh đời sống thực tế: đăng ký câu lạc bộ thể thao, đặt phòng khách sạn, hỏi thông tin khóa học, báo mất hành lý, đăng ký thẻ thư viện hay đặt lịch tham quan bảo tàng.</p>
+<p>Tuy nhiên, thực tế phòng thi cho thấy rất nhiều thí sinh đặt mục tiêu Band 7.0–8.0 lại mất oan 2–3 câu ngay ở Part 1. Nguyên nhân không nằm ở từ vựng khó mà ở <strong>ba đặc trưng tốc độ thực tế</strong> của audio chuẩn đề thi IELTS chuẩn quốc tế:</p>
 <ul>
   <li><strong>Nghe một lần duy nhất với tốc độ tự nhiên (~150–170 từ/phút):</strong> Người bản xứ không đọc từng chữ rời rạc như máy đọc từ điển mà nối âm, nuốt âm cuối và nói theo cụm nhịp điệu. Ví dụ, cụm <span class="lp-ex">twenty-four pounds fifty</span> hay <span class="lp-ex">double-oh-seven</span> trôi qua chỉ trong chưa đầy một giây.</li>
   <li><strong>Thông tin nhiễu cài sẵn trong dòng chảy tự nhiên:</strong> Trong đời thực, nhân viên tư vấn hoặc khách hàng thường nhầm lịch, đổi gói dịch vụ, hoặc đọc nhầm số rồi tự sửa ngay sau đó. Đáp án thật thường chỉ xuất hiện ở nửa sau của lượt lời, sau khi thông tin cũ bị bác bỏ.</li>
@@ -53,7 +53,7 @@
 <p>Một bí quyết nhỏ từ giáo trình <em>IELTS Trainer</em>: trong 30 giây chuẩn bị, đừng cố đọc hiểu cả những dòng ghi chú không chứa ô trống ở giữa bảng nếu thời gian eo hẹp, mà chỉ cần liếc nhanh tên mục để biết mạch chuyển ý. Toàn bộ năng lượng phải dồn vào việc gắn "nhãn dự đoán" cho từng ô trống.</p>
 
 <h2>III. Hệ thống Tín hiệu Ngôn ngữ, Từ nối &amp; Ngữ cảnh Thực tế</h2>
-<p>Để làm chủ Form Completion trong Part 1, bạn cần nắm vững ba hệ thống ngôn ngữ xuất hiện với tần suất dày đặc trong các bộ đề <em>Cambridge IELTS 14–19</em>: kỹ thuật đánh vần tên riêng, quy tắc đọc số Anh-Anh và các cụm từ báo hiệu xác nhận thông tin.</p>
+<p>Để làm chủ Form Completion trong Part 1, bạn cần nắm vững ba hệ thống ngôn ngữ xuất hiện với tần suất dày đặc trong các bộ đề <em>đề thi IELTS chuẩn quốc tế</em>: kỹ thuật đánh vần tên riêng, quy tắc đọc số Anh-Anh và các cụm từ báo hiệu xác nhận thông tin.</p>
 
 <h3>1. Chiến thuật bắt nhịp Đánh vần Tên riêng &amp; Địa danh (Spelling)</h3>
 <p>Ở Part 1, hầu như luôn có ít nhất 1 câu hỏi kiểm tra khả năng nghe đánh vần: họ của khách hàng, tên đường phố, tên tòa nhà hoặc mã đặt chỗ. Giọng Anh-Anh (UK) thường đọc liền mạch theo nhóm 2–3 chữ cái một nhịp chứ không ngắt từng chữ chậm rãi. Hãy luyện tai với các cấu trúc xác nhận đánh vần kinh điển:</p>
@@ -65,7 +65,7 @@
 </ul>
 
 <h3>2. Quy ước đọc Số điện thoại, Mã bưu chính, Ngày tháng &amp; Tiền tệ</h3>
-<p>Người Việt học tiếng Anh thường quen kiểu đọc số từng chữ kiểu Anh-Mỹ, nên dễ khựng lại nửa giây khi gặp giọng Anh-Anh chuẩn Cambridge. Một cú khựng nửa giây là đủ để bạn trôi mất ba chữ số phía sau!</p>
+<p>Người Việt học tiếng Anh thường quen kiểu đọc số từng chữ kiểu Anh-Mỹ, nên dễ khựng lại nửa giây khi gặp giọng Anh-Anh chuẩn IELTS. Một cú khựng nửa giây là đủ để bạn trôi mất ba chữ số phía sau!</p>
 <ul>
   <li><strong>Số 0 trong số điện thoại và mã số:</strong> Trong tiếng Anh-Anh (UK), số <code>0</code> đọc là <span class="lp-ex">oh</span> (<span class="lp-ipa">/əʊ/</span>), khác với <span class="lp-ex">zero</span> trong thống kê hoặc nhiệt độ, và <span class="lp-ex">nil</span> trong tỷ số thể thao. Ví dụ: <span class="lp-ex">07823 441095</span> sẽ đọc là <span class="lp-ex">oh seven eight two three, double four one, oh nine five</span>.</li>
   <li><strong>Hai hoặc ba số giống nhau:</strong> Dùng <span class="lp-ex">double</span> (2 số) và <span class="lp-ex">treble</span> hoặc <span class="lp-ex">triple</span> (3 số): <span class="lp-ex">treble six</span> là <code>666</code>, <span class="lp-ex">double oh</span> là <code>00</code>.</li>
@@ -82,7 +82,7 @@
 </ul>
 
 <h2>IV. Giải phẫu Kịch bản Bẫy Đổi ý (Distractors) &amp; Paraphrase</h2>
-<p>Đây là phần quan trọng nhất quyết định bạn đạt 8/10 hay 10/10 ở Part 1. Dưới đây là 4 kịch bản đối thoại mô phỏng chuẩn Cambridge để bạn quan sát tận mắt khoảnh khắc bẫy xuất hiện và cách thông tin thật được xác nhận.</p>
+<p>Đây là phần quan trọng nhất quyết định bạn đạt 8/10 hay 10/10 ở Part 1. Dưới đây là 4 kịch bản đối thoại mô phỏng chuẩn IELTS để bạn quan sát tận mắt khoảnh khắc bẫy xuất hiện và cách thông tin thật được xác nhận.</p>
 
 <blockquote>
   <p><strong>Tình huống 1 — Bẫy giá cũ vs. giá ưu đãi hiện hành (Mức phí đăng ký):</strong><br>
@@ -224,7 +224,7 @@
         htmlContent: `
 <h2>I. Dẫn nhập Bài giảng &amp; Bản chất Tốc độ Nghe thực tế</h2>
 <p>Chào bạn đến với Bài 2! Nếu Part 1 là cuộc đối thoại lấy thông tin cá nhân, thì sang <strong>Part 2 (Q11–Q20)</strong>, bạn sẽ đối mặt với một bài nói độc thoại (monologue) của một người giới thiệu địa điểm: hướng dẫn viên bảo tàng, quản lý công viên sinh thái, trưởng ban tổ chức lễ hội, hoặc nhân viên giới thiệu khuôn viên trường đại học. Và dạng bài đặc trưng nhất khiến nhiều thí sinh mất phương hướng trong Part 2 chính là <strong>Map / Plan Labelling (Định vị Bản đồ hoặc Sơ đồ mặt bằng)</strong>.</p>
-<p>Tin vui dành cho bạn: theo kinh nghiệm giảng dạy từ <em>The Official Cambridge Guide to IELTS</em>, Map Labelling thực chất là dạng bài <strong>dễ "ăn chắc" 5–6 câu liên tiếp nhất</strong> của Part 2—nếu bạn biết cách "đi bộ bằng mắt" theo đúng lộ trình của người nói! Tại sao dạng bài này lại có tính hệ thống cao đến vậy?</p>
+<p>Tin vui dành cho bạn: theo kinh nghiệm giảng dạy từ <em>chuẩn sư phạm IELTS quốc tế</em>, Map Labelling thực chất là dạng bài <strong>dễ "ăn chắc" 5–6 câu liên tiếp nhất</strong> của Part 2—nếu bạn biết cách "đi bộ bằng mắt" theo đúng lộ trình của người nói! Tại sao dạng bài này lại có tính hệ thống cao đến vậy?</p>
 <ul>
   <li><strong>Trình tự câu hỏi luôn đi theo mạch di chuyển tuyến tính:</strong> Người nói không bao giờ nhảy cóc ngẫu nhiên từ góc Đông Bắc xuống góc Tây Nam rồi quay lại giữa sân. Họ dẫn bạn đi từng bước từ điểm xuất phát (<span class="lp-ex">Main Entrance / You are here / Reception</span>) theo các lối đi có thật trên bản đồ, và các câu hỏi Q15, Q16, Q17... luôn xuất hiện <strong>đúng theo thứ tự 100%</strong> trong audio.</li>
   <li><strong>Mọi đáp án đều neo vào các mốc cố định đã in tên sẵn:</strong> Trên bản đồ luôn có sẵn tên đường (<span class="lp-ex">Oak Path, High Street</span>), tòa nhà (<span class="lp-ex">Main Hall, Visitor Centre</span>), hoặc cảnh quan (<span class="lp-ex">River, Footbridge, Car Park</span>). Đây chính là những chiếc "cọc tiêu" để bạn không bao giờ bị lạc.</li>
@@ -259,7 +259,7 @@
     </tr>
   </tbody>
 </table>
-<p>Một lưu ý cực kỳ quan trọng khi bản đồ <strong>không có biểu tượng la bàn</strong>: theo quy ước mặc định của <em>Cambridge IELTS</em>, bạn hãy đặt góc nhìn của mình đứng ngay tại cửa ra vào (<span class="lp-ex">Main Entrance</span>) nhìn thẳng vào trung tâm bản đồ. Khi đó, <span class="lp-ex">straight ahead</span> là đi thẳng lên phía trên bản đồ, <span class="lp-ex">to the left</span> là bên trái màn hình, và <span class="lp-ex">in the far corner</span> là hai góc xa phía trên.</p>
+<p>Một lưu ý cực kỳ quan trọng khi bản đồ <strong>không có biểu tượng la bàn</strong>: theo quy ước mặc định của <em>đề thi IELTS học thuật</em>, bạn hãy đặt góc nhìn của mình đứng ngay tại cửa ra vào (<span class="lp-ex">Main Entrance</span>) nhìn thẳng vào trung tâm bản đồ. Khi đó, <span class="lp-ex">straight ahead</span> là đi thẳng lên phía trên bản đồ, <span class="lp-ex">to the left</span> là bên trái màn hình, và <span class="lp-ex">in the far corner</span> là hai góc xa phía trên.</p>
 
 <h2>III. Hệ thống Tín hiệu Ngôn ngữ, Từ nối &amp; Ngữ cảnh Thực tế</h2>
 <p>Người dẫn chương trình trong Part 2 thường sử dụng 4 nhóm ngôn ngữ định vị đặc trưng. Hãy bấm nghe và nhẩm theo từng cụm tiếng Anh dưới đây cho đến khi bạn có thể hình dung vị trí trên bản đồ chỉ trong 0.5 giây.</p>
@@ -421,7 +421,7 @@
         htmlContent: `
 <h2>I. Dẫn nhập Bài giảng &amp; Bản chất Tốc độ Nghe thực tế</h2>
 <p>Chào mừng bạn bước sang Bài 3 — bài giảng mang tính bước ngoặt giúp bạn phá trần Band 6.5 để tiến thẳng lên <strong>Band 7.5–8.5+</strong>. Ở Part 2 và đặc biệt là Part 3, dạng câu hỏi <strong>Multiple Choice (Trắc nghiệm 3 lựa chọn A / B / C)</strong> luôn được mệnh danh là "cơn ác mộng ngọt ngào": đọc đề tưởng ngắn gọn dễ chọn, nhưng lúc chấm điểm lại sai hàng loạt.</p>
-<p>Vì sao xác suất dính bẫy ở câu hỏi MCQ lại cao tới vậy? Theo phân tích cấu trúc đề của <em>Cambridge IELTS 14–19</em> và <em>IELTS Trainer</em>, câu trắc nghiệm không kiểm tra việc bạn "nghe thấy từ nào quen" mà kiểm tra <strong>khả năng hiểu đúng ý định cuối cùng</strong> của người nói. Có ba quy luật tàn nhẫn bạn buộc phải chấp nhận ngay từ hôm nay:</p>
+<p>Vì sao xác suất dính bẫy ở câu hỏi MCQ lại cao tới vậy? Theo phân tích cấu trúc đề của các bộ đề <em>IELTS học thuật quốc tế</em>, câu trắc nghiệm không kiểm tra việc bạn "nghe thấy từ nào quen" mà kiểm tra <strong>khả năng hiểu đúng ý định cuối cùng</strong> của người nói. Có ba quy luật tàn nhẫn bạn buộc phải chấp nhận ngay từ hôm nay:</p>
 <ul>
   <li><strong>Cả 3 phương án A, B, C gần như đều được nhắc tới trong audio:</strong> Nếu bạn dùng chiến thuật "Word Matching" (nghe thấy cụm từ nào giống hệt phương án trên đề là khoanh ngay), tỷ lệ rơi vào bẫy của giám khảo lên tới 70%. Những từ trùng khớp nguyên văn thường chính là mồi nhử (<span class="lp-ex">distractors</span>).</li>
   <li><strong>Đáp án đúng luôn được Paraphrase toàn bộ ý nghĩa:</strong> Ở mức Band 7.0+, câu đáp án đúng hiếm khi lặp lại từ khóa trong phương án lựa chọn. Ví dụ, đề viết <span class="lp-ex">exceeded their budget</span> thì trong băng người nói lại than <span class="lp-ex">it ended up costing far more than we'd anticipated</span>.</li>
@@ -480,7 +480,7 @@
 </ul>
 
 <h2>IV. Giải phẫu Kịch bản Bẫy Đổi ý (Distractors) &amp; Paraphrase</h2>
-<p>Hãy thực hành soi từng đường đi nước bước của người ra đề qua 4 kịch bản MCQ chuẩn Cambridge dưới đây.</p>
+<p>Hãy thực hành soi từng đường đi nước bước của người ra đề qua 4 kịch bản MCQ chuẩn IELTS dưới đây.</p>
 
 <blockquote>
   <p><strong>Tình huống 1 — Phá bẫy Word Matching bằng Paraphrase (Part 2):</strong><br>
@@ -628,7 +628,7 @@
         htmlContent: `
 <h2>I. Dẫn nhập Bài giảng &amp; Bản chất Tốc độ Nghe thực tế</h2>
 <p>Chào mừng bạn đến với Bài 4 — chuyên đề chinh phục <strong>Part 3 (Q21–Q30): Thảo luận Học thuật (Academic Discussion)</strong>. Nếu Part 1 là hội thoại đời thường nhẹ nhàng, Part 2 là bài thuyết trình một người dẫn, thì Part 3 là bước nhảy vọt thực sự về độ phức tạp tương tác: bạn phải theo dõi đồng thời <strong>2 hoặc 3 nhân vật</strong> (thường là hai sinh viên bàn luận đồ án nghiên cứu, bài thuyết trình, hoặc trao đổi với giảng viên hướng dẫn — <span class="lp-ex">tutor</span>).</p>
-<p>Tại sao nhiều thí sinh đạt 9/10 ở Part 1 lại chỉ ghi được 5/10 ở Part 3? Theo phân tích của <em>The Official Cambridge Guide to IELTS</em> và các bộ đề <em>Cambridge IELTS 14–19</em>, Part 3 tạo áp lực kép ở ba điểm sau:</p>
+<p>Tại sao nhiều thí sinh đạt 9/10 ở Part 1 lại chỉ ghi được 5/10 ở Part 3? Theo phân tích của <em>chuẩn sư phạm IELTS quốc tế</em> và các bộ đề <em>đề thi IELTS chuẩn quốc tế</em>, Part 3 tạo áp lực kép ở ba điểm sau:</p>
 <ul>
   <li><strong>Lượt lời đan xen liên tục và ngắt lời tự nhiên:</strong> Hai sinh viên không đọc bài phát biểu soạn sẵn; họ tranh luận, ngắt lời, bổ sung ý cho nhau, nghi ngờ rồi lại thuyết phục nhau quay xe chỉ trong 10 giây. Nếu bạn chỉ nghe một người nói mà bỏ qua phản ứng của người kia, bạn sẽ chọn nhầm ý kiến cá nhân thành quyết định chung.</li>
   <li><strong>Từ vựng học thuật và sắc thái thái độ (Attitude &amp; Agreement):</strong> Thay vì nói thẳng <span class="lp-ex">Yes, I agree</span> hay <span class="lp-ex">No, that's wrong</span>, người nói dùng rất nhiều cách đồng ý nửa vời hoặc từ chối lịch sự kiểu học thuật Anh quốc, ví dụ <span class="lp-ex">I see where you're coming from, but...</span> hoặc <span class="lp-ex">I suppose so, though...</span>.</li>
@@ -843,7 +843,7 @@
         htmlContent: `
 <h2>I. Dẫn nhập Bài giảng &amp; Bản chất Tốc độ Nghe thực tế</h2>
 <p>Chào mừng bạn bước vào Bài 5 — chinh phục chặng cuối cùng của bài thi nghe: <strong>Part 4 (Q31–Q40): Bài giảng Học thuật Độc thoại (Academic Lecture)</strong>. Nhiều thí sinh thường có tâm lý e ngại Part 4 nhất vì thấy chủ đề toàn kiến thức chuyên ngành như khảo cổ học, kiến trúc nhà hát cổ đại, sinh thái học biển hay tâm lý học nhận thức. Nhưng sự thật có đúng như vậy không?</p>
-<p>Theo kinh nghiệm đào tạo từ <em>Cambridge IELTS 14–19</em> và <em>IELTS Trainer</em>, <strong>Part 4 thực chất dễ ghi điểm ổn định hơn Part 3</strong> nếu bạn nắm vững quy luật vận hành của nó! Bạn hoàn toàn không cần kiến thức chuyên sâu về sinh học hay khảo cổ để trả lời đúng Q31–Q40, bởi mọi từ cần điền đều nằm gọn trong bài nói. Tuy nhiên, Part 4 có 3 thách thức đặc thù mà nếu không chuẩn bị chiến thuật, bạn rất dễ "rơi tự do" giữa chừng:</p>
+<p>Theo kinh nghiệm đào tạo từ các bộ đề <em>IELTS học thuật quốc tế</em>, <strong>Part 4 thực chất dễ ghi điểm ổn định hơn Part 3</strong> nếu bạn nắm vững quy luật vận hành của nó! Bạn hoàn toàn không cần kiến thức chuyên sâu về sinh học hay khảo cổ để trả lời đúng Q31–Q40, bởi mọi từ cần điền đều nằm gọn trong bài nói. Tuy nhiên, Part 4 có 3 thách thức đặc thù mà nếu không chuẩn bị chiến thuật, bạn rất dễ "rơi tự do" giữa chừng:</p>
 <ul>
   <li><strong>Chạy liền mạch 10 câu (Q31–Q40) KHÔNG có quãng nghỉ giữa chừng:</strong> Khác với Part 1, 2, 3 luôn có 20 giây nghỉ giữa câu 5 và câu 6, Part 4 cho bạn khoảng <strong>45 giây đọc đề một lần duy nhất</strong> rồi băng chạy một mạch gần 4 phút từ Q31 đến hết Q40. Chỉ cần bạn mất dấu ở Q34 mà không biết cách nhảy cóc, bạn có nguy cơ bỏ trống từ Q35 đến Q40.</li>
   <li><strong>Mật độ Paraphrase và Đảo trật tự mệnh đề cao:</strong> Trong đề bài Note Completion, một câu tóm tắt ngắn gọn thường đảo ngược trật tự nguyên nhân – kết quả hoặc danh từ hóa động từ trong bài giảng gốc.</li>
@@ -999,7 +999,7 @@
     <tr>
       <td><del>Tự ý đổi dạng từ cho "hợp ngữ pháp" dù audio đọc dạng khác</del></td>
       <td><strong>Kiểm tra xem từ gốc trong audio có điền thẳng vào ô trống được không</strong></td>
-      <td>Trong 99% đề Note Completion chuẩn Cambridge, đáp án là từ <strong>nguyên văn</strong> xuất hiện trong băng (không cần đổi danh từ thành tính từ). Nếu bạn thấy phải tự biến đổi từ, nhiều khả năng bạn đang chọn nhầm từ!</td>
+      <td>Trong 99% đề Note Completion chuẩn IELTS, đáp án là từ <strong>nguyên văn</strong> xuất hiện trong băng (không cần đổi danh từ thành tính từ). Nếu bạn thấy phải tự biến đổi từ, nhiều khả năng bạn đang chọn nhầm từ!</td>
     </tr>
     <tr>
       <td><del>Viết lại tính từ đã có sẵn trên đề (ví dụ đề đã có <em>"toxic"</em>, viết thêm <em>"toxic waste"</em>)</del></td>
@@ -1082,8 +1082,8 @@
 <h2>III. Hệ thống Tín hiệu Ngôn ngữ, Từ nối &amp; Ngữ cảnh Thực tế</h2>
 <p>Phần này sẽ giải quyết tận gốc 3 bài toán kỹ thuật lớn nhất: giải mã Word Limit, công thức ngữ pháp cứu đuôi <code>-s/-es</code>, và quy tắc phát âm 3 đuôi số nhiều chuẩn bộ âm thanh <code>LPIpaAudio</code>.</p>
 
-<h3>1. Giải mã chính xác Luật Đếm từ (Word Limit) của Cambridge</h3>
-<p>Rất nhiều thí sinh mất điểm vì hiểu sai cách Cambridge đếm từ và đếm số. Hãy ghi nhớ 4 quy tắc bất biến sau:</p>
+<h3>1. Giải mã chính xác Luật Đếm từ (Word Limit) trong kỳ thi IELTS</h3>
+<p>Rất nhiều thí sinh mất điểm vì hiểu sai quy chuẩn IELTS đếm từ và đếm số. Hãy ghi nhớ 4 quy tắc bất biến sau:</p>
 <ul>
   <li><strong><code>ONE WORD ONLY</code>:</strong> Tuyệt đối chỉ 1 từ, KHÔNG có số. Từ có dấu gạch nối như <span class="lp-ex">well-known</span>, <span class="lp-ex">part-time</span>, <span class="lp-ex">up-to-date</span> được tính là <strong>1 từ</strong>! Nhưng <span class="lp-ex">stone steps</span> hay <span class="lp-ex">a ticket</span> là 2 từ → <strong>SAI 0 điểm</strong>.</li>
   <li><strong>ONE WORD AND/OR A NUMBER:</strong> Bạn có thể điền: (a) 1 từ (<code>museum</code>), (b) 1 số (<code>58</code> hoặc <code>£58</code>), hoặc (c) 1 từ + 1 số (<code>24 June</code>, <code>15 minutes</code>). Nếu ghi <code>two weeks</code> → 2 từ (SAI giới hạn với <strong>ONE WORD AND/OR A NUMBER</strong>, nên viết <code>2 weeks</code> an toàn 100% vì <code>2</code> là số, <code>weeks</code> là 1 từ!).</li>
@@ -1139,7 +1139,7 @@
 </blockquote>
 
 <h2>V. Bảng Bẫy Chết người &amp; Cặp từ Đồng âm / Số dễ nghe nhầm</h2>
-<p>Dưới đây là danh sách "Tử huyệt Chính tả &amp; Ngữ pháp" xuất hiện lặp đi lặp lại trong hàng chục bộ đề Cambridge IELTS 14–19. Hãy kiểm tra xem bạn đã thuộc lòng 100% cách viết của tất cả các từ này chưa:</p>
+<p>Dưới đây là danh sách "Tử huyệt Chính tả &amp; Ngữ pháp" xuất hiện lặp đi lặp lại trong hàng chục bộ đề đề thi IELTS chuẩn quốc tế. Hãy kiểm tra xem bạn đã thuộc lòng 100% cách viết của tất cả các từ này chưa:</p>
 <table>
   <thead>
     <tr>
@@ -1201,7 +1201,7 @@
     <tr>
       <td><del>accomodation</del> / <del>enviroment</del> / <del>Febuary</del></td>
       <td><strong><span class="lp-ex">accommodation</span></strong> / <strong><span class="lp-ex">environment</span></strong> / <strong><span class="lp-ex">February</span></strong></td>
-      <td>Viết theo âm đọc mà quên mặt chữ. <strong>Cách chữa:</strong> Lập sổ tay riêng 20 từ hay viết sai nhất khi luyện đề Cambridge 14–19 và chép tay mỗi từ 5 lần cho tới khi phản xạ gõ phím không thể sai.</td>
+      <td>Viết theo âm đọc mà quên mặt chữ. <strong>Cách chữa:</strong> Lập sổ tay riêng 20 từ hay viết sai nhất khi luyện đề luyện IELTS và chép tay mỗi từ 5 lần cho tới khi phản xạ gõ phím không thể sai.</td>
     </tr>
     <tr>
       <td><del>50%</del> (khi đề đã in sẵn ký hiệu <code>%</code> ngay sau ô trống)</td>
