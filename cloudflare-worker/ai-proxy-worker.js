@@ -59,7 +59,7 @@ function corsHeaders(origin) {
   return {
     'Access-Control-Allow-Origin': allowed,
     'Access-Control-Allow-Methods': 'GET, POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type, X-LP-Judge-Passkey',
+    'Access-Control-Allow-Headers': 'Content-Type, X-LP-Judge-Passkey, X-LP-Action',
     'Access-Control-Max-Age': '86400',
     'Vary': 'Origin'
   };
@@ -125,35 +125,71 @@ async function consumeWsTicket(env, ticket, clientIp) {
   const sig = parts[2];
   if (!Number.isFinite(exp) || exp <= now || exp > now + WS_TICKET_TTL_MS + 5000) return false;
   if (!/^[a-f0-9]{16,32}$/i.test(nonce) || !/^[a-f0-9]{64}$/i.test(sig)) return false;
+
+  // Synchronous atomic reservation BEFORE any await (eliminates same-isolate TOCTOU race)
   if (usedWsTickets.has(nonce)) return false;
-  const expected = await hmacSignHex(env.JUDGE_PASSKEY, `${exp}.${nonce}.${clientIp}`);
-  if (!constantTimeEqual(sig, expected)) return false;
   usedWsTickets.set(nonce, exp);
+
+  const expected = await hmacSignHex(env.JUDGE_PASSKEY, `${exp}.${nonce}.${clientIp}`);
+  if (!constantTimeEqual(sig, expected)) {
+    usedWsTickets.delete(nonce);
+    return false;
+  }
+
+  // Cross-isolate replay guard via optional Cloudflare KV binding or POP shared cache
+  const ttlSec = Math.max(5, Math.ceil((exp - now) / 1000));
+  if (env.LP_TICKETS && typeof env.LP_TICKETS.get === 'function') {
+    const seen = await env.LP_TICKETS.get('ws:' + nonce);
+    if (seen) return false;
+    await env.LP_TICKETS.put('ws:' + nonce, '1', { expirationTtl: Math.max(60, ttlSec) });
+  } else if (typeof caches !== 'undefined' && caches.default) {
+    const cacheKey = new Request(`https://lp-ticket.internal/${nonce}`);
+    const hit = await caches.default.match(cacheKey);
+    if (hit) return false;
+    await caches.default.put(cacheKey, new Response('1', {
+      headers: { 'Cache-Control': `max-age=${ttlSec}` }
+    }));
+  }
   return true;
 }
 
-async function readLimitedBody(request, maxBytes) {
+async function readLimitedBody(request, llmMaxBytes, sttMaxBytes) {
+  const isHintedStt = request.headers.get('X-LP-Action') === 'stt';
   const clHeader = request.headers.get('Content-Length');
+  const hardCap = sttMaxBytes || llmMaxBytes;
   if (clHeader !== null) {
     const cl = Number(clHeader);
-    if (Number.isFinite(cl) && cl > maxBytes) {
-      return { ok: false, status: 413, error: `Payload exceeds ${Math.round(maxBytes / 1024)} KB safety limit` };
+    if (Number.isFinite(cl) && cl > hardCap) {
+      return { ok: false, status: 413, error: `Payload exceeds ${Math.round(hardCap / 1024)} KB safety limit` };
     }
   }
   if (!request.body) {
     return { ok: true, text: '', byteLength: 0 };
   }
   const reader = request.body.getReader();
+  const decoder = new TextDecoder();
   const chunks = [];
   let total = 0;
+  let effectiveLimit = isHintedStt ? hardCap : llmMaxBytes;
+  let headProbed = isHintedStt;
+  let headPreview = '';
   try {
     while (true) {
       const { done, value } = await reader.read();
       if (done) break;
+      if (!headProbed) {
+        headPreview += decoder.decode(value.subarray(0, 256), { stream: false });
+        if (headPreview.length >= 64 || total + value.byteLength >= 256) {
+          headProbed = true;
+          if (/^\s*\{[^}]{0,240}"action"\s*:\s*"stt"/i.test(headPreview)) {
+            effectiveLimit = hardCap;
+          }
+        }
+      }
       total += value.byteLength;
-      if (total > maxBytes) {
+      if (total > effectiveLimit) {
         try { await reader.cancel(); } catch (_) {}
-        return { ok: false, status: 413, error: `Payload exceeds ${Math.round(maxBytes / 1024)} KB safety limit` };
+        return { ok: false, status: 413, error: `Payload exceeds ${Math.round(effectiveLimit / 1024)} KB safety limit` };
       }
       chunks.push(value);
     }
@@ -449,7 +485,7 @@ export default {
       return jsonResp({ error: 'Origin not allowed' }, 403, headers);
     }
 
-    const bodyRead = await readLimitedBody(request, MAX_STT_BODY_BYTES);
+    const bodyRead = await readLimitedBody(request, MAX_BODY_BYTES, MAX_STT_BODY_BYTES);
     if (!bodyRead.ok) {
       return jsonResp({ error: bodyRead.error }, bodyRead.status, headers);
     }
