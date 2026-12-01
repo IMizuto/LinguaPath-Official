@@ -1908,8 +1908,8 @@
       if (timerSecondsLeft <= 0) {
         clearInterval(timerInterval);
         isTimerRunning = false;
-        if (window.S4UI) window.S4UI.alert('Đã hết thời gian làm bài! Hãy nộp bài để đối chiếu bài mẫu Band 8.0+ nhé!', { title: 'Hết giờ làm bài', icon: '⏰', tone: 'warn', confirmText: 'Đã hiểu' });
-        else alert('⏰ Đã hết thời gian làm bài! Hãy nộp bài để đối chiếu bài mẫu Band 8.0+ nhé!');
+        if (window.S4UI) window.S4UI.alert('Đã hết thời gian làm bài! Hãy nộp bài để đối chiếu bài mẫu Band 8.0+ nhé!', { title: 'Hết giờ làm bài', icon: 'clock', tone: 'warn', confirmText: 'Đã hiểu' });
+        else alert('Đã hết thời gian làm bài! Hãy nộp bài để đối chiếu bài mẫu Band 8.0+ nhé!');
       }
     }, 1000);
   }
@@ -3354,8 +3354,8 @@
         clearInterval(pzTimerInterval);
         isPzTimerRunning = false;
         global.submitPzExamAndReview({ skipConfirm: true });
-        if (window.S4UI) window.S4UI.alert('Đã hết thời gian 60 phút thi thử Full Exam! Hệ thống đã nộp bài để bạn đối chiếu bài mẫu Band 8.0+!', { title: 'Hết giờ làm bài', icon: '⏰', tone: 'warn', confirmText: 'Xem kết quả' });
-        else alert('⏰ Đã hết thời gian 60 phút thi thử Full Exam! Hệ thống sẽ nộp bài để đối chiếu bài mẫu Band 8.0+!');
+        if (window.S4UI) window.S4UI.alert('Đã hết thời gian 60 phút thi thử Full Exam! Hệ thống đã nộp bài để bạn đối chiếu bài mẫu Band 8.0+!', { title: 'Hết giờ làm bài', icon: 'clock', tone: 'warn', confirmText: 'Xem kết quả' });
+        else alert('Đã hết thời gian 60 phút thi thử Full Exam! Hệ thống sẽ nộp bài để đối chiếu bài mẫu Band 8.0+!');
       }
     }, 1000);
   }
@@ -3379,7 +3379,9 @@
   global.togglePzTimer = function () {
     isPzTimerRunning = !isPzTimerRunning;
     const btn = document.getElementById('btnTogglePzTimer');
-    if (btn) btn.textContent = isPzTimerRunning ? '⏸' : '▶';
+    if (btn) btn.innerHTML = isPzTimerRunning
+      ? '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>'
+      : '<svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>';
   };
 
   function getPzDraftKey(testId, taskKey) {

@@ -2065,7 +2065,7 @@
   </section>
 
   <!-- SCREEN 3: REPORT & REVIEW -->
-  <section id="viewReport" class="mk-view" aria-label="Báo cáo điểm ETS 10 đến 990 và Xem lại chi tiết">
+  <section id="viewReport" class="mk-view" aria-label="Báo cáo điểm quy đổi 10 đến 990 và Xem lại chi tiết">
     <div class="mk-shell" id="reportRoot"></div>
   </section>
 
@@ -2552,7 +2552,7 @@
         playing: false,
         timer: null,
         watchdog: null,
-        statusText: "Sẵn sàng phát âm đa giọng ETS (US • UK • AU)",
+        statusText: "Sẵn sàng phát âm đa giọng (US • UK • AU)",
         progressPct: 0
       };
 
@@ -2726,7 +2726,7 @@
         var myToken = audioState.token;
         audioState.playing = true;
         audioState.progressPct = 0;
-        audioState.statusText = steps[0].label || "Đang khởi tạo giọng đọc ETS...";
+        audioState.statusText = steps[0].label || "Đang khởi tạo giọng đọc đa vùng...";
         updateAudioUI();
 
         var voices = await ensureVoicesReady(240);
@@ -2848,7 +2848,7 @@
           var btn = examShellEl ? examShellEl.querySelector('[data-audio-lock-key="' + key + '"]') : null;
           if (btn) {
             btn.disabled = true;
-            btn.innerHTML = svgIcon("lock", 12) + "<span>Đã phát (ETS)</span>";
+            btn.innerHTML = svgIcon("lock", 12) + "<span>Đã phát (1 lần)</span>";
           }
         }
       }
@@ -2931,8 +2931,8 @@
           '<section class="lobby-hero-card lp-glass">'
           + '<div class="lobby-hero-top">'
           +   '<div style="flex:1 1 320px;min-width:0;">'
-          +     '<h2 class="lobby-hero-title">' + svgIcon("award", 21) + '<span>Phòng Thi Thử TOEIC Chuẩn ETS (10–990)</span></h2>'
-          +     '<p class="lobby-hero-desc">20 đề Mini &amp; Full chuẩn định dạng mới ETS. Nạp lười từng đề tối ưu RAM 8 GB, tự lưu nháp mỗi 10 giây và quy đổi bảng điểm chính xác 10–990.</p>'
+          +     '<h2 class="lobby-hero-title">' + svgIcon("award", 21) + '<span>Phòng Thi Thử TOEIC Mô Phỏng (10–990)</span></h2>'
+          +     '<p class="lobby-hero-desc">20 đề Mini &amp; Full mô phỏng định dạng TOEIC. Tự lưu nháp mỗi 10 giây và quy đổi bảng điểm tham khảo 10–990.</p>'
           +   '</div>'
           +   '<div class="lobby-stat-row">'
           +     '<span class="lobby-stat-pill">' + svgIcon("check", 14) + '<span>Đạt: ' + passedIds.size + '/' + (ALL_TESTS.length || 20) + ' đề</span></span>'
@@ -2943,7 +2943,7 @@
           + '<div class="mode-grid" role="radiogroup" aria-label="Chọn chế độ thi">'
           +   '<button type="button" class="mode-opt' + (selectedMode === "ets" ? " active" : "") + '" data-select-mode="ets" aria-pressed="' + (selectedMode === "ets" ? "true" : "false") + '">'
           +     '<div class="mode-opt-head">'
-          +       '<span class="mode-opt-title">' + svgIcon("lock", 15) + '<span>Thi thật chuẩn ETS</span></span>'
+          +       '<span class="mode-opt-title">' + svgIcon("lock", 15) + '<span>Thi chuẩn giờ</span></span>'
           +       '<span class="meta-pill is-accent">Khuyên dùng</span>'
           +     '</div>'
           +     '<div class="mode-opt-desc">Khóa giờ 2 phần (45p LC &rarr; 75p RC / Mini 12p &rarr; 18p), Listening 1.0x không tua lại, ẩn chữ Part 1–2 và khóa quay lại Listening khi sang Reading.</div>'
@@ -3067,7 +3067,7 @@
           accentOverride = "auto";
           activePassageTab = "all";
           audioState.statusText = examMode === "ets"
-            ? "Chế độ Thi thật ETS: tốc độ cố định 1.0x • Giọng US/UK/AU • Không tua lại"
+            ? "Chế độ Thi chuẩn giờ: tốc độ cố định 1.0x • Giọng US/UK/AU • Không tua lại"
             : "Chế độ Luyện thi linh hoạt: tùy chỉnh tốc độ 0.75x–1.25x & giọng đọc";
           audioState.progressPct = 0;
 
@@ -3388,14 +3388,14 @@
       function renderListeningAudioBar() {
         var isEts = examMode === "ets";
         var speedControls = isEts
-          ? '<span class="meta-pill is-accent">' + svgIcon("lock", 11) + '<span>1.0x chuẩn ETS • Không tua lại</span></span>'
+          ? '<span class="meta-pill is-accent">' + svgIcon("lock", 11) + '<span>1.0x chuẩn giờ • Không tua lại</span></span>'
           : '<div class="seg-pills" role="group" aria-label="Tốc độ nghe">'
             + SPEED_OPTIONS.map(function (spd) {
                 return '<button type="button" class="seg-pill' + (Math.abs(activeRate - spd) < 0.01 ? " active" : "") + '" data-set-rate="' + spd + '">' + spd + 'x</button>';
               }).join("")
             + '</div>'
             + '<div class="seg-pills" role="group" aria-label="Giọng đọc">'
-            + [{ id: "auto", lb: "ETS" }, { id: "en-US", lb: "US" }, { id: "en-GB", lb: "UK" }, { id: "en-AU", lb: "AU" }].map(function (a) {
+            + [{ id: "auto", lb: "Tự động" }, { id: "en-US", lb: "US" }, { id: "en-GB", lb: "UK" }, { id: "en-AU", lb: "AU" }].map(function (a) {
                 return '<button type="button" class="seg-pill is-teal' + (accentOverride === a.id ? " active" : "") + '" data-set-accent="' + a.id + '">' + a.lb + '</button>';
               }).join("")
             + '</div>';
@@ -3445,13 +3445,13 @@
               +   '</div>'
               +   '<div class="audio-ctrl-group">'
               +     '<button type="button" class="btn btn-primary btn-xs" data-play-p1="' + idx + '" data-audio-lock-key="' + aKey + '"' + (locked ? " disabled" : "") + '>'
-              +       svgIcon(locked ? "lock" : "volume", 12) + '<span>' + (locked ? "Đã phát (ETS)" : "Nghe (A–D)") + '</span>'
+              +       svgIcon(locked ? "lock" : "volume", 12) + '<span>' + (locked ? "Đã phát (1 lần)" : "Nghe (A–D)") + '</span>'
               +     '</button>'
               +     renderFlagBtnHtml(it.num)
               +   '</div>'
               + '</div>'
               + (it.image ? '<div class="p1-img-wrap"><img class="p1-img" src="' + esc(it.image) + '" alt="' + esc(it.imageAlt || ("Tranh Part 1 câu " + it.num)) + '" loading="lazy"></div>' : '')
-              + '<div class="ets-blind-prompt">' + svgIcon("listening", 14) + '<span>Nghe 4 câu mô tả tranh (đã ẩn chữ theo chuẩn ETS) và chọn (A), (B), (C) hoặc (D):</span></div>'
+              + '<div class="ets-blind-prompt">' + svgIcon("listening", 14) + '<span>Nghe 4 câu mô tả tranh (đã ẩn chữ theo chế độ thi chuẩn) và chọn (A), (B), (C) hoặc (D):</span></div>'
               + '<div class="ets-bubble-row" role="radiogroup" aria-label="Chọn đáp án câu ' + it.num + '">'
               + [0, 1, 2, 3].map(function (oIdx) {
                   return '<button type="button" class="ets-bubble-btn' + (chosen === oIdx ? " selected" : "") + '" data-pick-num="' + it.num + '" data-pick-opt="' + oIdx + '" aria-pressed="' + (chosen === oIdx ? "true" : "false") + '">(' + LETTERS[oIdx] + ')</button>';
@@ -3474,12 +3474,12 @@
               +   '</div>'
               +   '<div class="audio-ctrl-group">'
               +     '<button type="button" class="btn btn-primary btn-xs" data-play-p2="' + idx + '" data-audio-lock-key="' + aKey + '"' + (locked ? " disabled" : "") + '>'
-              +       svgIcon(locked ? "lock" : "volume", 12) + '<span>' + (locked ? "Đã phát (ETS)" : "Nghe câu hỏi & A–C") + '</span>'
+              +       svgIcon(locked ? "lock" : "volume", 12) + '<span>' + (locked ? "Đã phát (1 lần)" : "Nghe câu hỏi & A–C") + '</span>'
               +     '</button>'
               +     renderFlagBtnHtml(it.num)
               +   '</div>'
               + '</div>'
-              + '<div class="ets-blind-prompt">' + svgIcon("listening", 14) + '<span>Câu hỏi &amp; 3 đáp án đang ẩn theo chuẩn phòng thi ETS. Chọn (A), (B) hoặc (C):</span></div>'
+              + '<div class="ets-blind-prompt">' + svgIcon("listening", 14) + '<span>Câu hỏi &amp; 3 đáp án đang ẩn theo chế độ thi chuẩn. Chọn (A), (B) hoặc (C):</span></div>'
               + '<div class="ets-bubble-row" role="radiogroup" aria-label="Chọn đáp án Part 2 câu ' + it.num + '">'
               + [0, 1, 2].map(function (oIdx) {
                   return '<button type="button" class="ets-bubble-btn' + (chosen === oIdx ? " selected" : "") + '" data-pick-num="' + it.num + '" data-pick-opt="' + oIdx + '" aria-pressed="' + (chosen === oIdx ? "true" : "false") + '">(' + LETTERS[oIdx] + ')</button>';
@@ -3522,7 +3522,7 @@
               +     '<div class="lgrp-sub">' + ((grp.turns || []).length) + ' lượt nói • Giọng ' + esc(accentShort(grp.accent)) + ' • Transcript ẩn khi thi</div>'
               +   '</div>'
               +   '<button type="button" class="btn btn-primary btn-xs" data-play-lgrp="' + examPart + ':' + gIdx + '" data-audio-lock-key="' + aKey + '"' + (locked ? " disabled" : "") + '>'
-              +     svgIcon(locked ? "lock" : "play", 12) + '<span>' + (locked ? "Đã phát (ETS)" : ("Phát " + kindLabel)) + '</span>'
+              +     svgIcon(locked ? "lock" : "play", 12) + '<span>' + (locked ? "Đã phát (1 lần)" : ("Phát " + kindLabel)) + '</span>'
               +   '</button>'
               + '</div>'
               + (grp.graphic ? renderGraphicCard(grp.graphic) : '')
@@ -3549,7 +3549,7 @@
           +   '<div class="next-sec-banner">'
           +     '<div class="next-sec-text">'
           +       (examMode === "ets"
-                  ? "Hoàn tất phần Listening? Chuyển sang phần Reading sẽ khóa quay lại phần Nghe theo đúng quy chế ETS."
+                  ? "Hoàn tất phần Listening? Chuyển sang phần Reading sẽ khóa quay lại phần Nghe theo quy chế thi chuẩn."
                   : "Chuyển sang phần Reading để làm Part 5, Part 6 & Part 7 chia đôi màn hình CBT.")
           +     '</div>'
           +     '<div style="display:flex;gap:7px;flex-wrap:wrap;">'
@@ -3821,7 +3821,7 @@
         renderExamRoom(true);
         if (!isAuto) {
           showToast("info", examMode === "ets"
-            ? "Đã chuyển sang phần Reading (đã khóa quay lại phần Listening chuẩn ETS)."
+            ? "Đã chuyển sang phần Reading (đã khóa quay lại phần Listening)."
             : "Đã chuyển sang phần Reading.", 2200);
         }
       }
@@ -3829,7 +3829,7 @@
       function switchToListening() {
         if (examSection === "listening") return;
         if (examMode === "ets" && listeningLocked) {
-          showToast("warn", "Chế độ Thi thật ETS: Đã khóa quay lại phần Listening sau khi chuyển sang Reading.", 2400);
+          showToast("warn", "Chế độ Thi chuẩn: Đã khóa quay lại phần Listening sau khi chuyển sang Reading.", 2400);
           return;
         }
         saveCurrentGroupHighlightSnapshot();
@@ -3845,7 +3845,7 @@
         var p = Number(targetPart);
         if (p < 1 || p > 7) return;
         if (p <= 4 && examMode === "ets" && listeningLocked) {
-          showToast("warn", "Chế độ Thi thật ETS: Đã khóa quay lại phần Listening.", 2200);
+          showToast("warn", "Chế độ Thi chuẩn: Đã khóa quay lại phần Listening.", 2200);
           return;
         }
         if (examSection === "reading" && (examPart === 6 || examPart === 7)) {
@@ -3883,7 +3883,7 @@
         var rec = examIndex && examIndex.byNum[n];
         if (!rec) return;
         if (rec.part <= 4 && examMode === "ets" && listeningLocked) {
-          showToast("warn", "Chế độ Thi thật ETS: Đã khóa quay lại phần Listening.", 2200);
+          showToast("warn", "Chế độ Thi chuẩn: Đã khóa quay lại phần Listening.", 2200);
           return;
         }
         var needReRender = (rec.part !== examPart)
@@ -4157,7 +4157,7 @@
         var msg = "Bạn đã chọn " + answered + "/" + total + " câu"
           + (flagCnt > 0 ? (" (" + flagCnt + " câu đang cắm cờ)") : "")
           + (answered < total ? ". Các câu chưa chọn sẽ tính 0 điểm." : ".")
-          + " Xác nhận nộp bài và chấm điểm ETS 10–990?";
+          + " Xác nhận nộp bài và chấm điểm quy đổi 10–990?";
 
         if (window.S4UI && typeof window.S4UI.confirm === "function") {
           window.S4UI.confirm(msg, {
@@ -4238,7 +4238,7 @@
 
         switchScreen("report");
         renderReportScreen();
-        showToast("success", (isAuto ? "Hết giờ! " : "") + "Tổng điểm quy đổi ETS: " + totalScore + "/990 (" + cefr.code + ")", 3000);
+        showToast("success", (isAuto ? "Hết giờ! " : "") + "Tổng điểm quy đổi tham khảo: " + totalScore + "/990 (" + cefr.code + ")", 3000);
       }
 
       /* ---------------- SCREEN 3: REPORT & REVIEW RENDERER ---------------- */
@@ -4531,13 +4531,13 @@
           +   '<div class="score-ring-card">'
           +     '<div class="score-big-badge">'
           +       '<div class="score-big-num" id="reportTotalScore">' + rec.totalScore + '</div>'
-          +       '<div class="score-big-max">THANG ĐIỂM ETS 10–990</div>'
+          +       '<div class="score-big-max">THANG ĐIỂM QUY ĐỔI 10–990</div>'
           +     '</div>'
           +     '<div style="min-width:0;max-width:460px;">'
           +       '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">'
           +         '<span class="meta-pill ' + (rec.passed ? "is-ok" : "is-warn") + '">' + (rec.passed ? "Đạt mốc >= 350" : "Chưa đạt mốc 350") + '</span>'
           +         '<span class="meta-pill is-violet">CEFR ' + esc(cefr.label) + '</span>'
-          +         '<span class="meta-pill is-muted">' + (rec.mode === "ets" ? "Thi thật ETS" : "Luyện linh hoạt") + '</span>'
+          +         '<span class="meta-pill is-muted">' + (rec.mode === "ets" ? "Thi chuẩn giờ" : "Luyện linh hoạt") + '</span>'
           +       '</div>'
           +       '<h2 style="margin:0 0 4px;font-size:18px;font-weight:800;line-height:1.3;">' + esc(rec.title) + '</h2>'
           +       '<p style="margin:0;font-size:13px;color:var(--lg-ink-sub);line-height:1.48;">' + esc(cefr.desc) + '</p>'
@@ -4570,7 +4570,7 @@
           + '<section class="part-chart-card lp-glass" aria-label="Biểu đồ tỷ lệ đúng 7 Part">'
           +   '<div class="part-chart-head">'
           +     '<h3 class="part-chart-title">' + svgIcon("chart", 17) + '<span>Biểu đồ tỷ lệ đúng theo 7 Part (Part 1 &rarr; Part 7)</span></h3>'
-          +     '<span class="meta-pill is-muted">Phân tích điểm yếu ETS</span>'
+          +     '<span class="meta-pill is-muted">Phân tích điểm yếu theo Part</span>'
           +   '</div>'
           +   '<div class="part-bars">' + barsHtml + '</div>'
           +   '<div class="weak-callout">'
@@ -4817,7 +4817,7 @@
             + (entry.defEn ? '<div class="dict-def-en">' + esc(entry.defEn) + '</div>' : '')
             + (wfList.length ? '<div class="dict-sec"><div class="dict-sec-lbl">Word Family</div><div class="dict-chips">' + wfList.map(function (w) { return '<span class="dict-chip">' + esc(w) + '</span>'; }).join("") + '</div></div>' : '')
             + (colList.length ? '<div class="dict-sec"><div class="dict-sec-lbl">Collocations TOEIC</div><div class="dict-chips">' + colList.map(function (c) { return '<span class="dict-chip">' + esc(c) + '</span>'; }).join("") + '</div></div>' : '')
-            + (entry.trap ? '<div class="dict-trap-box"><div class="dict-trap-lbl">Nghĩa bẫy ETS</div><div>' + esc(entry.trap) + '</div></div>' : '');
+            + (entry.trap ? '<div class="dict-trap-box"><div class="dict-trap-lbl">Nghĩa dễ nhầm</div><div>' + esc(entry.trap) + '</div></div>' : '');
         } else {
           bodyHtml = '<div class="dict-fallback-note">Từ <strong>' + esc(tappedRaw) + '</strong> chưa nằm trong 3.189 từ trọng tâm TOEIC. Bạn vẫn có thể bấm 3 nút <strong>UK / US / AU</strong> ở trên để nghe phát âm.</div>';
         }
@@ -5050,7 +5050,7 @@
           if (accBtn && examMode === "practice") {
             accentOverride = accBtn.getAttribute("data-set-accent") || "auto";
             if (audioState.playing) stopAudio(false);
-            audioState.statusText = "Giọng đọc: " + (accentOverride === "auto" ? "Chuẩn ETS (US/UK/AU)" : accentShort(accentOverride));
+            audioState.statusText = "Giọng đọc: " + (accentOverride === "auto" ? "Đa giọng (US/UK/AU)" : accentShort(accentOverride));
             examShellEl.querySelectorAll("[data-set-accent]").forEach(function (b) {
               b.classList.toggle("active", b.getAttribute("data-set-accent") === accentOverride);
             });

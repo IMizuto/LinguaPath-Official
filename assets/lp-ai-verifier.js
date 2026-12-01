@@ -1173,7 +1173,18 @@
     var totalChecked = verifiedCount + unverifiedCount;
     var groundingRatePct = totalChecked > 0 ? Math.round((verifiedCount / totalChecked) * 100) : 100;
 
-    var scores = o.scores || {};
+    var scores = Object.assign({}, o.scores || {});
+    if (!(scores.tr || scores.cc || scores.lr || scores.gra)) {
+      var pickBand = function (rx) {
+        var mm = raw.match(rx);
+        var val = mm ? parseFloat(mm[1]) : 0;
+        return (val >= 1 && val <= 9) ? val : 0;
+      };
+      scores.tr = pickBand(/\b(?:TR|TA)\s*[:=]\s*([0-9](?:\.[05])?)/i);
+      scores.cc = pickBand(/\bCC\s*[:=]\s*([0-9](?:\.[05])?)/i);
+      scores.lr = pickBand(/\bLR\s*[:=]\s*([0-9](?:\.[05])?)/i);
+      scores.gra = pickBand(/\bGRA\s*[:=]\s*([0-9](?:\.[05])?)/i);
+    }
     var sanityAdjustments = [];
     if (scores.tr || scores.cc || scores.lr || scores.gra) {
       var guarded = applyWritingBandSanityGuard({

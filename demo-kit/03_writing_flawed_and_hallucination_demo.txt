@@ -18,9 +18,9 @@ In conclusion, while automation poses significant challenges, balanced governanc
 ================================================================================
 PHẦN 2 — NHẬN XÉT AI GIẢ LẬP CÓ CÀI ẢO GIÁC (HALLUCINATION AUDIT DEMO)
 Sau khi nộp bài ở Phần 1, copy đoạn dưới dán vào ô "Chỉnh sửa & Nâng cấp câu văn"
-và bấm nút "Soi Ảo Giác Nhận Xét Đã Dán":
-  - Câu 1 & 2: Khớp nguyên văn bài làm -> Huy hiệu XANH (✓ Trích dẫn xác thực)
-  - Câu 3: AI tự bịa hoàn toàn không có trong bài -> Huy hiệu ĐỎ (⚠ Cảnh báo trích dẫn lệch)
+và bấm nút "Kiểm tra trích dẫn":
+  - Câu 1 & 2: Khớp nguyên văn bài làm -> Huy hiệu XANH (Trích dẫn khớp)
+  - Câu 3: AI tự bịa hoàn toàn không có trong bài -> Huy hiệu ĐỎ (Trích dẫn lệch)
 ================================================================================
 
 Overall: 7.5 | TR: 7.5 | CC: 7.5 | LR: 7.5 | GRA: 7.0

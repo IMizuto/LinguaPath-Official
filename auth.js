@@ -112,7 +112,64 @@
   const TOTAL_TOEIC_VOCAB = 3470;
   const TOTAL_TOEIC_ITEMS = 210;
 
-  const AVATAR_PRESETS = ["🎓", "🦊", "🐼", "🦁", "🐯", "🐨", "🦉", "🦄", "🐲", "🚀", "⚡", "🌟", "💎", "🔥", "🍀", "🎯"];
+  const AVATAR_PRESETS = [
+    "av_cap", "av_book", "av_compass", "av_leaf",
+    "av_spark", "av_star", "av_flame", "av_gem",
+    "av_rocket", "av_globe", "av_feather", "av_sun",
+    "av_moon", "av_wave", "av_shield", "av_target"
+  ];
+  const AVATAR_SVG_DEFS = {
+    av_cap:     { bg: "linear-gradient(135deg,#2563eb,#1d4ed8)", path: '<path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/>' },
+    av_book:    { bg: "linear-gradient(135deg,#0d9488,#0f766e)", path: '<path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/>' },
+    av_compass: { bg: "linear-gradient(135deg,#0284c7,#0369a1)", path: '<circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>' },
+    av_leaf:    { bg: "linear-gradient(135deg,#10b981,#047857)", path: '<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10Z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>' },
+    av_spark:   { bg: "linear-gradient(135deg,#8b5cf6,#6d28d9)", path: '<path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z"/>' },
+    av_star:    { bg: "linear-gradient(135deg,#f59e0b,#d97706)", path: '<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>' },
+    av_flame:   { bg: "linear-gradient(135deg,#f97316,#ea580c)", path: '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.072-2.143-.224-4.054 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.153.433-2.294 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>' },
+    av_gem:     { bg: "linear-gradient(135deg,#06b6d4,#0e7490)", path: '<path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/>' },
+    av_rocket:  { bg: "linear-gradient(135deg,#6366f1,#4338ca)", path: '<path d="M4.5 16.5c-1.5 1.26-2 5-2 5s3.74-.5 5-2c.71-.84.7-2.13-.09-2.91a2.18 2.18 0 0 0-2.91-.09z"/><path d="m12 15-3-3a22 22 0 0 1 2-3.95A12.88 12.88 0 0 1 22 2c0 2.72-.78 7.5-6 11a22.35 22.35 0 0 1-4 2z"/>' },
+    av_globe:   { bg: "linear-gradient(135deg,#3b82f6,#1e40af)", path: '<circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/>' },
+    av_feather: { bg: "linear-gradient(135deg,#ec4899,#be185d)", path: '<path d="M20.24 12.24a6 6 0 0 0-8.49-8.49L5 10.5V19h8.5z"/><line x1="16" y1="8" x2="2" y2="22"/><line x1="17.5" y1="15" x2="9" y2="15"/>' },
+    av_sun:     { bg: "linear-gradient(135deg,#eab308,#ca8a04)", path: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>' },
+    av_moon:    { bg: "linear-gradient(135deg,#475569,#1e293b)", path: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>' },
+    av_wave:    { bg: "linear-gradient(135deg,#14b8a6,#0284c7)", path: '<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/>' },
+    av_shield:  { bg: "linear-gradient(135deg,#059669,#065f46)", path: '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/>' },
+    av_target:  { bg: "linear-gradient(135deg,#e11d48,#9f1239)", path: '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>' }
+  };
+  const LEGACY_EMOJI_TO_AVATAR_ID = {
+    "\uD83C\uDF93": "av_cap",
+    "\uD83E\uDD8A": "av_compass",
+    "\uD83D\uDC3C": "av_leaf",
+    "\uD83E\uDD81": "av_sun",
+    "\uD83D\uDC2F": "av_flame",
+    "\uD83D\uDC28": "av_moon",
+    "\uD83E\uDD89": "av_book",
+    "\uD83E\uDD84": "av_spark",
+    "\uD83D\uDC32": "av_wave",
+    "\uD83D\uDE80": "av_rocket",
+    "\u26A1": "av_spark",
+    "\uD83C\uDF1F": "av_star",
+    "\uD83D\uDC8E": "av_gem",
+    "\uD83D\uDD25": "av_flame",
+    "\uD83C\uDF40": "av_leaf",
+    "\uD83C\uDFAF": "av_target",
+    "\uD83D\uDEE1\uFE0F": "av_shield",
+    "\uD83D\uDEE1": "av_shield"
+  };
+  function normalizeAvatarId(raw) {
+    const s = String(raw == null ? "" : raw).trim();
+    if (!s) return "av_cap";
+    if (AVATAR_SVG_DEFS[s]) return s;
+    if (LEGACY_EMOJI_TO_AVATAR_ID[s]) return LEGACY_EMOJI_TO_AVATAR_ID[s];
+    return s;
+  }
+  function extractSafeMonogram(raw, fallbackName) {
+    const src = String(fallbackName || raw || "").trim();
+    const tokens = src.replace(/[^A-Za-z0-9\u00C0-\u1EF9\s]/g, " ").trim().split(/\s+/).filter(Boolean);
+    if (tokens.length >= 2) return (tokens[0][0] + tokens[tokens.length - 1][0]).toUpperCase();
+    if (tokens.length === 1) return tokens[0].slice(0, 2).toUpperCase();
+    return "LP";
+  }
 
   const DEFAULT_CONFIG = {
     authEnforced: false, // Mở khóa 100% tự do
@@ -424,7 +481,7 @@
       email: rec.email || prev.email || "",
       isRealEmail: rec.isRealEmail !== undefined ? Boolean(rec.isRealEmail) : Boolean(prev.isRealEmail),
       displayName: rec.displayName || prev.displayName || rec.username || "Học viên",
-      avatar: rec.avatar || prev.avatar || "🎓",
+      avatar: normalizeAvatarId(rec.avatar || prev.avatar || "av_cap"),
       targetBand: rec.targetBand || prev.targetBand || "7.0",
       bio: rec.bio !== undefined ? rec.bio : (prev.bio || ""),
       role: rec.role || "basic",
@@ -436,14 +493,21 @@
     saveCache();
   }
 
-  function renderAvatarHtml(avatarStr, sizePx) {
+  function renderAvatarHtml(avatarStr, sizePx, fallbackName) {
     const sz = sizePx || 26;
-    const av = avatarStr || "🎓";
-    if (av.startsWith("data:image/") || av.startsWith("http://") || av.startsWith("https://")) {
-      return `<img src="${esc(av)}" alt="avt" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;vertical-align:middle;border:1.5px solid rgba(255,255,255,0.35);flex-shrink:0;">`;
+    const raw = String(avatarStr || "").trim();
+    if (/^data:image\/(?!svg)/i.test(raw) || raw.startsWith("http://") || raw.startsWith("https://")) {
+      return `<img src="${esc(raw)}" alt="avt" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;vertical-align:middle;border:1.5px solid rgba(255,255,255,0.35);flex-shrink:0;">`;
     }
-    const fontSz = Math.round(sz * 0.62);
-    return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${sz}px;height:${sz}px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;font-size:${fontSz}px;vertical-align:middle;flex-shrink:0;user-select:none;">${esc(av)}</span>`;
+    const norm = normalizeAvatarId(raw);
+    const def = AVATAR_SVG_DEFS[norm];
+    if (def) {
+      const icoSz = Math.max(12, Math.round(sz * 0.54));
+      return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${sz}px;height:${sz}px;border-radius:50%;background:${def.bg};color:#fff;vertical-align:middle;flex-shrink:0;user-select:none;border:1.5px solid rgba(255,255,255,0.3);"><svg width="${icoSz}" height="${icoSz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${def.path}</svg></span>`;
+    }
+    const mono = extractSafeMonogram(raw, fallbackName);
+    const fontSz = Math.max(10, Math.round(sz * 0.42));
+    return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${sz}px;height:${sz}px;border-radius:50%;background:linear-gradient(135deg,#3b82f6,#1d4ed8);color:#fff;font-size:${fontSz}px;font-weight:800;letter-spacing:-0.02em;vertical-align:middle;flex-shrink:0;user-select:none;border:1.5px solid rgba(255,255,255,0.3);">${esc(mono)}</span>`;
   }
 
   /* ---------- Tiến độ học: đọc/ghi/gộp & tính toán chỉ số chi tiết ---------- */
@@ -1853,7 +1917,7 @@
         email: parsed.email,
         isRealEmail: parsed.isRealEmail,
         displayName: isFbAdm ? "Quản trị viên" : parsed.username,
-        avatar: isFbAdm ? "🛡️" : "🎓",
+        avatar: isFbAdm ? "av_shield" : "av_cap",
         targetBand: isFbAdm ? "8.0+" : "7.0",
         bio: "",
         role: isFbAdm ? "admin" : "basic",
@@ -1909,7 +1973,7 @@
       email: parsed.email,
       isRealEmail: parsed.isRealEmail,
       displayName: (String(displayName || "").trim() || parsed.username).slice(0, 40),
-      avatar: "🎓",
+      avatar: "av_cap",
       targetBand: "7.0",
       bio: "",
       role: "basic",
@@ -2111,41 +2175,41 @@
           <span style="font-weight:800;font-size:13px;letter-spacing:-0.01em;">LinguaPath</span>
         </div>
         <div class="s4-user-right">
-          ${showDonateBtn ? `<button class="s4-top-btn donate" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 14, "💖")} Ủng hộ</button>` : ""}
-          <button class="s4-top-btn" onclick="window.S4Auth.openLoginModal(false)">${uiIcon("user", 14, "👤")} Đăng nhập</button>
-          <button class="s4-top-btn" onclick="window.S4Auth.openInstallModal()">${uiIcon("download", 14, "📲")} Cài App</button>
+          ${showDonateBtn ? `<button class="s4-top-btn donate" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 14)} Ủng hộ</button>` : ""}
+          <button class="s4-top-btn" onclick="window.S4Auth.openLoginModal(false)">${uiIcon("user", 14)} Đăng nhập</button>
+          <button class="s4-top-btn" onclick="window.S4Auth.openInstallModal()">${uiIcon("download", 14)} Cài App</button>
         </div>`;
       return;
     }
 
     const badge = u.role === "admin"
-      ? `<span class="s4-role-badge s4-role-admin" style="display:inline-flex;align-items:center;gap:4px;">${uiIcon("shield", 12, "🛡️")} Admin</span>`
-      : `<span class="s4-role-badge s4-role-free" style="display:inline-flex;align-items:center;gap:4px;">${uiIcon("leaf", 12, "🌿")} Học viên</span>`;
+      ? `<span class="s4-role-badge s4-role-admin" style="display:inline-flex;align-items:center;gap:4px;">${uiIcon("shield", 12)} Admin</span>`
+      : `<span class="s4-role-badge s4-role-free" style="display:inline-flex;align-items:center;gap:4px;">${uiIcon("leaf", 12)} Học viên</span>`;
 
     bar.innerHTML = `
       <div class="s4-user-left">
         <button class="s4-profile-trigger" onclick="window.S4Auth.openProfileModal()" title="Bấm để mở Hồ sơ cá nhân & Theo dõi tiến độ">
-          ${renderAvatarHtml(u.avatar, 24)}
+          ${renderAvatarHtml(u.avatar, 24, u.displayName || u.username)}
           <span class="s4-profile-name">${esc(u.displayName)}</span>
-          ${u.targetBand ? `<span class="s4-hide-sm" style="display:inline-flex;align-items:center;gap:3px;font-size:11px;opacity:.85;background:rgba(37,99,235,0.12);color:#2563eb;padding:1px 6px;border-radius:6px;font-weight:700;flex-shrink:0;">${uiIcon("target", 11, "🎯")} ${esc(u.targetBand)}</span>` : ""}
+          ${u.targetBand ? `<span class="s4-hide-sm" style="display:inline-flex;align-items:center;gap:3px;font-size:11px;opacity:.85;background:rgba(37,99,235,0.12);color:#2563eb;padding:1px 6px;border-radius:6px;font-weight:700;flex-shrink:0;">${uiIcon("target", 11)} ${esc(u.targetBand)}</span>` : ""}
         </button>
         ${badge}
       </div>
       <div class="s4-user-right">
-        ${showDonateBtn ? `<button class="s4-top-btn donate" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 14, "💖")} Ủng hộ</button>` : ""}
-        ${u.role === "admin" ? `<button class="s4-top-btn gold" onclick="window.S4Auth.openAdminModal()">${uiIcon("shield", 14, "🛡️")} Quản trị</button>` : ""}
+        ${showDonateBtn ? `<button class="s4-top-btn donate" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 14)} Ủng hộ</button>` : ""}
+        ${u.role === "admin" ? `<button class="s4-top-btn gold" onclick="window.S4Auth.openAdminModal()">${uiIcon("shield", 14)} Quản trị</button>` : ""}
         <div class="s4-menu-wrap">
-          <button class="s4-top-btn" id="s4MenuToggle" onclick="event.stopPropagation();document.getElementById('s4TopDropdown').classList.toggle('open')">${uiIcon("menu", 14, "☰")} Mục ${uiIcon("chevronDown", 12, "▾")}</button>
+          <button class="s4-top-btn" id="s4MenuToggle" onclick="event.stopPropagation();document.getElementById('s4TopDropdown').classList.toggle('open')">${uiIcon("menu", 14)} Mục ${uiIcon("chevronDown", 12)}</button>
           <div class="s4-dropdown" id="s4TopDropdown">
-            <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('overview')">${uiIcon("chart", 15, "📊")} Hồ sơ &amp; Tiến độ</button>
-            <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('edit')">${uiIcon("edit", 15, "🎨")} Đổi Tên &amp; Avatar</button>
-            <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('pw')">${uiIcon("lock", 15, "🔐")} Đổi mật khẩu</button>
+            <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('overview')">${uiIcon("chart", 15)} Hồ sơ &amp; Tiến độ</button>
+            <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('edit')">${uiIcon("edit", 15)} Đổi Tên &amp; Avatar</button>
+            <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('pw')">${uiIcon("lock", 15)} Đổi mật khẩu</button>
             <div class="s4-dd-sep"></div>
-            ${u.role === "admin" ? `<button class="s4-dd-item" onclick="window.S4Auth.openAdminModal()">${uiIcon("shield", 15, "🛡️")} Trung tâm Quản trị</button>` : ""}
-            ${showDonateBtn ? `<button class="s4-dd-item" style="color:#e11d48;font-weight:700;" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 15, "💖")} Ủng hộ dự án</button>` : ""}
-            <button class="s4-dd-item" onclick="window.S4Auth.openInstallModal()">${uiIcon("download", 15, "📲")} Cài App vào MH chính</button>
+            ${u.role === "admin" ? `<button class="s4-dd-item" onclick="window.S4Auth.openAdminModal()">${uiIcon("shield", 15)} Trung tâm Quản trị</button>` : ""}
+            ${showDonateBtn ? `<button class="s4-dd-item" style="color:#e11d48;font-weight:700;" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 15)} Ủng hộ dự án</button>` : ""}
+            <button class="s4-dd-item" onclick="window.S4Auth.openInstallModal()">${uiIcon("download", 15)} Cài App vào MH chính</button>
             <div class="s4-dd-sep"></div>
-            <button class="s4-dd-item" style="color:#dc2626;" onclick="window.S4Auth.logout()">${uiIcon("logout", 15, "🚪")} Đăng xuất</button>
+            <button class="s4-dd-item" style="color:#dc2626;" onclick="window.S4Auth.logout()">${uiIcon("logout", 15)} Đăng xuất</button>
           </div>
         </div>
       </div>`;
@@ -2219,7 +2283,9 @@
     if (!u) return openLoginModal(false);
     const { box } = newModal();
     let tab = startTab || "overview";
-    let selAvatar = u.avatar || "🎓";
+    let selAvatar = (/^data:image\/(?!svg)/i.test(String(u.avatar || "")) || /^https?:\/\//i.test(String(u.avatar || "")))
+      ? u.avatar
+      : normalizeAvatarId(u.avatar);
     let msg = "", err = "";
 
     function render() {
@@ -2244,21 +2310,26 @@
         const readPct = Math.min(100, Math.round(((st.readingDone + st.readingWords) / (TOTAL_READING_LESSONS + TOTAL_READING_VOCAB)) * 100));
         const writePct = Math.min(100, Math.round((st.writingDone / TOTAL_WRITING_LESSONS) * 100));
         const speakPct = Math.min(100, Math.round(((st.speakingDone + st.speakingWords) / (TOTAL_SPEAKING_LESSONS + TOTAL_SPEAKING_VOCAB)) * 100));
-        const tedPct = Math.min(100, Math.round((st.tedDone / TOTAL_TED_LESSONS) * 100));
+        const libVocabCount = (() => {
+          try {
+            const rawLib = parseJ(localStorage.getItem("lp_library_vocab_v1") || "{}", {});
+            return rawLib && typeof rawLib === "object" ? Object.keys(rawLib).length : 0;
+          } catch (e) { return 0; }
+        })();
 
         bodyHtml = `
           <div class="s4-stat-box" style="margin-bottom:12px;">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;flex-wrap:wrap;gap:6px;">
-              <span style="font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:6px;">${uiIcon("chart", 15, "📈")} Tổng tiến độ khóa học</span>
+              <span style="font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:6px;">${uiIcon("chart", 15)} Tổng tiến độ khóa học</span>
               <div style="display:flex;align-items:center;gap:8px;">
-                <span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;background:rgba(217,119,6,0.12);color:#d97706;padding:2px 8px;border-radius:999px;font-weight:700;">${uiIcon("flame", 12, "🔥")} Chuỗi học: ${st.streakDays} ngày (Tổng ${st.totalStudyDays} ngày)</span>
+                <span style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;background:rgba(217,119,6,0.12);color:#d97706;padding:2px 8px;border-radius:999px;font-weight:700;">${uiIcon("flame", 12)} Chuỗi học: ${st.streakDays} ngày (Tổng ${st.totalStudyDays} ngày)</span>
                 <span style="font-weight:800;color:#2563eb;font-size:15px;">${st.overallPct}%</span>
               </div>
             </div>
             <div class="s4-prog-track"><div class="s4-prog-bar" style="width:${st.overallPct}%;background:linear-gradient(90deg,#2563eb,#0d9488);"></div></div>
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(195px,1fr));gap:10px;margin-top:12px;">
               <div style="padding:10px;border-radius:10px;background:rgba(37,99,235,0.07);">
-                <div style="font-size:12px;color:#64748b;font-weight:600;">🧠 Từ vựng IELTS</div>
+                <div style="font-size:12px;color:#64748b;font-weight:600;display:inline-flex;align-items:center;gap:5px;">${uiIcon("vocab", 13)} Từ vựng IELTS</div>
                 <div style="font-size:16px;font-weight:800;color:#2563eb;margin:2px 0;">${st.vocabLearned + st.vocabIgnored} / ${TOTAL_VOCAB} <span style="font-size:12px;">(${st.vocabPct}%)</span></div>
                 <div class="s4-prog-track"><div class="s4-prog-bar" style="width:${st.vocabPct}%;background:#2563eb;"></div></div>
                 <div style="font-size:11px;color:#64748b;margin-top:6px;">
@@ -2266,7 +2337,7 @@
                 </div>
               </div>
               <div style="padding:10px;border-radius:10px;background:rgba(13,148,136,0.08);">
-                <div style="font-size:12px;color:#64748b;font-weight:600;">📘 Ngữ pháp IELTS</div>
+                <div style="font-size:12px;color:#64748b;font-weight:600;display:inline-flex;align-items:center;gap:5px;">${uiIcon("grammar", 13)} Ngữ pháp IELTS</div>
                 <div style="font-size:16px;font-weight:800;color:#0d9488;margin:2px 0;">${st.grammarDone} / ${TOTAL_GRAMMAR} <span style="font-size:12px;">(${st.grammarPct}%)</span></div>
                 <div class="s4-prog-track"><div class="s4-prog-bar" style="width:${st.grammarPct}%;background:#0d9488;"></div></div>
                 <div style="font-size:11px;color:#64748b;margin-top:6px;">
@@ -2274,7 +2345,7 @@
                 </div>
               </div>
               <div style="padding:10px;border-radius:10px;background:rgba(217,119,6,0.08);">
-                <div style="font-size:12px;color:#64748b;font-weight:600;">🎧 IELTS Listening</div>
+                <div style="font-size:12px;color:#64748b;font-weight:600;display:inline-flex;align-items:center;gap:5px;">${uiIcon("listening", 13)} IELTS Listening</div>
                 <div style="font-size:15.5px;font-weight:800;color:#d97706;margin:2px 0;">${st.listeningDone} / ${TOTAL_LISTENING_LESSONS} bài <span style="font-size:12px;">(${lisPct}%)</span></div>
                 <div class="s4-prog-track"><div class="s4-prog-bar" style="width:${lisPct}%;background:#d97706;"></div></div>
                 <div style="font-size:11px;color:#64748b;margin-top:6px;">
@@ -2282,7 +2353,7 @@
                 </div>
               </div>
               <div style="padding:10px;border-radius:10px;background:rgba(21,128,61,0.08);">
-                <div style="font-size:12px;color:#64748b;font-weight:600;">📖 IELTS Reading</div>
+                <div style="font-size:12px;color:#64748b;font-weight:600;display:inline-flex;align-items:center;gap:5px;">${uiIcon("reading", 13)} IELTS Reading</div>
                 <div style="font-size:15.5px;font-weight:800;color:#15803d;margin:2px 0;">${st.readingDone} / ${TOTAL_READING_LESSONS} bài <span style="font-size:12px;">(${readPct}%)</span></div>
                 <div class="s4-prog-track"><div class="s4-prog-bar" style="width:${readPct}%;background:#15803d;"></div></div>
                 <div style="font-size:11px;color:#64748b;margin-top:6px;">
@@ -2290,7 +2361,7 @@
                 </div>
               </div>
               <div style="padding:10px;border-radius:10px;background:rgba(126,34,206,0.08);">
-                <div style="font-size:12px;color:#64748b;font-weight:600;">✍️ IELTS Writing</div>
+                <div style="font-size:12px;color:#64748b;font-weight:600;display:inline-flex;align-items:center;gap:5px;">${uiIcon("writing", 13)} IELTS Writing</div>
                 <div style="font-size:15.5px;font-weight:800;color:#7e22ce;margin:2px 0;">${st.writingDone} / ${TOTAL_WRITING_LESSONS} bài <span style="font-size:12px;">(${writePct}%)</span></div>
                 <div class="s4-prog-track"><div class="s4-prog-bar" style="width:${writePct}%;background:#7e22ce;"></div></div>
                 <div style="font-size:11px;color:#64748b;margin-top:6px;">
@@ -2298,20 +2369,22 @@
                 </div>
               </div>
               <div style="padding:10px;border-radius:10px;background:rgba(225,29,72,0.08);">
-                <div style="font-size:12px;color:#64748b;font-weight:600;">🗣️ IELTS Speaking</div>
+                <div style="font-size:12px;color:#64748b;font-weight:600;display:inline-flex;align-items:center;gap:5px;">${uiIcon("speaking", 13)} IELTS Speaking</div>
                 <div style="font-size:15.5px;font-weight:800;color:#e11d48;margin:2px 0;">${st.speakingDone} / ${TOTAL_SPEAKING_LESSONS} bài <span style="font-size:12px;">(${speakPct}%)</span></div>
                 <div class="s4-prog-track"><div class="s4-prog-bar" style="width:${speakPct}%;background:#e11d48;"></div></div>
                 <div style="font-size:11px;color:#64748b;margin-top:6px;">
                   Từ vựng SRS: <b>${st.speakingWords} / ${TOTAL_SPEAKING_VOCAB} từ</b>
                 </div>
               </div>
-              <div style="padding:10px;border-radius:10px;background:rgba(220,38,38,0.08);">
-                <div style="font-size:12px;color:#64748b;font-weight:600;">🎙️ TED Talks Song ngữ</div>
-                <div style="font-size:15.5px;font-weight:800;color:#dc2626;margin:2px 0;">${st.tedDone} / ${TOTAL_TED_LESSONS} bài <span style="font-size:12px;">(${tedPct}%)</span></div>
-                <div class="s4-prog-track"><div class="s4-prog-bar" style="width:${tedPct}%;background:#dc2626;"></div></div>
+              <div style="padding:10px;border-radius:10px;background:rgba(16,185,129,0.08);">
+                <div style="font-size:12px;color:#64748b;font-weight:600;display:inline-flex;align-items:center;gap:5px;">${uiIcon("reading", 13)} Tủ Sách Song Ngữ</div>
+                <div style="font-size:15.5px;font-weight:800;color:#059669;margin:2px 0;">${libVocabCount} từ đã gặt</div>
+                <div style="font-size:11px;color:#64748b;margin-top:6px;">
+                  Tự đồng bộ sang SRS &amp; AI Study Coach
+                </div>
               </div>
               <div style="padding:10px;border-radius:10px;background:rgba(185,28,28,0.08);">
-                <div style="font-size:12px;color:#64748b;font-weight:600;">🏮 Tiếng Trung HSK 1–6 &amp; 3.0</div>
+                <div style="font-size:12px;color:#64748b;font-weight:600;display:inline-flex;align-items:center;gap:5px;">${uiIcon("hsk", 13)} Tiếng Trung HSK 1–6 &amp; 3.0</div>
                 <div style="font-size:15.5px;font-weight:800;color:#b91c1c;margin:2px 0;">${st.hskDoneItems} / ${TOTAL_HSK_ITEMS} bài <span style="font-size:12px;">(${st.hskPct}%)</span></div>
                 <div class="s4-prog-track"><div class="s4-prog-bar" style="width:${st.hskPct}%;background:#b91c1c;"></div></div>
                 <div style="font-size:11px;color:#64748b;margin-top:6px;">
@@ -2319,7 +2392,7 @@
                 </div>
               </div>
               <div style="padding:10px;border-radius:10px;background:rgba(217,119,6,0.09);">
-                <div style="font-size:12px;color:#64748b;font-weight:600;display:inline-flex;align-items:center;gap:5px;">${uiIcon("briefcase", 13, "")} TOEIC 0–990</div>
+                <div style="font-size:12px;color:#64748b;font-weight:600;display:inline-flex;align-items:center;gap:5px;">${uiIcon("briefcase", 13)} TOEIC 0–990</div>
                 <div style="font-size:15.5px;font-weight:800;color:#b45309;margin:2px 0;">${st.toeicDoneItems} / ${TOTAL_TOEIC_ITEMS} bài <span style="font-size:12px;">(${st.toeicPct}%)</span></div>
                 <div class="s4-prog-track"><div class="s4-prog-bar" style="width:${st.toeicPct}%;background:#d97706;"></div></div>
                 <div style="font-size:11px;color:#64748b;margin-top:6px;">
@@ -2330,8 +2403,8 @@
           </div>
           <div class="s4-stat-box">
             <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-              <span style="font-weight:700;font-size:13px;">📊 Hoạt động 7 ngày gần nhất</span>
-              <span style="font-size:12px;color:#16a34a;font-weight:700;">🔥 Chuỗi ${st.streakDays} ngày liên tiếp</span>
+              <span style="font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:5px;">${uiIcon("chart", 14)} Hoạt động 7 ngày gần nhất</span>
+              <span style="font-size:12px;color:#16a34a;font-weight:700;display:inline-flex;align-items:center;gap:4px;">${uiIcon("flame", 12)} Chuỗi ${st.streakDays} ngày liên tiếp</span>
             </div>
             <div style="display:flex;gap:6px;align-items:flex-end;padding-top:4px;">${chartBars}</div>
           </div>
@@ -2340,30 +2413,31 @@
             const syncErrMsg = sy.lastCloudSyncErr || "";
             let statusHtml = "";
             if (syncErrMsg) {
-              statusHtml = `<span style="color:#dc2626;font-weight:700;">⚠️ Lỗi đồng bộ Cloud: ${esc(syncErrMsg)}</span>`;
+              statusHtml = `<span style="color:#dc2626;font-weight:700;display:inline-flex;align-items:center;gap:4px;">${uiIcon("alert", 13)} Lỗi đồng bộ Cloud: ${esc(syncErrMsg)}</span>`;
             } else if (sy.dirty) {
-              statusHtml = `<span style="color:#d97706;font-weight:700;">⏳ Có dữ liệu mới trên máy chưa đẩy lên Cloud</span>`;
+              statusHtml = `<span style="color:#d97706;font-weight:700;display:inline-flex;align-items:center;gap:4px;">${uiIcon("clock", 13)} Có dữ liệu mới trên máy chưa đẩy lên Cloud</span>`;
             } else if (sy.lastCloudSyncAt) {
-              statusHtml = `<span style="color:#15803d;font-weight:700;">☁️ Đã đồng bộ Cloud (${esc(fmtRelativeTime(new Date(sy.lastCloudSyncAt).toISOString()))})</span>`;
+              statusHtml = `<span style="color:#15803d;font-weight:700;display:inline-flex;align-items:center;gap:4px;">${uiIcon("check", 13)} Đã đồng bộ Cloud (${esc(fmtRelativeTime(new Date(sy.lastCloudSyncAt).toISOString()))})</span>`;
             } else {
-              statusHtml = `<span style="color:#64748b;font-weight:600;">☁️ Chưa đồng bộ thủ công trong phiên này</span>`;
+              statusHtml = `<span style="color:#64748b;font-weight:600;display:inline-flex;align-items:center;gap:4px;">${uiIcon("refresh", 13)} Chưa đồng bộ thủ công trong phiên này</span>`;
             }
             return `
               <div class="s4-stat-box" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;font-size:12px;">
                 <div>${statusHtml}</div>
-                <button type="button" class="s4-mini" id="btnSyncCloudNow" style="background:#2563eb;padding:6px 11px;font-size:12px;">${uiIcon("refresh", 12, "🔄")} Đồng bộ lên Cloud ngay</button>
+                <button type="button" class="s4-mini" id="btnSyncCloudNow" style="background:#2563eb;padding:6px 11px;font-size:12px;">${uiIcon("refresh", 12)} Đồng bộ lên Cloud ngay</button>
               </div>`;
           })()}`;
       } else if (tab === "edit") {
-        const avtGrid = AVATAR_PRESETS.map(em => `<div class="s4-avt-opt ${selAvatar === em ? "active" : ""}" data-em="${esc(em)}">${em}</div>`).join("");
-        const bands = ["5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5+"].map(b => `<option value="${b}" ${curU.targetBand === b ? "selected" : ""}>🎯 Mục tiêu IELTS Band ${b}</option>`).join("");
+        const normSelAvt = normalizeAvatarId(selAvatar);
+        const avtGrid = AVATAR_PRESETS.map(id => `<div class="s4-avt-opt ${normSelAvt === id ? "active" : ""}" data-em="${esc(id)}">${renderAvatarHtml(id, 30)}</div>`).join("");
+        const bands = ["5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5+"].map(b => `<option value="${b}" ${curU.targetBand === b ? "selected" : ""}>Mục tiêu IELTS Band ${b}</option>`).join("");
         bodyHtml = `
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
-            <div id="avtPreview">${renderAvatarHtml(selAvatar, 56)}</div>
+            <div id="avtPreview">${renderAvatarHtml(selAvatar, 56, curU.displayName || curU.username)}</div>
             <div style="flex:1;">
               <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">Ảnh đại diện (Avatar)</div>
               <label class="s4-top-btn" style="background:#2563eb;color:#fff;display:inline-flex;cursor:pointer;">
-                ${uiIcon("upload", 14, "📷")} Tải ảnh từ máy lên
+                ${uiIcon("upload", 14)} Tải ảnh từ máy lên
                 <input type="file" id="inpAvtFile" accept="image/*" style="display:none;">
               </label>
             </div>
@@ -2376,49 +2450,49 @@
           <select class="s4-input" id="profBand">${bands}</select>
           <label style="font-size:12.5px;font-weight:700;">Châm ngôn / Ghi chú học tập cá nhân:</label>
           <input class="s4-input" id="profBio" value="${esc(curU.bio || "")}" maxlength="100" placeholder="VD: Quyết tâm đạt IELTS 7.5 trước tháng 12!">
-          <button class="s4-btn" id="btnSaveProfile">${uiIcon("backup", 15, "💾")} Lưu Thông Tin Cá Nhân</button>`;
+          <button class="s4-btn" id="btnSaveProfile">${uiIcon("backup", 15)} Lưu Thông Tin Cá Nhân</button>`;
       } else {
         bodyHtml = `
           <label style="font-size:12.5px;font-weight:700;">Mật khẩu hiện tại:</label>
           <div class="s4-pass-wrap">
             <input class="s4-input" id="pwOld" type="password" placeholder="Nhập mật khẩu hiện tại" autocomplete="current-password">
-            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15, "👁️")}</button>
+            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
           </div>
           <label style="font-size:12.5px;font-weight:700;">Mật khẩu mới (tối thiểu 6 ký tự):</label>
           <div class="s4-pass-wrap">
             <input class="s4-input" id="pwNew" type="password" placeholder="Nhập mật khẩu mới" autocomplete="new-password">
-            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15, "👁️")}</button>
+            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
           </div>
           <label style="font-size:12.5px;font-weight:700;">Xác nhận mật khẩu mới:</label>
           <div class="s4-pass-wrap">
             <input class="s4-input" id="pwNew2" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">
-            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15, "👁️")}</button>
+            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
           </div>
-          <button class="s4-btn" id="btnChangePw">${uiIcon("lock", 15, "")} Cập Nhật Mật Khẩu Mới</button>`;
+          <button class="s4-btn" id="btnChangePw">${uiIcon("lock", 15)} Cập Nhật Mật Khẩu Mới</button>`;
       }
 
       box.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
           <div style="display:flex;align-items:center;gap:12px;">
-            ${renderAvatarHtml(curU.avatar, 50)}
+            ${renderAvatarHtml(curU.avatar, 50, curU.displayName || curU.username)}
             <div>
               <h3 style="margin:0;display:flex;align-items:center;gap:6px;">
                 ${esc(curU.displayName)}
-                <span style="display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;background:#dbeafe;color:#1d4ed8;padding:2px 8px;border-radius:999px;">${uiIcon("target", 12, "🎯")} Band ${esc(curU.targetBand || "7.0")}</span>
+                <span style="display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;background:#dbeafe;color:#1d4ed8;padding:2px 8px;border-radius:999px;">${uiIcon("target", 12)} Band ${esc(curU.targetBand || "7.0")}</span>
               </h3>
               <div style="font-size:12.5px;color:#64748b;">@${esc(curU.username)} ${curU.createdAt ? "• Tham gia: " + esc(curU.createdAt) : ""}</div>
               ${curU.bio ? `<div style="font-size:12px;color:#0d9488;margin-top:2px;font-style:italic;">“${esc(curU.bio)}”</div>` : ""}
             </div>
           </div>
-          <button class="s4-top-btn" style="color:inherit;padding:6px 8px;" id="s4Close">${uiIcon("close", 15, "✕")}</button>
+          <button class="s4-top-btn" style="color:inherit;padding:6px 8px;" id="s4Close">${uiIcon("close", 15)}</button>
         </div>
         <div class="s4-tabs">
-          <button class="s4-tab ${tab === "overview" ? "active" : ""}" data-t="overview">${uiIcon("chart", 14, "📊")} Tiến độ học tập</button>
-          <button class="s4-tab ${tab === "edit" ? "active" : ""}" data-t="edit">${uiIcon("edit", 14, "🎨")} Đổi tên &amp; Avatar</button>
-          <button class="s4-tab ${tab === "pw" ? "active" : ""}" data-t="pw">${uiIcon("lock", 14, "🔐")} Đổi mật khẩu</button>
+          <button class="s4-tab ${tab === "overview" ? "active" : ""}" data-t="overview">${uiIcon("chart", 14)} Tiến độ học tập</button>
+          <button class="s4-tab ${tab === "edit" ? "active" : ""}" data-t="edit">${uiIcon("edit", 14)} Đổi tên &amp; Avatar</button>
+          <button class="s4-tab ${tab === "pw" ? "active" : ""}" data-t="pw">${uiIcon("lock", 14)} Đổi mật khẩu</button>
         </div>
-        ${msg ? `<div class="s4-ok" style="display:flex;align-items:center;gap:6px;">${uiIcon("check", 15, "✅")} <span>${esc(msg)}</span></div>` : ""}
-        ${err ? `<div class="s4-err" style="display:flex;align-items:center;gap:6px;">${uiIcon("alert", 15, "⚠️")} <span>${esc(err)}</span></div>` : ""}
+        ${msg ? `<div class="s4-ok" style="display:flex;align-items:center;gap:6px;">${uiIcon("check", 15)} <span>${esc(msg)}</span></div>` : ""}
+        ${err ? `<div class="s4-err" style="display:flex;align-items:center;gap:6px;">${uiIcon("alert", 15)} <span>${esc(err)}</span></div>` : ""}
         ${bodyHtml}`;
 
       const cTop = box.querySelector("#s4Close");
@@ -2435,7 +2509,7 @@
         if (syncBtn) {
           syncBtn.onclick = async () => {
             syncBtn.disabled = true;
-            syncBtn.textContent = "⏳ Đang đồng bộ...";
+            syncBtn.textContent = "Đang đồng bộ...";
             msg = ""; err = "";
             try {
               await syncProgress(true);
@@ -2471,9 +2545,12 @@
           const newName = (box.querySelector("#profName").value.trim() || curU.username).slice(0, 40);
           const newBand = box.querySelector("#profBand").value;
           const newBio = box.querySelector("#profBio").value.trim().slice(0, 100);
-          btn.disabled = true; btn.textContent = "⏳ Đang lưu...";
+          btn.disabled = true; btn.textContent = "Đang lưu...";
           try {
-            const patch = { displayName: newName, avatar: selAvatar, targetBand: newBand, bio: newBio, lastActive: new Date().toISOString() };
+            const nextAvatar = /^data:image\/(?!svg)/i.test(String(selAvatar || "")) || /^https?:\/\//i.test(String(selAvatar || ""))
+              ? selAvatar
+              : normalizeAvatarId(selAvatar);
+            const patch = { displayName: newName, avatar: nextAvatar, targetBand: newBand, bio: newBio, lastActive: new Date().toISOString() };
             await db(`lp_users/${curU.uid}`, "PATCH", patch);
             if (cache[curU.uid]) {
               Object.assign(cache[curU.uid], patch);
@@ -2497,7 +2574,7 @@
           if (newP.length < 6) { err = "Mật khẩu mới phải từ 6 ký tự trở lên."; return render(); }
           if (newP !== newP2) { err = "Mật khẩu mới nhập lại chưa khớp."; return render(); }
           const btn = box.querySelector("#btnChangePw");
-          btn.disabled = true; btn.textContent = "⏳ Đang cập nhật...";
+          btn.disabled = true; btn.textContent = "Đang cập nhật...";
           try {
             const loginEmail = (session && session.email) || curU.email || (curU.username + "@" + INTERNAL_EMAIL_DOMAIN);
             const verified = await fbSignIn(loginEmail, oldP);
@@ -2530,7 +2607,7 @@
         if (!inp) return;
         const isPass = inp.type === "password";
         inp.type = isPass ? "text" : "password";
-        btn.innerHTML = isPass ? uiIcon("eyeOff", 15, "🙈") : uiIcon("eye", 15, "👁️");
+        btn.innerHTML = isPass ? uiIcon("eyeOff", 15) : uiIcon("eye", 15);
         btn.title = isPass ? "Ẩn mật khẩu" : "Hiện mật khẩu";
       };
     });
@@ -2576,9 +2653,9 @@
             <input class="s4-input" id="inpUser" placeholder="${mode === "register" ? "Email (khuyên dùng) hoặc tên đăng nhập (3-20 ký tự)" : "Email hoặc Tên đăng nhập (@username)"}" autocomplete="username" autocapitalize="off" required>
             <div class="s4-pass-wrap">
               <input class="s4-input" id="inpPass" type="password" placeholder="${mode === "register" ? "Mật khẩu (tối thiểu 6 ký tự)" : "Mật khẩu"}" autocomplete="${mode === "login" ? "current-password" : "new-password"}" required>
-              <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15, "👁️")}</button>
+              <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
             </div>
-            ${mode === "login" ? `<div style="display:flex;justify-content:flex-end;margin-top:-4px;margin-bottom:10px;"><a href="#" id="linkForgot" style="font-size:12px;color:#2563eb;text-decoration:none;font-weight:600;">Quên mật khẩu?</a></div>` : `<div style="font-size:11.5px;color:#64748b;margin:-4px 0 10px 0;">💡 Khuyên dùng Email thật để tự khôi phục mật khẩu nếu quên.</div>`}
+            ${mode === "login" ? `<div style="display:flex;justify-content:flex-end;margin-top:-4px;margin-bottom:10px;"><a href="#" id="linkForgot" style="font-size:12px;color:#2563eb;text-decoration:none;font-weight:600;">Quên mật khẩu?</a></div>` : `<div style="font-size:11.5px;color:#64748b;margin:-4px 0 10px 0;">Khuyên dùng Email thật để tự khôi phục mật khẩu nếu quên.</div>`}
             <button type="submit" class="s4-btn" id="s4Submit">${mode === "login" ? "Đăng nhập vào học" : "Đăng ký & Vào học"}</button>
           </form>
         `;
@@ -2590,11 +2667,11 @@
             <img src="${getLogoPath()}" alt="Logo" style="width:34px;height:34px;border-radius:9px;">
             <h3 style="margin:0;font-size:18px;font-weight:800;">LinguaPath</h3>
           </div>
-          ${canClose ? `<button class="s4-top-btn" style="color:inherit;padding:6px 8px;" id="s4Close">${uiIcon("close", 15, "✕")}</button>` : ""}
+          ${canClose ? `<button class="s4-top-btn" style="color:inherit;padding:6px 8px;" id="s4Close">${uiIcon("close", 15)}</button>` : ""}
         </div>
-        ${flash ? `<div class="s4-info" style="display:flex;align-items:center;gap:6px;">${uiIcon("info", 15, "ℹ️")} <span>${esc(flash)}</span></div>` : ""}
-        ${infoMsg ? `<div class="s4-info" style="display:flex;align-items:center;gap:6px;">${uiIcon("info", 15, "ℹ️")} <span>${esc(infoMsg)}</span></div>` : ""}
-        ${errMsg ? `<div class="s4-err" style="display:flex;align-items:center;gap:6px;">${uiIcon("alert", 15, "⚠️")} <span>${esc(errMsg)}</span></div>` : ""}
+        ${flash ? `<div class="s4-info" style="display:flex;align-items:center;gap:6px;">${uiIcon("info", 15)} <span>${esc(flash)}</span></div>` : ""}
+        ${infoMsg ? `<div class="s4-info" style="display:flex;align-items:center;gap:6px;">${uiIcon("info", 15)} <span>${esc(infoMsg)}</span></div>` : ""}
+        ${errMsg ? `<div class="s4-err" style="display:flex;align-items:center;gap:6px;">${uiIcon("alert", 15)} <span>${esc(errMsg)}</span></div>` : ""}
         ${bodyHtml}
       `;
 
@@ -2676,9 +2753,9 @@
         box.innerHTML = `
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <h3 style="margin:0;font-size:17.5px;display:flex;align-items:center;gap:8px;color:#10b981;">
-              ${uiIcon("leaf", 18, "🌿")} <span>LinguaPath — Miễn phí 100% vì Cộng đồng</span>
+              ${uiIcon("leaf", 18)} <span>LinguaPath — Miễn phí 100% vì Cộng đồng</span>
             </h3>
-            <button type="button" class="s4-top-btn" style="color:inherit;padding:6px 8px;cursor:pointer;" id="s4Close" onclick="window.S4Auth.closeModals()">${uiIcon("close", 15, "✕")}</button>
+            <button type="button" class="s4-top-btn" style="color:inherit;padding:6px 8px;cursor:pointer;" id="s4Close" onclick="window.S4Auth.closeModals()">${uiIcon("close", 15)}</button>
           </div>
           <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.28);padding:12px 14px;border-radius:12px;margin-bottom:12px;font-size:13px;line-height:1.55;">
             ${esc(noteText)}
@@ -2699,9 +2776,9 @@
       box.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
           <h3 style="margin:0;font-size:17.5px;display:flex;align-items:center;gap:8px;color:#e11d48;">
-            ${uiIcon("heart", 18, "💖")} <span>Ủng hộ dự án</span>
+            ${uiIcon("heart", 18)} <span>Ủng hộ dự án</span>
           </h3>
-          <button type="button" class="s4-top-btn" style="color:inherit;padding:6px 8px;cursor:pointer;" id="s4Close" onclick="window.S4Auth.closeModals()">${uiIcon("close", 15, "✕")}</button>
+          <button type="button" class="s4-top-btn" style="color:inherit;padding:6px 8px;cursor:pointer;" id="s4Close" onclick="window.S4Auth.closeModals()">${uiIcon("close", 15)}</button>
         </div>
 
         <div style="background:linear-gradient(135deg,#fff1f2,#fef3c7);border:1px solid #fda4af;color:#881337;padding:9px 12px;border-radius:12px;margin-bottom:12px;font-size:12.5px;font-weight:600;line-height:1.45;">
@@ -2717,7 +2794,7 @@
                 <div style="font-size:13px;font-weight:800;color:#be123c;">${esc(bank)}</div>
                 <div style="font-size:13px;font-weight:800;color:#1d4ed8;word-break:break-all;">STK: ${esc(acc)}</div>
                 <div style="font-size:11px;color:#475569;">Chưa tải được QR. Dùng nút Sao chép bên cạnh để chuyển khoản nhanh.</div>
-                <button type="button" id="btnRetryQr" class="s4-top-btn" style="margin-top:4px;font-size:11.5px;padding:5px 10px;background:#fff;color:#0f172a;border:1px solid #cbd5e1;cursor:pointer;">${uiIcon("refresh", 13, "🔄")} Thử lại</button>
+                <button type="button" id="btnRetryQr" class="s4-top-btn" style="margin-top:4px;font-size:11.5px;padding:5px 10px;background:#fff;color:#0f172a;border:1px solid #cbd5e1;cursor:pointer;">${uiIcon("refresh", 13)} Thử lại</button>
               </div>
             </div>
           </div>
@@ -2794,7 +2871,7 @@
           try {
             await navigator.clipboard.writeText(val);
             const orig = btn.textContent;
-            btn.textContent = "✓ Đã chép";
+            btn.textContent = "Đã chép";
             setTimeout(() => { btn.textContent = orig; }, 1500);
           } catch (e) {
             if (window.S4UI && typeof window.S4UI.prompt === "function") {
@@ -2844,7 +2921,7 @@
       return `
         <div class="s4-stat-box" style="padding:14px 16px;">
           <div style="font-weight:800;font-size:14.5px;color:#dc2626;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
-            ${uiIcon("shield", 16, "🛡️")} <span>UID chưa được cấp quyền trong nhánh lp_admins</span>
+            ${uiIcon("shield", 16)} <span>UID chưa được cấp quyền trong nhánh lp_admins</span>
           </div>
           <div style="font-size:12.5px;line-height:1.5;color:var(--lg-ink-muted,#64748b);">
             Để bảo mật tuyệt đối, chỉ các tài khoản có UID trong nhánh <code>lp_admins</code> trên Firebase Console mới có quyền quản trị.
@@ -2854,7 +2931,7 @@
               <b>UID tài khoản hiện tại của bạn:</b><br>
               <code style="display:inline-block;margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(15,23,42,0.08);user-select:all;word-break:break-all;">${esc(adminDeniedUid)}</code>
               <div style="margin-top:6px;font-size:12px;">
-                Vào <b>Firebase Console ➔ Realtime Database ➔ Data</b>, tạo node <code>lp_admins</code> với giá trị <code>"${esc(adminDeniedUid)}": true</code> rồi bấm <b>Kiểm tra lại</b>.
+                Vào <b>Firebase Console → Realtime Database → Data</b>, tạo node <code>lp_admins</code> với giá trị <code>"${esc(adminDeniedUid)}": true</code> rồi bấm <b>Kiểm tra lại</b>.
               </div>
               <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
                 <button type="button" class="s4-mini" style="background:#2563eb;" data-act="copy-uid" data-v="${esc(adminDeniedUid)}">Sao chép UID</button>
@@ -2892,7 +2969,7 @@
         return `<tr>
           <td>
             <div style="display:flex;align-items:center;gap:8px;">
-              ${renderAvatarHtml(it.avatar, 30)}
+              ${renderAvatarHtml(it.avatar, 30, it.displayName || it.username)}
               <div>
                 <b>${esc(it.displayName || it.username)}</b> <span style="color:#64748b;font-size:11.5px;">(@${esc(it.username)})</span>
                 <div style="font-size:11px;color:#64748b;">
@@ -2953,7 +3030,7 @@
 
     function settingsHtml() {
       return `
-        <div class="s4-info" style="line-height:1.5;">🛡️ Hệ thống đang dùng <b>Firebase Authentication</b> và nhánh riêng tư <code>lp_*</code> (<code>lp_config</code> chỉ đọc sau khi đăng nhập — đóng hoàn toàn lộ PII vô danh, IDOR &amp; brute-force).</div>
+        <div class="s4-info" style="line-height:1.5;">Hệ thống đang dùng <b>Firebase Authentication</b> và nhánh riêng tư <code>lp_*</code> (<code>lp_config</code> chỉ đọc sau khi đăng nhập — đóng hoàn toàn lộ PII vô danh, IDOR &amp; brute-force).</div>
         <div style="font-weight:800;font-size:14.5px;color:#2563eb;margin-bottom:8px;">Cấu hình Chung &amp; Quyền riêng tư:</div>
         <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:10px;cursor:pointer;">
           <input type="checkbox" id="admDonateEnabled" ${config.donateEnabled ? "checked" : ""} style="width:16px;height:16px;">
@@ -2989,13 +3066,13 @@
         <div style="margin-bottom:8px;">
           <div class="s4-pass-wrap">
             <input class="s4-input" id="admCurPass" type="password" placeholder="Nhập mật khẩu Admin hiện tại (chỉ cần nếu muốn đổi MK)" autocomplete="current-password">
-            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15, "👁️")}</button>
+            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
           </div>
         </div>
         <div style="margin-bottom:12px;">
           <div class="s4-pass-wrap">
             <input class="s4-input" id="admNewPass" type="password" placeholder="Nhập mật khẩu Admin mới (tối thiểu 6 ký tự, để trống nếu không đổi)" autocomplete="new-password">
-            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15, "👁️")}</button>
+            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
           </div>
         </div>
 
@@ -3006,7 +3083,7 @@
       const admBanner = (tab === "users" && !adminDeniedUid && users) ? `
         <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(22,163,74,0.09);border:1px solid rgba(22,163,74,0.25);padding:7px 10px;border-radius:10px;margin-bottom:10px;font-size:12px;">
           <span style="color:#15803d;font-weight:700;display:inline-flex;align-items:center;gap:5px;">
-            ${uiIcon("check", 14, "✅")} Firebase Auth Admin: ${esc((session && (session.email || session.username)) || "Đã xác thực")}
+            ${uiIcon("check", 14)} Firebase Auth Admin: ${esc((session && (session.email || session.username)) || "Đã xác thực")}
           </span>
           <button type="button" class="s4-mini" style="background:#2563eb;" data-act="retry-load">Làm mới</button>
         </div>` : "";
@@ -3016,13 +3093,13 @@
             <img src="${getLogoPath()}" alt="Logo" style="width:30px;height:30px;border-radius:8px;">
             <h3 style="margin:0;font-size:17.5px;">Quản Trị Hệ Thống</h3>
           </div>
-          <button class="s4-top-btn" style="color:inherit;padding:6px 8px;" data-act="close">${uiIcon("close", 15, "✕")}</button>
+          <button class="s4-top-btn" style="color:inherit;padding:6px 8px;" data-act="close">${uiIcon("close", 15)}</button>
         </div>
         <div class="s4-tabs">
-          <button class="s4-tab ${tab === "users" ? "active" : ""}" data-act="tab" data-v="users">${uiIcon("user", 14, "👥")} Quản lý học viên</button>
-          <button class="s4-tab ${tab === "settings" ? "active" : ""}" data-act="tab" data-v="settings">${uiIcon("settings", 14, "⚙️")} Cài đặt hệ thống</button>
+          <button class="s4-tab ${tab === "users" ? "active" : ""}" data-act="tab" data-v="users">${uiIcon("user", 14)} Quản lý học viên</button>
+          <button class="s4-tab ${tab === "settings" ? "active" : ""}" data-act="tab" data-v="settings">${uiIcon("settings", 14)} Cài đặt hệ thống</button>
         </div>
-        ${msg ? `<div class="s4-err" style="display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap;"><span style="display:inline-flex;align-items:center;gap:6px;">${uiIcon("alert", 15, "⚠️")} <span>${esc(msg)}</span></span><button type="button" class="s4-mini" style="background:#dc2626;" data-act="retry-load">Thử lại</button></div>` : ""}
+        ${msg ? `<div class="s4-err" style="display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap;"><span style="display:inline-flex;align-items:center;gap:6px;">${uiIcon("alert", 15)} <span>${esc(msg)}</span></span><button type="button" class="s4-mini" style="background:#dc2626;" data-act="retry-load">Thử lại</button></div>` : ""}
         ${loading ? `<div style="padding:20px;text-align:center;color:#64748b;">Đang tải dữ liệu từ máy chủ...</div>`
           : tab === "users" ? (adminDeniedUid ? adminDeniedHtml() : (users ? admBanner + usersHtml() : "")) : settingsHtml()}
       `;
@@ -3067,7 +3144,7 @@
       if (act === "copy-uid" && v) {
         try {
           await navigator.clipboard.writeText(v);
-          el.textContent = "✓ Đã sao chép";
+          el.textContent = "Đã sao chép";
           setTimeout(() => { el.textContent = "Sao chép UID"; }, 1500);
         } catch (e) {}
         return;
@@ -3173,9 +3250,9 @@
       <div style="display:flex;justify-content:space-between;align-items:center;">
         <div style="display:flex;align-items:center;gap:10px;">
           <img src="${getLogoPath()}" alt="Logo" style="width:32px;height:32px;border-radius:9px;">
-          <h3 style="margin:0;font-size:17px;display:flex;align-items:center;gap:6px;">${uiIcon("smartphone", 17, "📲")} Cài App vào Màn hình chính</h3>
+          <h3 style="margin:0;font-size:17px;display:flex;align-items:center;gap:6px;">${uiIcon("smartphone", 17)} Cài App vào Màn hình chính</h3>
         </div>
-        <button class="s4-top-btn" style="color:inherit;padding:6px 8px;" id="s4Close">${uiIcon("close", 15, "✕")}</button>
+        <button class="s4-top-btn" style="color:inherit;padding:6px 8px;" id="s4Close">${uiIcon("close", 15)}</button>
       </div>
       <div style="margin-top:12px;font-size:13.5px;line-height:1.55;display:flex;flex-direction:column;gap:10px;">
         <div style="background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.18);padding:11px 13px;border-radius:12px;">
@@ -3187,7 +3264,7 @@
           <b>Android (Chrome):</b><br>
           1. Mở trang bằng <b>Chrome</b> → bấm menu <b>⋮</b>.<br>
           2. Chọn <b>"Thêm vào màn hình chính"</b> / <b>"Cài đặt ứng dụng"</b>.
-          ${deferredPrompt ? `<button class="s4-btn" style="background:#16a34a;margin-top:10px;" id="btnNativeInstall">${uiIcon("zap", 15, "⚡")} Cài đặt App ngay (1 chạm)</button>` : ""}
+          ${deferredPrompt ? `<button class="s4-btn" style="background:#16a34a;margin-top:10px;" id="btnNativeInstall">${uiIcon("zap", 15)} Cài đặt App ngay (1 chạm)</button>` : ""}
         </div>
       </div>`;
     box.querySelector("#s4Close").onclick = closeModals;
@@ -3356,7 +3433,7 @@
       <div class="s4-disc-dialog" role="dialog" aria-modal="true" style="max-width:500px;width:100%;max-height:90vh;overflow-y:auto;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,0.45);animation:s4ModalIn 0.24s cubic-bezier(0.16,1,0.3,1);font-family:inherit;box-sizing:border-box;">
         <div style="padding:18px 20px 12px;background:linear-gradient(135deg, rgba(16,185,129,0.14), rgba(245,158,11,0.1));border-bottom:1px solid var(--border, rgba(148,163,184,0.22));display:flex;align-items:center;gap:12px;">
           <div style="width:40px;height:40px;border-radius:12px;background:var(--primary, #10b981);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(16,185,129,0.35);">
-            ${uiIcon("leaf", 20, "🌿")}
+            ${uiIcon("leaf", 20)}
           </div>
           <div style="flex:1;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -3379,7 +3456,7 @@
         
         <div class="s4-disc-foot" style="padding:12px 20px 16px;display:flex;align-items:center;justify-content:flex-end;gap:12px;">
           <button type="button" id="lpDisclaimerBtn" style="display:inline-flex;align-items:center;gap:6px;padding:10px 18px;border-radius:12px;background:linear-gradient(135deg, #10b981, #059669);color:#ffffff;border:none;font-size:13.5px;font-weight:700;cursor:pointer;box-shadow:0 4px 14px rgba(16,185,129,0.35);transition:all 0.15s ease;">
-            ${uiIcon("check", 15, "🚀")} Tôi đã hiểu &amp; Bắt đầu học
+            ${uiIcon("check", 15)} Tôi đã hiểu &amp; Bắt đầu học
           </button>
         </div>
       </div>
