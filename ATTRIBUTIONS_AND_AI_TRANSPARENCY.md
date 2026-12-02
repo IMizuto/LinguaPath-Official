@@ -62,8 +62,8 @@ Tài liệu này công khai đầy đủ vai trò của Trí tuệ nhân tạo (
    - Tệp sách cá nhân (`.epub`, `.pdf`, `.txt`, `.srt`, `.mp3`) lưu hoàn toàn trong `IndexedDB` (`lp_library_idb_v1`) ngay trên thiết bị người học — **không tải tệp hay tài liệu nội bộ lên máy chủ ngoài**.
 2. **Xác thực & Phân quyền Đám mây Chuẩn Công nghiệp:**
    - Sử dụng **Firebase Authentication REST API** chính thức (không lưu mật khẩu hay mã băm trong `localStorage` hoặc Realtime Database).
-   - Quy tắc bảo mật [firebase-database.rules.json](file:///d:/LinguaPath_Official/firebase-database.rules.json) đã triển khai thực tế: khóa mặc định nút gốc (`.read: false, .write: false`, trả `401 Unauthorized` với truy cập ẩn danh) và cô lập dữ liệu từng người học theo `auth.uid === $uid`.
+   - Quy tắc bảo mật [firebase-database.rules.json](firebase-database.rules.json) đã triển khai thực tế: khóa mặc định nút gốc (`.read: false, .write: false`, trả `401 Unauthorized` với truy cập ẩn danh) và cô lập dữ liệu từng người học theo `auth.uid === $uid`.
 3. **Cloudflare Worker Proxy An toàn (`cloudflare-worker/ai-proxy-worker.js`):**
-   - Kiểm soát CORS allowlist chặt (từ chối `Origin: null`), truyền API Key qua header `x-goog-api-key` (không gắn trên URL), giới hạn byte stream trước khi giải mã JSON, và dùng vé ngắn hạn ký HMAC (60s, dùng 1 lần) cho WebSocket STT thay vì gửi khóa dài hạn qua query string.
+   - Kiểm soát CORS allowlist chặt (từ chối `Origin: null` trả `403`), truyền API Key qua header `x-goog-api-key` (không gắn trên URL), ngắt luồng stream tại mốc `24 KB` trước khi giải mã JSON (`413`) cho mọi yêu cầu LLM, và dùng vé ngắn hạn ký HMAC-SHA256 (60s, giữ chỗ nguyên tử trước `await` kèm bảo vệ KV/edge cache) cho WebSocket STT thay vì gửi khóa dài hạn qua query string.
 4. **Hiệu năng Offline-First & Phần cứng Phổ thông (8 GB RAM):**
    - Kiến trúc thuần HTML5 + CSS3 + Vanilla JS + WebAssembly (`0` bundler nặng), Service Worker (`sw.js` `v174`) đệm đầy đủ học liệu cốt lõi, `55/55` âm IPA và toàn bộ gói bài giảng ngoại tuyến.
