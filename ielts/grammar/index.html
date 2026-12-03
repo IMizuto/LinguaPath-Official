@@ -1107,6 +1107,105 @@ function selectItem(id, resetScroll = true) {
       return (str || "").trim().replace(/\s+/g, " ").replace(/[.?!]+$/, "").toLowerCase();
     }
 
+    function expandGrammarSegment(str, outSet, depth) {
+      if (outSet.size >= 64 || depth > 8) return;
+      const clean = String(str || "").replace(/\s+/g, " ").trim();
+      if (!clean) {
+        outSet.add("");
+        return;
+      }
+      const braceM = clean.match(/\{\s*\/([^}]+)\/\s*\}/);
+      if (braceM) {
+        const idx = braceM.index;
+        const before = clean.slice(0, idx);
+        const after = clean.slice(idx + braceM[0].length);
+        const alts = braceM[1].split("/").map(x => x.trim()).filter(x => x !== "");
+        for (const a of alts) {
+          const left = a.startsWith("'") ? before.replace(/\s+$/, "") : before;
+          expandGrammarSegment(left + a + " " + after.trimStart(), outSet, depth + 1);
+        }
+        return;
+      }
+      const pairM = clean.match(/(?:^|\s)\/([^/]+(?:\/[^/]+)+)\/(?=\s|$)/);
+      if (pairM) {
+        const leadingSpace = pairM[0].startsWith(" ") ? " " : "";
+        const idx = pairM.index;
+        const before = clean.slice(0, idx) + leadingSpace;
+        const after = clean.slice(idx + pairM[0].length);
+        const alts = pairM[1].split("/").map(x => x.trim()).filter(x => x !== "");
+        for (const a of alts) {
+          const left = a.startsWith("'") ? before.replace(/\s+$/, "") : before;
+          expandGrammarSegment(left + a + after, outSet, depth + 1);
+        }
+        return;
+      }
+      const parM = clean.match(/\(([^()]+)\)/);
+      if (parM) {
+        const idx = parM.index;
+        const before = clean.slice(0, idx);
+        const after = clean.slice(idx + parM[0].length);
+        expandGrammarSegment(before + parM[1] + after, outSet, depth + 1);
+        expandGrammarSegment(before + after, outSet, depth + 1);
+        return;
+      }
+      if (clean.startsWith("/") && clean.indexOf("/", 1) === -1) {
+        expandGrammarSegment(clean.slice(1).trim(), outSet, depth + 1);
+        return;
+      }
+      if (clean.includes("/")) {
+        clean.split(/\s*\/\s*/).forEach(part => {
+          const p = part.trim();
+          if (p) outSet.add(p);
+        });
+        const inlineM = clean.match(/^(.*?)\b([^\s/]+\/[^\s/]+)(.*)$/) || clean.match(/^(.*?\S)(\/'[^\s/]+)(.*)$/);
+        if (inlineM) {
+          const prefix = inlineM[1];
+          const suffix = inlineM[3];
+          inlineM[2].split("/").map(x => x.trim()).filter(Boolean).forEach(mp => {
+            const left = mp.startsWith("'") ? prefix.replace(/\s+$/, "") : prefix;
+            outSet.add((left + mp + suffix).replace(/\s+/g, " ").trim());
+          });
+        }
+        return;
+      }
+      outSet.add(clean);
+    }
+
+    function parseGrammarAnswerSpec(rawAns) {
+      const rawTrim = String(rawAns || "").trim();
+      if (rawTrim === "") {
+        return {
+          isEmptyTarget: true,
+          allowEmpty: true,
+          validSet: new Set(["", "-", "--", "ø", "∅", "x"]),
+          displayFirst: "",
+          hasMultiple: false
+        };
+      }
+      const rawVariants = new Set();
+      rawTrim.split(/\s*\|\s*/).filter(Boolean).forEach(chunk => {
+        expandGrammarSegment(chunk, rawVariants, 0);
+      });
+      const validSet = new Set();
+      let displayFirst = "";
+      for (const v of rawVariants) {
+        const n = normalizeAns(v);
+        if (n) validSet.add(n);
+        if (!displayFirst && v && v !== "-") displayFirst = v;
+      }
+      if (!displayFirst) {
+        displayFirst = Array.from(rawVariants)[0] || rawTrim;
+      }
+      const allowEmpty = validSet.has("-");
+      return {
+        isEmptyTarget: false,
+        allowEmpty,
+        validSet,
+        displayFirst,
+        hasMultiple: validSet.size > 1
+      };
+    }
+
     function checkSingleField(el, notifyToast) {
       const next = el.nextElementSibling;
       if (next && next.classList.contains("ans-hint")) next.remove();
@@ -1114,20 +1213,23 @@ function selectItem(id, resetScroll = true) {
       const userVal = (el.value || "").trim();
       el.classList.remove("ans-correct", "ans-wrong");
 
-      const validAnswers = rawAns.split(/\s*[/|]\s*/).map(normalizeAns);
+      const spec = parseGrammarAnswerSpec(rawAns);
       const normUser = normalizeAns(userVal);
-      const isRight = normUser !== "" && (normUser === normalizeAns(rawAns) || validAnswers.includes(normUser));
+      const isRight = spec.isEmptyTarget
+        ? spec.validSet.has(normUser)
+        : (normUser === "" ? spec.allowEmpty : (normUser === normalizeAns(rawAns) || spec.validSet.has(normUser)));
 
       if (isRight) {
         el.classList.add("ans-correct");
         if (notifyToast) showGrammarToast(true, "Chính xác", 1000);
       } else {
         el.classList.add("ans-wrong");
+        const displayHint = spec.isEmptyTarget ? "(để trống)" : rawAns.replace(/^\/+/, "");
         const hint = document.createElement("span");
         hint.className = "ans-hint";
-        hint.textContent = "Đáp án: " + rawAns;
+        hint.textContent = "Đáp án: " + displayHint;
         el.insertAdjacentElement("afterend", hint);
-        if (notifyToast) showGrammarToast(false, "Đáp án: " + rawAns, 1600);
+        if (notifyToast) showGrammarToast(false, "Đáp án: " + displayHint, 1600);
       }
       return isRight;
     }
@@ -1176,12 +1278,33 @@ function selectItem(id, resetScroll = true) {
       const fields = body.querySelectorAll("[data-answer]");
       fields.forEach(el => {
         const rawAns = el.getAttribute("data-answer") || "";
+        const rawTrim = rawAns.trim();
         if (el.tagName === "SELECT") {
-          const opts = Array.from(el.options);
-          const matchOpt = opts.find(o => o.value.trim().toLowerCase() === rawAns.trim().toLowerCase() || o.textContent.trim().toLowerCase() === rawAns.trim().toLowerCase());
+          const opts = Array.from(el.options).filter(o => !o.disabled);
+          const candidates = [normalizeAns(rawTrim)].concat(rawTrim.split(/\s*[/|]\s*/).map(normalizeAns)).filter(Boolean);
+          let matchOpt = null;
+          for (const cand of candidates) {
+            matchOpt = opts.find(o => normalizeAns(o.value) === cand || normalizeAns(o.textContent) === cand);
+            if (matchOpt) break;
+          }
           if (matchOpt) el.value = matchOpt.value;
+          if (rawTrim.split(/\s*[/|]\s*/).filter(Boolean).length > 1) {
+            const hint = document.createElement("span");
+            hint.className = "ans-hint";
+            hint.textContent = "Chấp nhận: " + rawTrim;
+            el.insertAdjacentElement("afterend", hint);
+          }
         } else {
-          el.value = rawAns.trim();
+          const spec = parseGrammarAnswerSpec(rawAns);
+          if (spec.isEmptyTarget) {
+            el.value = "";
+            const hint = document.createElement("span");
+            hint.className = "ans-hint";
+            hint.textContent = "(để trống)";
+            el.insertAdjacentElement("afterend", hint);
+          } else {
+            el.value = spec.displayFirst || rawTrim;
+          }
         }
         el.classList.remove("ans-wrong");
         el.classList.add("ans-correct");
