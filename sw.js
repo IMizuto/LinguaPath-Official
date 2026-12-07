@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "lp-off-";
-const CACHE_NAME = "lp-off-shell-v175";
+const CACHE_NAME = "lp-off-shell-v176";
 const OFFLINE_CACHE = "lp-off-offline-v1";
 const WHISPER_CACHE = "lp-off-whisper-v1";
 const OWNED_LEGACY_CACHES = new Set(["linguapath-cache-v174"]);
@@ -25,6 +25,7 @@ const CORE_ASSETS = [
   "./assets/s4-word-dict.js",
   "./assets/lp-vocab-collector.js",
   "./assets/s4-offline.js",
+  "./settings/index.html",
   "./library/index.html",
   "./library/library.css",
   "./library/library.js",
@@ -33,6 +34,7 @@ const CORE_ASSETS = [
 ];
 
 const OFFLINE_PACKS = {
+  ai_dict: ["./assets/packs/ai-dictionary/ai-dict-gloss.json"],
   foundation: [
     "./ielts/foundation/index.html", "./ielts/foundation/foundation_data.js",
     "./ielts/listening/index.html", "./ielts/listening/data/listening_manifest.js",

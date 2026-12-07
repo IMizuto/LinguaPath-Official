@@ -28,6 +28,7 @@ Tài liệu này công khai đầy đủ vai trò của Trí tuệ nhân tạo (
 2. **Dữ liệu Từ điển Anh – Trung Hai Chiều (`assets/s4-dict-*`):**
    - Kho mục từ và phiên âm Pinyin tiếng Trung kế thừa cấu trúc từ điển mở **CC-CEDICT** — Giấy phép **CC BY-SA 4.0**.
    - Danh mục từ học thuật tiếng Anh dựa trên **Academic Word List (AWL — Averil Coxhead)** kết hợp giải nghĩa tiếng Việt, gốc từ Latin/Hy Lạp (`s4-word-roots-data.js`) và phân tách 214 bộ thủ Khang Hy (`radicals_214_data.js`).
+   - **Từ điển thuật ngữ AI / Tech (`assets/packs/ai-dictionary/`):** Chỉ mục `255` thuật ngữ song ngữ Anh – Việt từ kho mở [dat-santa/ai-dictionary](https://github.com/dat-santa/ai-dictionary) của **Dat Santa** (`https://datsanta.com`) — Giấy phép **Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)**.
 3. **445 Bài giảng Tự học Chuyên sâu, 55 Âm IPA & Đề luyện tập Tự biên soạn:**
    - **IELTS:** `99` bài giảng tự học OER (Grammar `67` + `89` bài nền tảng = `156` mục, Listening `44` bài + `2` đề CBT, Reading `24` bài + `2` đề CBT, Writing `39` bài + `24` đề luyện tập biểu đồ SVG tự dựng, Speaking `96` bài), `2.206` từ SRS và `55` tệp âm thanh IPA chuẩn Anh-Anh (`assets/audio/ipa/*.mp3`).
    - **TOEIC 0–990:** `84` bài giảng tự học 7 mục (Grammar `56`, Listening `10`, Reading `8`, Speaking–Writing `10`), `3.470` từ SRS và `20` đề mô phỏng (12 tranh SVG tự dựng).
@@ -66,4 +67,4 @@ Tài liệu này công khai đầy đủ vai trò của Trí tuệ nhân tạo (
 3. **Cloudflare Worker Proxy An toàn (`cloudflare-worker/ai-proxy-worker.js`):**
    - Kiểm soát CORS allowlist chặt (từ chối `Origin: null` trả `403`), truyền API Key qua header `x-goog-api-key` (không gắn trên URL), ngắt luồng stream tại mốc `24 KB` trước khi giải mã JSON (`413`) cho mọi yêu cầu LLM, và dùng vé ngắn hạn ký HMAC-SHA256 (60s, giữ chỗ nguyên tử trước `await` kèm bảo vệ KV/edge cache) cho WebSocket STT thay vì gửi khóa dài hạn qua query string.
 4. **Hiệu năng Offline-First & Phần cứng Phổ thông (8 GB RAM):**
-   - Kiến trúc thuần HTML5 + CSS3 + Vanilla JS + WebAssembly (`0` bundler nặng), Service Worker (`sw.js` `v174`) đệm đầy đủ học liệu cốt lõi, `55/55` âm IPA và toàn bộ gói bài giảng ngoại tuyến.
+   - Kiến trúc thuần HTML5 + CSS3 + Vanilla JS + WebAssembly (`0` bundler nặng), Service Worker (`sw.js` `v176`) đệm đầy đủ học liệu cốt lõi, `55/55` âm IPA và toàn bộ gói bài giảng ngoại tuyến.

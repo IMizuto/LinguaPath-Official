@@ -36,6 +36,7 @@
     home: '<path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-5.999a2 2 0 0 1 2.582 0l7 5.999A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
     close: '<path d="M18 6 6 18"/><path d="m6 6 12 12"/>',
+    copy: '<rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 4a1 1 0 0 0-1-1H5a2 2 0 0 0-2 2v10a1 1 0 0 0 1 1"/>',
     menu: '<line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/>',
     user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
     shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
@@ -126,6 +127,171 @@
     return "";
   }
 
+  const NAV_TRAIL_KEY = "lp_nav_trail_v1";
+
+  function getUiSiteRootSafe() {
+    if (typeof getUiSiteRoot === "function") return getUiSiteRoot();
+    return "./";
+  }
+
+  function normalizeRouteKey(urlStr) {
+    try {
+      const u = new URL(urlStr || location.href, location.href);
+      let p = (u.pathname || "/").replace(/\/+/g, "/").replace(/\/index\.html?$/i, "/");
+      if (!p.startsWith("/")) p = "/" + p;
+      const h = (u.hash || "").toLowerCase() === "#ielts" ? "#ielts" : "";
+      return p + h;
+    } catch (e) {
+      return "";
+    }
+  }
+
+  function readNavTrail() {
+    try {
+      const raw = sessionStorage.getItem(NAV_TRAIL_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr.filter((x) => typeof x === "string" && x) : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function writeNavTrail(trail) {
+    try {
+      sessionStorage.setItem(NAV_TRAIL_KEY, JSON.stringify((trail || []).slice(-25)));
+    } catch (e) {}
+  }
+
+  function resetNavTrail(urlStr) {
+    const key = normalizeRouteKey(urlStr || location.href);
+    writeNavTrail(key ? [key] : []);
+  }
+
+  function syncNavTrail() {
+    const cur = normalizeRouteKey(location.href);
+    if (!cur) return [];
+    let trail = readNavTrail();
+    const existingIdx = trail.lastIndexOf(cur);
+    if (existingIdx !== -1) {
+      trail = trail.slice(0, existingIdx + 1);
+    } else {
+      trail.push(cur);
+    }
+    writeNavTrail(trail);
+    return trail;
+  }
+
+  function resolveParentUrl(opts) {
+    const o = opts || {};
+    let siteRootUrl;
+    try {
+      siteRootUrl = new URL(getUiSiteRootSafe(), location.href);
+    } catch (e) {
+      siteRootUrl = new URL("./", location.href);
+    }
+    const sitePath = (siteRootUrl.pathname || "/").replace(/\/+/g, "/");
+    const curPath = (location.pathname || "/").replace(/\/+/g, "/");
+    let rel = curPath;
+    if (curPath.toLowerCase().startsWith(sitePath.toLowerCase())) {
+      rel = curPath.slice(sitePath.length);
+    }
+    rel = rel.replace(/^\/+/, "").replace(/index\.html?$/i, "");
+    const hash = (location.hash || "").toLowerCase();
+    let fromParam = "";
+    try {
+      fromParam = String(new URLSearchParams(location.search).get("from") || "").toLowerCase();
+    } catch (e) {
+      fromParam = "";
+    }
+    const cameFromRoadmap = fromParam === "roadmap";
+
+    if (!rel) {
+      if (hash === "#ielts") {
+        return new URL("index.html", siteRootUrl).href;
+      }
+      return null;
+    }
+
+    if (rel === "tedtalks/") {
+      if (cameFromRoadmap) return o.roadmapUrl || new URL("ielts/roadmap/index.html", siteRootUrl).href;
+      return o.defaultUrl || new URL("index.html", siteRootUrl).href;
+    }
+
+    if (rel === "hsk/" || rel === "toeic/" || rel === "library/" || rel === "settings/") {
+      return o.defaultUrl || new URL("index.html", siteRootUrl).href;
+    }
+
+    const parts = rel.split("/").filter(Boolean);
+    const course = parts[0] ? parts[0].toLowerCase() : "";
+    const sub = parts[1] ? parts[1].toLowerCase() : "";
+
+    if (course === "ielts") {
+      if (sub === "roadmap") return new URL("index.html#ielts", siteRootUrl).href;
+      if (cameFromRoadmap) return o.roadmapUrl || new URL("ielts/roadmap/index.html", siteRootUrl).href;
+      return o.defaultUrl || new URL("index.html#ielts", siteRootUrl).href;
+    }
+
+    if (course === "hsk" || course === "toeic") {
+      if (sub === "roadmap") return new URL(course + "/index.html", siteRootUrl).href;
+      if (cameFromRoadmap) return o.roadmapUrl || new URL(course + "/roadmap/index.html", siteRootUrl).href;
+      return o.defaultUrl || new URL(course + "/index.html", siteRootUrl).href;
+    }
+
+    return o.defaultUrl || new URL("index.html", siteRootUrl).href;
+  }
+
+  function navigateUp(targetHref) {
+    const resolvedHref = targetHref
+      ? new URL(targetHref, location.href).href
+      : resolveParentUrl();
+    if (!resolvedHref) return false;
+
+    const targetKey = normalizeRouteKey(resolvedHref);
+    const curKey = normalizeRouteKey(location.href);
+
+    // Same-document #ielts -> Portal root
+    if (
+      typeof window.openPortal === "function" &&
+      curKey.endsWith("/#ielts") &&
+      targetKey === curKey.replace(/#ielts$/, "")
+    ) {
+      window.openPortal();
+      return true;
+    }
+
+    const trail = syncNavTrail();
+    const prevKey = trail.length >= 2 ? trail[trail.length - 2] : "";
+    if (prevKey && prevKey === targetKey && window.history.length > 1) {
+      writeNavTrail(trail.slice(0, -1));
+      window.history.back();
+      return true;
+    }
+
+    const parentIdx = trail.lastIndexOf(targetKey);
+    if (parentIdx !== -1) {
+      writeNavTrail(trail.slice(0, parentIdx + 1));
+    } else {
+      const nextTrail = trail.length > 1 ? trail.slice(0, -1) : [];
+      nextTrail.push(targetKey);
+      writeNavTrail(nextTrail);
+    }
+    window.location.replace(resolvedHref);
+    return true;
+  }
+
+  function bindUpNavigation(el) {
+    if (!el || el.id === "btnBackPortal") return;
+    if (el.dataset && el.dataset.lpUpBound === "1") return;
+    if (el.dataset) el.dataset.lpUpBound = "1";
+    el.addEventListener("click", function (e) {
+      if (e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) return;
+      const href = (el.tagName === "A" ? el.getAttribute("href") : el.getAttribute("data-lp-up-href")) || resolveParentUrl();
+      if (!href) return;
+      e.preventDefault();
+      navigateUp(href);
+    });
+  }
+
   function initSmartBackButton(opts) {
     const o = opts || {};
     const el = typeof o.element === "string"
@@ -149,10 +315,11 @@
 
     if (el.tagName === "A") {
       el.setAttribute("href", targetHref);
+      bindUpNavigation(el);
     } else if (cameFromRoadmap) {
       el.onclick = function (e) {
         if (e && e.preventDefault) e.preventDefault();
-        location.href = targetHref;
+        navigateUp(targetHref);
       };
     }
     if (targetTitle) el.setAttribute("title", targetTitle);
@@ -306,6 +473,7 @@
 
       const backdrop = document.createElement("div");
       backdrop.className = "s4-ui-backdrop";
+      backdrop.dataset.lpDialog = "";
 
       const tone = opts.tone || "primary";
       const iconHtml = opts.icon
@@ -348,6 +516,7 @@
         closed = true;
         document.removeEventListener("keydown", onKey, true);
         backdrop.classList.remove("open");
+        notifyBackState();
         if (document.body) document.body.style.overflow = prevOverflow;
         setTimeout(function () {
           if (backdrop.parentNode) backdrop.parentNode.removeChild(backdrop);
@@ -387,6 +556,7 @@
         }
       }
 
+      backdrop._lpBackCancel = cancelValue;
       if (okBtn) okBtn.addEventListener("click", confirmValue);
       if (cancelBtn) cancelBtn.addEventListener("click", cancelValue);
       backdrop.addEventListener("click", function (e) {
@@ -400,6 +570,7 @@
       host.appendChild(backdrop);
       requestAnimationFrame(function () {
         backdrop.classList.add("open");
+        notifyBackState();
         const preferCancel = opts.mode === "confirm" && (opts.tone === "danger" || opts.tone === "warn") && cancelBtn;
         if (inputEl) {
           try { inputEl.focus({ preventScroll: true }); inputEl.select(); } catch (e) {}
@@ -710,11 +881,42 @@
       .trim();
   }
 
+  const EN_ACCENT_KEY = "lp_en_accent";
+  const EN_RATE_KEY = "lp_en_rate";
+
   function normalizeEnglishLang(lang) {
-    const l = String(lang || "en-US").toLowerCase();
+    const l = String(lang || "en-GB").toLowerCase();
     if (l.startsWith("en-gb") || l === "uk" || l === "gb") return "en-GB";
     if (l.startsWith("en-au") || l === "au") return "en-AU";
     return "en-US";
+  }
+
+  function getPreferredEnglishAccent() {
+    try {
+      const saved = localStorage.getItem(EN_ACCENT_KEY);
+      if (saved === "en-GB" || saved === "en-US" || saved === "en-AU") return saved;
+    } catch (e) {}
+    return "en-GB";
+  }
+
+  function setPreferredEnglishAccent(accent) {
+    const norm = normalizeEnglishLang(accent);
+    try { localStorage.setItem(EN_ACCENT_KEY, norm); } catch (e) {}
+    return norm;
+  }
+
+  function getPreferredSpeechRate() {
+    try {
+      const raw = Number(localStorage.getItem(EN_RATE_KEY));
+      if (Number.isFinite(raw) && raw >= 0.7 && raw <= 1.35) return Math.round(raw * 20) / 20;
+    } catch (e) {}
+    return 1.0;
+  }
+
+  function setPreferredSpeechRate(rate) {
+    const clamped = Math.max(0.75, Math.min(1.25, Math.round((Number(rate) || 1.0) * 20) / 20));
+    try { localStorage.setItem(EN_RATE_KEY, String(clamped)); } catch (e) {}
+    return clamped;
   }
 
   function pickEnglishVoice(lang) {
@@ -860,10 +1062,10 @@
   async function speakEnglish(text, opts) {
     const o = opts || {};
     const clean = cleanEnglishForSpeech(text);
-    const lang = normalizeEnglishLang(o.lang || "en-US");
-    const rate = Math.max(0.6, Math.min(1.5, Number(o.rate) || 0.95));
+    const lang = normalizeEnglishLang(o.lang || getPreferredEnglishAccent());
+    const rate = Math.max(0.6, Math.min(1.5, Number(o.rate) || getPreferredSpeechRate()));
     const audioUrl = String(o.audioUrl || "").trim();
-    const isPrivateTts = audioUrl && audioUrl.includes("/ai_services/tts");
+    const isPrivateTts = audioUrl && (audioUrl.includes("/ai_services/tts") || audioUrl.includes("study4.com/login"));
 
     if (!clean && (!audioUrl || isPrivateTts)) return false;
 
@@ -983,6 +1185,300 @@
       document.removeEventListener('keydown', moveFocus, true);
       if (previous && previous.isConnected && typeof previous.focus === 'function') previous.focus({ preventScroll: true });
     };
+  }
+
+  function inferCourseFromPath() {
+    const match = location.pathname.match(/\/(hsk|toeic|ielts|library|tedtalks|settings)(?:\/|$)/i);
+    return match ? match[1].toLowerCase() : '';
+  }
+
+  function getUiSiteRoot() {
+    const s = document.querySelector('script[src*="s4-ui.js"]');
+    if (s && s.src) return new URL('../', s.src).href;
+    const path = location.pathname.match(/\/(?:hsk|toeic|ielts|library|tedtalks|settings)\/(.*)$/i);
+    return path ? '../'.repeat(path[1].split('/').length) : './';
+  }
+
+  let dictLoadPromise = null;
+  function ensureDictLoaded() {
+    if (window.S4Dict && typeof window.S4Dict.openContext === 'function') {
+      return Promise.resolve(window.S4Dict);
+    }
+    if (!dictLoadPromise) {
+      dictLoadPromise = new Promise(resolve => {
+        const script = document.createElement('script');
+        script.src = getUiSiteRoot() + 'assets/s4-word-dict.js?v=4';
+        script.onload = script.onerror = () => resolve(window.S4Dict || null);
+        document.head.appendChild(script);
+      });
+    }
+    return dictLoadPromise;
+  }
+
+  function detectSelectionLang(text) {
+    text = text.trim();
+    if (text.length < 2 || text.length > 600) return { ok: false };
+    if (/[\u4e00-\u9fff]/.test(text)) return { ok: true, lang: 'zh' };
+    if (/[A-Za-z]{2,}/.test(text)) {
+      const accents = text.match(/[ăâđêôơưàáạảãầấậẩẫằắặẳẵèéẹẻẽềếệểễìíịỉĩòóọỏõồốộổỗờớợởỡùúụủũừứựửữỳýỵỷỹ]/gi);
+      if ((accents || []).length / text.length <= 0.04) return { ok: true, lang: 'en' };
+    }
+    return { ok: false };
+  }
+
+  function selectionElement(sel) {
+    const node = sel.anchorNode;
+    return node && (node.nodeType === 1 ? node : node.parentElement);
+  }
+
+  function extractSelectionContext(sel, selectedText) {
+    const element = selectionElement(sel);
+    const block = element && element.closest('li, p, td, blockquote, .ex-item, .example-item, .sub-line, .passage-p, .voc-ex, .lp-r-para, div');
+    if (!block) return selectedText;
+    const text = block.textContent;
+    if (text.length > 2500) return selectedText;
+    const range = sel.getRangeAt(0);
+    if (!block.contains(range.startContainer) || !block.contains(range.endContainer)) return selectedText;
+    // Measure from the range start so repeated words and backward selections use the right sentence.
+    const prefix = document.createRange();
+    prefix.selectNodeContents(block);
+    prefix.setEnd(range.startContainer, range.startOffset);
+    const start = text.indexOf(selectedText, prefix.toString().length);
+    if (start < 0) return selectedText;
+    const boundary = /[.!?。！？\n]/;
+    let left = start;
+    let right = start + selectedText.length;
+    while (left > 0 && !boundary.test(text[left - 1])) left--;
+    if (!boundary.test(text[right - 1])) {
+      while (right < text.length && !boundary.test(text[right])) right++;
+      if (right < text.length) right++;
+    }
+    const sentence = text.slice(left, right).trim().replace(/^•\s*/, '').slice(0, 500);
+    return sentence.includes(selectedText) ? sentence : selectedText;
+  }
+
+  function isTouchSelectionEnv() {
+    return Boolean(window.AndroidBridge || window.AndroidUpdater)
+      || Boolean(window.matchMedia && window.matchMedia('(pointer: coarse)').matches)
+      || ((navigator.maxTouchPoints || 0) > 0 && window.innerWidth <= 1024);
+  }
+
+  function getVisualKeyboardInset() {
+    const viewport = window.visualViewport;
+    return viewport ? Math.max(0, Math.round(window.innerHeight - (viewport.height + viewport.offsetTop))) : 0;
+  }
+
+  function clearActiveSelection() {
+    try {
+      const s = window.getSelection && window.getSelection();
+      if (s && !s.isCollapsed) s.removeAllRanges();
+    } catch (error) {}
+  }
+
+  async function copyTextSafely(text) {
+    const toast = window.S4UI.toast;
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(text);
+        toast('success', 'Đã sao chép.');
+        return;
+      }
+    } catch (error) {}
+
+    const textarea = document.createElement('textarea');
+    textarea.value = text;
+    textarea.readOnly = true;
+    textarea.style.cssText = 'position: fixed; top: 0; left: 0; opacity: 0; font-size: 16px;';
+    getMountHost().appendChild(textarea);
+    let copied = false;
+    try {
+      textarea.select();
+      textarea.setSelectionRange(0, text.length);
+      copied = document.execCommand('copy');
+    } catch (error) {
+    } finally {
+      textarea.remove();
+    }
+    toast(copied ? 'success' : 'warn', copied ? 'Đã sao chép.' : 'Không sao chép được.');
+  }
+
+  let pill = null;
+
+  function getSelectionDockRect() {
+    return pill?.classList.contains('is-open') && pill.classList.contains('is-dock')
+      ? pill.getBoundingClientRect()
+      : null;
+  }
+
+  function initSelectionPill() {
+    const excluded = 'input, textarea, select, [contenteditable="true"], #lpDictBackdrop, #lpSelectPill, #s4GlobalSearchOverlay, #lpTacticsBackdrop';
+    let state, timer;
+    let lastPillPosition = '';
+
+    function emitPillChange(open) {
+      const dock = Boolean(open && pill.classList.contains('is-dock'));
+      let position = '';
+      if (open) {
+        const { left, top, width, height } = pill.getBoundingClientRect();
+        position = [dock, ...[left, top, width, height].map(Math.round)].join(',');
+      }
+      if (position === lastPillPosition) return;
+      lastPillPosition = position;
+      window.dispatchEvent(new CustomEvent('lp-select-pill-change', { detail: { open: !!open, dock } }));
+    }
+
+    function hide() {
+      clearTimeout(timer);
+      state = null;
+      if (pill?.classList.contains('is-open')) {
+        pill.classList.remove('is-open');
+        emitPillChange(false);
+      }
+    }
+
+    function activate(event) {
+      const button = event.target.closest('[data-pill-act]');
+      if (!button || !state) return;
+      const { text, ctx, lang, course } = state;
+      const action = button.dataset.pillAct;
+      if (action === 'copy') copyTextSafely(text);
+      clearActiveSelection();
+      hide();
+      if (action === 'copy') return;
+      if (action === 'speak') {
+        if (lang === 'en') window.S4UI.speakEnglish(text, { lang: 'en-US' });
+        else if (window.HskTTS && typeof window.HskTTS.speak === 'function') {
+          window.HskTTS.speak(text, { lang: 'zh-CN' });
+        } else if (window.speechSynthesis) {
+          const utterance = new SpeechSynthesisUtterance(text);
+          utterance.lang = 'zh-CN';
+          window.speechSynthesis.cancel();
+          window.speechSynthesis.speak(utterance);
+        }
+        return;
+      }
+      const method = action === 'word' ? 'open' : 'openContext';
+      ensureDictLoaded().then(dict => {
+        if (dict && typeof dict[method] === 'function') {
+          dict[method](text, { contextSentence: ctx, lang, course, source: 'selection' });
+        }
+      });
+    }
+
+    function createPill() {
+      const toolbar = document.createElement('div');
+      toolbar.id = 'lpSelectPill';
+      toolbar.className = 'lp-select-pill';
+      toolbar.setAttribute('role', 'toolbar');
+      toolbar.setAttribute('aria-label', 'Dịch & Tra cứu nhanh');
+      toolbar.innerHTML = `<button type="button" class="lp-select-pill-btn" data-pill-act="context">${icon('reading', 15)} Dịch ngữ cảnh</button>
+        <button type="button" class="lp-select-pill-btn" data-pill-act="word">${icon('search', 15)} Tra gốc từ</button>
+        <span class="lp-select-pill-sep" aria-hidden="true"></span>
+        <button type="button" class="lp-select-pill-btn" data-pill-act="speak">${icon('volume', 15)} Nghe</button>
+        <button type="button" class="lp-select-pill-btn" data-pill-act="copy" aria-label="Sao chép">${icon('copy', 14)} Chép</button>`;
+      toolbar.addEventListener('mousedown', e => e.preventDefault());
+      let tapStart;
+      toolbar.addEventListener('touchstart', e => {
+        tapStart = e.touches.length === 1 ? e.changedTouches[0] : null;
+        // Let the browser pan the dock when its buttons overflow.
+        if (toolbar.scrollWidth <= toolbar.clientWidth) e.preventDefault();
+      }, { passive: false });
+      toolbar.addEventListener('touchmove', e => {
+        const touch = e.changedTouches[0];
+        if (tapStart && Math.hypot(touch.clientX - tapStart.clientX, touch.clientY - tapStart.clientY) > 10) {
+          tapStart = null;
+        }
+      }, { passive: true });
+      toolbar.addEventListener('touchcancel', () => { tapStart = null; });
+      // Forward taps while preserving the selection and allowing horizontal scrolling.
+      toolbar.addEventListener('touchend', e => {
+        const touch = e.changedTouches[0];
+        const button = e.target.closest('button');
+        const isTap = tapStart && tapStart.identifier === touch.identifier && !e.touches.length;
+        tapStart = null;
+        if (isTap && button && button.contains(document.elementFromPoint(touch.clientX, touch.clientY))) {
+          e.preventDefault();
+          button.click();
+        }
+      }, { passive: false });
+      toolbar.addEventListener('click', activate);
+      return toolbar;
+    }
+
+    function refreshDockPosition() {
+      if (!state || !pill.classList.contains('is-dock')) return;
+      const bottomPx = 14 + getVisualKeyboardInset();
+      pill.style.bottom = 'calc(' + bottomPx + 'px + env(safe-area-inset-bottom, 0px))';
+      emitPillChange(true);
+    }
+
+    function update() {
+      const sel = window.getSelection();
+      if (!sel || sel.isCollapsed || !sel.rangeCount) return hide();
+      if (document.activeElement?.closest('#lpSelectPill')) return;
+      if (document.activeElement?.closest(excluded) || selectionElement(sel)?.closest(excluded)) return hide();
+      const text = sel.toString().trim();
+      const { ok, lang } = detectSelectionLang(text);
+      if (!ok) return hide();
+      const rect = sel.getRangeAt(0).getBoundingClientRect();
+      state = { text, ctx: extractSelectionContext(sel, text), lang, course: inferCourseFromPath() };
+      if (!pill) pill = createPill();
+      const host = getMountHost();
+      if (pill.parentNode !== host) host.appendChild(pill);
+      const shortWord = lang === 'zh' ? text.length <= 4 : text.length <= 36 && text.split(/\s+/).length <= 3;
+      const dock = isTouchSelectionEnv();
+      pill.querySelector('[data-pill-act="word"]').hidden = !shortWord;
+      pill.querySelector('[data-pill-act="copy"]').hidden = !dock;
+      pill.classList.toggle('is-dock', dock);
+      pill.classList.add('is-open');
+      if (dock) {
+        pill.style.left = '';
+        pill.style.top = '';
+        refreshDockPosition();
+        return;
+      }
+
+      pill.style.bottom = '';
+      const { width, height } = pill.getBoundingClientRect();
+      const center = rect.left + (rect.width - width) / 2;
+      const left = Math.max(8, Math.min(center, document.documentElement.clientWidth - width - 8));
+      const above = rect.top - height - 8;
+      const below = rect.bottom + 8;
+      const maxTop = window.innerHeight - height - 8;
+      let top = Math.max(8, Math.min(above >= 8 ? above : below, maxTop));
+      for (const popup of document.querySelectorAll('.s4-cbt-hl-popup, #cbtHlPopover')) {
+        if (!popup.offsetWidth || !popup.offsetHeight) continue;
+        const hlRect = popup.getBoundingClientRect();
+        if (left >= hlRect.right || left + width <= hlRect.left || top >= hlRect.bottom || top + height <= hlRect.top) continue;
+        if (below <= maxTop && (below >= hlRect.bottom || below + height <= hlRect.top)) {
+          top = below;
+        } else {
+          top = Math.max(8, hlRect.top - height - 6);
+          if (top + height > hlRect.top && hlRect.bottom + 6 <= maxTop) top = hlRect.bottom + 6;
+        }
+      }
+      pill.style.left = left + 'px';
+      pill.style.top = top + 'px';
+      emitPillChange(true);
+    }
+
+    function schedule(event) {
+      if (event.key === 'Escape' || pill?.contains(event.target)) return;
+      clearTimeout(timer);
+      timer = setTimeout(update, 180);
+    }
+
+    ['mouseup', 'touchend', 'keyup', 'selectionchange'].forEach(type => document.addEventListener(type, schedule));
+    window.addEventListener('scroll', event => {
+      if (isTouchSelectionEnv()) schedule(event);
+      else hide();
+    }, true);
+    window.visualViewport?.addEventListener('resize', refreshDockPosition);
+    window.visualViewport?.addEventListener('scroll', refreshDockPosition);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') hide(); });
+    document.addEventListener('click', e => {
+      if (state && !pill.contains(e.target) && window.getSelection()?.isCollapsed) hide();
+    });
   }
 
   const searchScriptHref = document.currentScript && new URL('s4-global-search.js', document.currentScript.src).href;
@@ -1159,7 +1655,73 @@
     if (dialogEl) tacticsReleaseFocus = keepDialogFocus(dialogEl, closeBtnEl);
   }
 
+  const backHandlers = new Map();
+  let backSequence = 0;
+  let backTimer;
+  const dialogSelector = '#s4UiModalHost .s4-ui-backdrop.open, .s4-ui-backdrop.open[data-lp-dialog]';
+
+  function registerBackHandler(id, opts) {
+    const entry = { ...opts, sequence: ++backSequence };
+    backHandlers.set(id, entry);
+    notifyBackState();
+    return () => {
+      if (backHandlers.get(id) === entry) unregisterBackHandler(id);
+    };
+  }
+
+  function unregisterBackHandler(id) {
+    backHandlers.delete(id);
+    notifyBackState();
+  }
+
+  function canHandleBack() {
+    return Boolean(document.querySelector(dialogSelector)) ||
+      Array.from(backHandlers.values()).some(handler => handler.isOpen() === true);
+  }
+
+  function handleBack() {
+    const dialogs = document.querySelectorAll(dialogSelector);
+    const dialog = dialogs[dialogs.length - 1];
+    if (dialog) {
+      if (dialog._lpBackCancel) dialog._lpBackCancel();
+      else (dialog.querySelector('[data-act="cancel"]') || dialog.querySelector('[data-act="ok"]'))?.click();
+      notifyBackState();
+      return true;
+    }
+    const ordered = Array.from(backHandlers.values()).sort((a, b) =>
+      b.priority - a.priority || b.sequence - a.sequence);
+    for (const handler of ordered) {
+      if (handler.isOpen() === true && handler.close() !== false) {
+        notifyBackState();
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function notifyBackState() {
+    if (!window.AndroidBridge?.setWebCanHandleBack || window.top !== window.self) return;
+    clearTimeout(backTimer);
+    backTimer = setTimeout(() => {
+      const canHandle = canHandleBack();
+      const isPortalRoot = resolveParentUrl() === null;
+      window.AndroidBridge.setWebCanHandleBack(canHandle, isPortalRoot && !canHandle);
+    }, 25);
+  }
+
+  const BackStack = { registerBackHandler, unregisterBackHandler, canHandleBack, handleBack, notifyBackState };
   window.S4UI = {
+    BackStack,
+    ...BackStack,
+    resolveParentUrl,
+    navigateUp,
+    resetNavTrail,
+    bindUpNavigation,
+    ensureDictLoaded: ensureDictLoaded,
+    isTouchSelectionEnv,
+    getSelectionDockRect,
+    getVisualKeyboardInset,
+    _testSelection: { detectSelectionLang, extractSelectionContext },
     keepDialogFocus: keepDialogFocus,
     openGlobalSearch: openGlobalSearch,
     openTacticsModal: openTacticsModal,
@@ -1185,9 +1747,53 @@
     renderStepBadge: renderStepBadge,
     renderSpeakingRecorderHtml: renderSpeakingRecorderHtml,
     cleanEnglishForSpeech: cleanEnglishForSpeech,
+    getPreferredEnglishAccent: getPreferredEnglishAccent,
+    setPreferredEnglishAccent: setPreferredEnglishAccent,
+    getPreferredSpeechRate: getPreferredSpeechRate,
+    setPreferredSpeechRate: setPreferredSpeechRate,
     pickEnglishVoice: pickEnglishVoice,
     speakEnglish: speakEnglish,
     stopEnglish: stopEnglish,
     getLastEnglishDebug: () => Object.assign({}, enLastDebug)
   };
+  window.__lpCanHandleBack = () => window.S4UI.canHandleBack();
+  window.__lpHandleBack = () => window.S4UI.handleBack();
+
+  function initBackSync() {
+    syncNavTrail();
+    document.querySelectorAll('#lpBackBtn, .lp-back-pill, .rm-back-pill, #btnBackHome, a.back-btn').forEach(bindUpNavigation);
+    ["hashchange", "popstate", "pageshow"].forEach(event => window.addEventListener(event, syncNavTrail));
+
+    // All lesson drawers use one of these two body classes and a clickable backdrop.
+    const drawerBackdrop = document.querySelector("#sidebarBackdrop, .drawer-backdrop");
+    if (drawerBackdrop) registerBackHandler("lp-lesson-drawer", {
+      priority: 60,
+      isOpen: () => document.body.classList.contains("sidebar-open") || document.body.classList.contains("drawer-open"),
+      close: () => drawerBackdrop.click()
+    });
+    registerBackHandler("lp-hierarchical-up", {
+      priority: 5,
+      isOpen: () => Boolean(window.AndroidBridge?.setWebCanHandleBack) && Boolean(resolveParentUrl()),
+      close: () => {
+        const parent = resolveParentUrl();
+        return parent ? navigateUp(parent) : false;
+      }
+    });
+    if (window.AndroidBridge?.setWebCanHandleBack) {
+      let mutationTimer;
+      new MutationObserver(() => {
+        clearTimeout(mutationTimer);
+        mutationTimer = setTimeout(notifyBackState, 60);
+      }).observe(document.body, { childList: true, attributes: true, attributeFilter: ["class"] });
+      ["hashchange", "popstate", "pageshow"].forEach(event => window.addEventListener(event, notifyBackState));
+      notifyBackState();
+    }
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initBackSync, { once: true });
+  else initBackSync();
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initSelectionPill, { once: true });
+  } else {
+    initSelectionPill();
+  }
 })();
