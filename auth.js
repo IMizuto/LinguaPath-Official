@@ -1853,8 +1853,18 @@
   }
 
   /* ---------- Cấu hình dùng chung (Khóa chỉ đọc sau khi đăng nhập — chống lộ PII) ---------- */
-  async function fetchConfig() {
+  const CONFIG_FETCH_TTL_MS = 15 * 60 * 1000;
+  const K_CFG_FETCH_TS = "lp_cfg_fetched_at_v1";
+
+  async function fetchConfig(force) {
     if (!isFirebaseConfigured() || !session || !session.uid) return false;
+    if (!force && localStorage.getItem(K.cfg)) {
+      try {
+        const lastTs = Number(sessionStorage.getItem(K_CFG_FETCH_TS) || 0);
+        if (lastTs > 0 && Date.now() - lastTs < CONFIG_FETCH_TTL_MS) return false;
+      } catch (e) {}
+    }
+    if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
     const remote = await db("lp_config", "GET");
     if (!remote || typeof remote !== "object") return false;
     const next = Object.assign({}, config, { authEnforced: false, donateEnabled: Boolean(remote.donateEnabled) });
@@ -1878,6 +1888,7 @@
     const changed = canon(next) !== canon(config);
     config = next;
     saveConfig();
+    try { sessionStorage.setItem(K_CFG_FETCH_TS, String(Date.now())); } catch (e) {}
     return changed;
   }
   async function pushConfig() {
@@ -1893,6 +1904,7 @@
       updatedBy: "admin",
       updatedAt: new Date().toISOString()
     });
+    try { sessionStorage.setItem(K_CFG_FETCH_TS, String(Date.now())); } catch (e) {}
   }
 
   /* ---------- Kiểm tra phiên đăng nhập với Cloud ---------- */

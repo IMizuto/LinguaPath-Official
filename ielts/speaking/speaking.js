@@ -2858,7 +2858,7 @@
         var vidHtml = '';
         if (lesson.youtubeId) {
           vidHtml += '<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:12px;background:#0f172a;margin-bottom:12px;">'
-            + '<iframe src="https://www.youtube-nocookie.com/embed/' + escHtml(lesson.youtubeId) + '?rel=0" title="' + escHtml(lesson.title) + '" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>'
+            + '<iframe src="https://www.youtube-nocookie.com/embed/' + escHtml(lesson.youtubeId) + '?rel=0" title="' + escHtml(lesson.title) + '" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" referrerpolicy="strict-origin-when-cross-origin" loading="lazy" allowfullscreen></iframe>'
             + '</div>'
             + '<div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px;">'
             + '  <a href="https://www.youtube.com/watch?v=' + escHtml(lesson.youtubeId) + '" target="_blank" rel="noopener" class="btn mini-btn">' + spIcon('play', 13) + '<span>Mở video trên YouTube</span></a>'
