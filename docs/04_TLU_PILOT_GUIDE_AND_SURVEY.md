@@ -14,6 +14,8 @@
 
 ## Phần 2. Hướng dẫn 3 Bước Gửi Sinh viên Nhóm Thực nghiệm (1 Trang gọn)
 
+> **Lưu ý tuân thủ Luật Bảo vệ Dữ liệu Cá nhân 91/2025/QH15 (Ẩn danh hóa triệt để):** Tuyệt đối **không** lập bảng/sổ tay ánh xạ mã ẩn danh (`TLU-P-xxxx`, `TLU-SV01`) với họ tên, MSSV, email hay số điện thoại thật; biểu mẫu Google Forms khảo sát câu Q1–Q6 phải tắt tùy chọn thu thập địa chỉ email và không hỏi họ tên.
+
 Chào bạn! Cảm ơn bạn đã tham gia trải nghiệm thử nghiệm ứng dụng tự học ngoại ngữ phi lợi nhuận **LinguaPath** cho cuộc thi **TLU AI Challenge 2027**. Mọi dữ liệu gửi lại đều **ẩn danh 100% (không thu email, không lưu nội dung riêng tư)**.
 
 ### Bước 1 — Trải nghiệm trong 7 ngày (~15 phút/ngày)

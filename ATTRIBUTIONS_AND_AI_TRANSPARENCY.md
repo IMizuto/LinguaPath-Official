@@ -61,10 +61,10 @@ Tài liệu này công khai đầy đủ vai trò của Trí tuệ nhân tạo (
 
 1. **Lưu trữ Tài liệu Cá nhân Cục bộ 100% (`Local-First`):**
    - Tệp sách cá nhân (`.epub`, `.pdf`, `.txt`, `.srt`, `.mp3`) lưu hoàn toàn trong `IndexedDB` (`lp_library_idb_v1`) ngay trên thiết bị người học — **không tải tệp hay tài liệu nội bộ lên máy chủ ngoài**.
-2. **Xác thực & Phân quyền Đám mây Chuẩn Công nghiệp:**
-   - Sử dụng **Firebase Authentication REST API** chính thức (không lưu mật khẩu hay mã băm trong `localStorage` hoặc Realtime Database).
-   - Quy tắc bảo mật [firebase-database.rules.json](firebase-database.rules.json) đã triển khai thực tế: khóa mặc định nút gốc (`.read: false, .write: false`, trả `401 Unauthorized` với truy cập ẩn danh) và cô lập dữ liệu từng người học theo `auth.uid === $uid`.
-3. **Cloudflare Worker Proxy An toàn (`cloudflare-worker/ai-proxy-worker.js`):**
-   - Kiểm soát CORS allowlist chặt (từ chối `Origin: null` trả `403`), truyền API Key qua header `x-goog-api-key` (không gắn trên URL), ngắt luồng stream tại mốc `24 KB` trước khi giải mã JSON (`413`) cho mọi yêu cầu LLM, và dùng vé ngắn hạn ký HMAC-SHA256 (60s, giữ chỗ nguyên tử trước `await` kèm bảo vệ KV/edge cache) cho WebSocket STT thay vì gửi khóa dài hạn qua query string.
+2. **Lưu trữ Hồ sơ & Tiến độ Cục bộ 100% (`Zero-PII / Local-First` theo Luật 91/2025/QH15):**
+   - Không yêu cầu đăng nhập, không thu thập email, tên thật, số điện thoại hay lịch sử học lên máy chủ bên ngoài; toàn bộ tiến độ học và hồ sơ hiển thị (`lp_local_profile_v1`) lưu 100% cục bộ trên trình duyệt (hỗ trợ xuất/nhập tệp sao lưu `.json`).
+   - Quy tắc [firebase-database.rules.json](firebase-database.rules.json) đã khóa cứng toàn bộ nút gốc (`.read: false, .write: false`) để chấm dứt hoàn toàn truy cập/lưu trữ dữ liệu người dùng từ client.
+3. **Cloudflare Worker Proxy An toàn & Không Lưu Dấu vết (`cloudflare-worker/ai-proxy-worker.js`):**
+   - Bật chế độ fail-closed `REQUIRE_JUDGE_PASSKEY = "true"` (chặn `403` trước khi đọc body nếu thiếu `X-LP-Judge-Passkey` hoặc vé WebSocket HMAC-SHA256 hợp lệ; cộng đồng dùng lớp định lượng `0ms`/Whisper cục bộ hoặc **BYOK** trực tiếp với khóa riêng), tắt toàn bộ `observability` (`logs`/`invocation_logs`/`traces = false`), băm địa chỉ IP khi đếm hạn mức `LP_QUOTA` KV (không lưu IP thô), kiểm soát CORS allowlist chặt (từ chối `Origin: null` trả `403`), truyền API Key qua header `x-goog-api-key` và ngắt luồng stream tại mốc `24 KB` trước `JSON.parse` (`413`).
 4. **Hiệu năng Offline-First & Phần cứng Phổ thông (8 GB RAM):**
-   - Kiến trúc thuần HTML5 + CSS3 + Vanilla JS + WebAssembly (`0` bundler nặng), Service Worker (`sw.js` `v176`) đệm đầy đủ học liệu cốt lõi, `55/55` âm IPA và toàn bộ gói bài giảng ngoại tuyến.
+   - Kiến trúc thuần HTML5 + CSS3 + Vanilla JS + WebAssembly (`0` bundler nặng), Service Worker (`sw.js` `lp-off-shell-v182`) đệm đầy đủ học liệu cốt lõi, `55/55` âm IPA và toàn bộ gói bài giảng ngoại tuyến.

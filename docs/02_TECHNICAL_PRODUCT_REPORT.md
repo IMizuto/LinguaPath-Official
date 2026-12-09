@@ -27,13 +27,13 @@ flowchart LR
     VER --> TEL["LPImpactTelemetry\nZero-PII CSV/JSON/PDF"]
   end
 
-  subgraph Cloud["Hạ tầng Đám mây An toàn (Tùy chọn)"]
-    CF["Cloudflare Worker Proxy\nCORS chặt · Stream Cap 24KB\nHMAC One-Time WS Ticket"]
-    FB["Firebase Auth + RTDB\nUID Isolation (auth.uid === $uid)"]
+  subgraph Cloud["Hạ tầng Bảo mật & AI Cá nhân (Zero-PII)"]
+    CF["Cloudflare Worker Proxy\nPasskey Fail-Closed · Observability Off\nStream Cap 24KB · HMAC One-Time WS Ticket"]
+    LOC["Local-First Storage + JSON Backup\nFirebase RTDB Locked (.read/.write: false)"]
   end
 
-  VER <-->|"Tầng 2 Proxy / Tầng 3 BYOK"| CF
-  SRS <-->|"Đồng bộ tiến độ đã đăng nhập"| FB
+  VER <-->|"Tầng 2 Passkey / Tầng 3 BYOK"| CF
+  SRS <-->|"Lưu cục bộ + Xuất/Nhập JSON"| LOC
 ```
 
 ### 1.3. Ba Đột phá Kỹ thuật Cốt lõi
@@ -102,7 +102,8 @@ Chi tiết đầy đủ tại [ATTRIBUTIONS_AND_AI_TRANSPARENCY.md](../ATTRIBUTI
 
 | Lớp bảo vệ | Cơ chế triển khai | Bằng chứng kiểm chứng |
 | :--- | :--- | :--- |
-| **Cô lập dữ liệu đám mây** | Firebase Authentication REST + RTDB Rules `auth.uid === $uid` | Truy cập ẩn danh `/lp_users.json` & `/.json` trả `401 Unauthorized` |
+| **Lưu trữ Zero-PII & Khóa Cloud** | Hồ sơ cục bộ `Local-First` + Xuất/Nhập JSON; Firebase RTDB khóa cứng `.read: false, .write: false` | Luật 91/2025/QH15: không thu thập email/tài khoản, truy cập ẩn danh RTDB trả `401 Unauthorized` |
+| **Khóa Proxy Fail-Closed & Tắt Log** | `REQUIRE_JUDGE_PASSKEY = "true"`, `observability: false`, băm IP trên `LP_QUOTA` KV | Request thiếu Passkey bị chặn `403` trước khi đọc body; không lưu log hay IP thô |
 | **Chặn giả mạo Origin** | Cloudflare Worker CORS allowlist chặt | Request `Origin: null` trả live `403 Forbidden` |
 | **Chống ngập bộ nhớ (DoS)** | Đọc stream giới hạn byte `24 KB` **trước** `JSON.parse()` cho LLM | Request `26 KB` live trả `413 Payload exceeds 24 KB safety limit` (unit test chứng minh ngắt ở chunk thứ 3, không gọi `JSON.parse`) |
 | **Bảo vệ kênh WebSocket STT** | Đổi Passkey qua `POST { action: 'ws_ticket' }` lấy vé **HMAC-SHA256** hạn `60s`, giữ chỗ nguyên tử `usedWsTickets` đồng bộ trước `await` + KV/edge cache | Không truyền passkey trên query string; endpoint live trả `403 Invalid judge passkey` khi thiếu khóa |

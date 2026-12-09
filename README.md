@@ -25,7 +25,7 @@
    - Xuất 1 chạm **CSV UTF-8 (27 cột)**, **JSON ẩn danh (Zero-PII)** và **In / Lưu PDF A4** sẵn sàng tổng hợp thực nghiệm 15–30 sinh viên TLU.
 4. **Xử lý Giọng nói & Tìm kiếm Mờ Tốc độ Cao (`WebAssembly + On-Device Whisper`) & Bảo mật Đã Kiểm Chứng Live:**
    - Lõi Rust tự biên dịch ra `assets/s4-core.wasm` (**7.5 KB / 7,537 bytes**) xử lý DSP/VAD/Fuzzy Search trong `< 2 ms`, kết hợp vòng lặp **A–B Loop**, phụ đề `.srt` và chấm **Shadowing**.
-   - Đồng bộ đám mây an toàn qua **Firebase Authentication** cô lập theo `auth.uid` ([firebase-database.rules.json](firebase-database.rules.json)), và **Cloudflare Worker Proxy** đã gia cố thực tế (từ chối `Origin: null` trả `403`, ngắt stream `24 KB` trước `JSON.parse` trả `413`, vé WebSocket HMAC-SHA256 dùng 1 lần, khóa Gemini qua header `x-goog-api-key`).
+   - Kiến trúc **Zero-PII Local-First (tuân thủ Luật 91/2025/QH15)**: lưu 100% cục bộ trên trình duyệt kèm xuất/nhập JSON ([firebase-database.rules.json](firebase-database.rules.json) khóa cứng `.read: false, .write: false`), kết hợp **Cloudflare Worker Proxy** khóa `X-LP-Judge-Passkey` fail-closed & tắt log (`observability: false`, từ chối `Origin: null` trả `403`, ngắt stream `24 KB` trước `JSON.parse`, vé WebSocket HMAC-SHA256 dùng 1 lần).
 
 ---
 
@@ -48,7 +48,7 @@ node rust-core/build-wasm.js
 
 ## Cấu trúc Thư mục Chính
 
-- `index.html`, `auth.js`, `sw.js`, `manifest.json`: Trang chủ, xác thực & đồng bộ Firebase Auth, bộ nhớ đệm ngoại tuyến PWA.
+- `index.html`, `auth.js`, `sw.js`, `manifest.json`: Trang chủ, hồ sơ cục bộ Zero-PII (Local-First) & sao lưu JSON, bộ nhớ đệm ngoại tuyến PWA.
 - `library/`: **Tủ Sách & Tài Liệu Toàn Màn Hình** (EPUB/PDF/TXT/SRT + Audiobook A–B Loop + Whisper Shadowing).
 - `assets/`: Khung giao diện Liquid Glass, Lớp kiểm chứng `lp-ai-verifier.js`, AI Coach `lp-ai-coach.js`, Telemetry `lp-impact-telemetry.js`, Từ điển 2 chiều `s4-word-dict.js`, Bộ thu hoạch SRS `lp-vocab-collector.js`, Lõi `s4-core.wasm` & Worker âm thanh/Whisper.
 - `cloudflare-worker/`: Template Proxy giới hạn tốc độ (`ai-proxy-worker.js`) hỗ trợ chế độ BGK chấm thử không lộ API key.

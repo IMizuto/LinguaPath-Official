@@ -1381,9 +1381,9 @@
             updateDashboardStats();
             if (window.S4UI) {
               if (cloudRes && cloudRes.ok === false) {
-                window.S4UI.toast("warn", "Đã khôi phục trên máy, nhưng chưa đẩy được lên Cloud: " + cloudRes.error);
+                window.S4UI.toast("warn", "Đã khôi phục trên máy, nhưng gặp lỗi: " + cloudRes.error);
               } else {
-                window.S4UI.toast("success", "Đã khôi phục tiến độ và đồng bộ lên Cloud.");
+                window.S4UI.toast("success", "Đã khôi phục tiến độ học trên thiết bị.");
               }
             }
           };
@@ -1404,7 +1404,7 @@
       r.readAsText(f);
     }
     const SENSITIVE_LOCAL_KEYS = [
-      "lp_speaking_gemini_key_v1", "lp_ai_api_key_v1", "lp_ai_base_url_v1", "s4_fb_admin_auth_v1"
+      "lp_speaking_gemini_key_v1", "lp_ai_api_key_v1", "lp_ai_base_url_v1", "lp_ai_judge_passkey_v1", "lp_local_profile_v1", "s4_fb_admin_auth_v1"
     ];
     function resetAll() {
       const doReset = async () => {
@@ -1569,7 +1569,7 @@
       window.LPAICoach.mountCoachWidget("lpHomeAiCoachHost", { libraryHref: "library/index.html" });
     }
   </script>
-  <script src="auth.js?v=42"></script>
+  <script src="auth.js?v=43"></script>
   <script src="assets/ghibli/ghibli-theme.js?v=30"></script>
 </body>
 </html>

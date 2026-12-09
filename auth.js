@@ -1,7 +1,7 @@
-/* LinguaPath - Hệ thống tài khoản (Firebase Authentication), Hồ sơ cá nhân & Quản trị viên
- * - Xác thực người dùng chuẩn Firebase Authentication REST API (chống brute-force, không lưu passwordHash).
- * - Hồ sơ cá nhân & tiến độ học đồng bộ riêng tư qua Firebase Realtime Database (nhánh lp_*, khóa chặt theo auth.uid).
- * - Hỗ trợ học Offline: dữ liệu lưu cục bộ và tự động đồng bộ lên Cloud khi có mạng.
+/* LinguaPath - Hồ sơ học tập Cục bộ (Local-First Zero-PII) & Điều hướng Ứng dụng
+ * - Tuân thủ Luật Bảo vệ dữ liệu cá nhân 91/2025/QH15: không thu thập email/tài khoản, không đồng bộ đám mây.
+ * - Toàn bộ tiến độ học, hồ sơ hiển thị và sách cá nhân lưu 100% cục bộ trên thiết bị (localStorage / IndexedDB)
+ *   và sao lưu/chuyển thiết bị qua tệp JSON.
  */
 (function () {
   "use strict";
@@ -25,30 +25,13 @@
     return fallback;
   };
 
-  /* ---------- Cấu hình Firebase Project LinguaPath (linguapath-362bb) ---------- */
-  const FIREBASE_CONFIG = {
-    databaseURL: "https://linguapath-362bb-default-rtdb.asia-southeast1.firebasedatabase.app",
-    webApiKey: "AIzaSyC5zJj98KZOO4b4hvVy0Ko5B4YbFLzSpqA"
-  };
-  const INTERNAL_EMAIL_DOMAIN = "users.linguapath.app";
-
-  function getFirebaseEndpoints() {
-    const isLocalHost = typeof location !== "undefined" && (location.hostname === "127.0.0.1" || location.hostname === "localhost");
-    const ov = (isLocalHost && typeof window !== "undefined" && window.__LP_FIREBASE_OVERRIDE__ && typeof window.__LP_FIREBASE_OVERRIDE__ === "object")
-      ? window.__LP_FIREBASE_OVERRIDE__
-      : null;
-    const dbUrl = String((ov && ov.databaseURL) || FIREBASE_CONFIG.databaseURL || "").trim().replace(/\/+$/, "");
-    const apiKey = String((ov && ov.webApiKey) || FIREBASE_CONFIG.webApiKey || "").trim();
-    const authBase = String((ov && ov.authBaseUrl) || "https://identitytoolkit.googleapis.com/v1").trim().replace(/\/+$/, "");
-    const tokenBase = String((ov && ov.tokenBaseUrl) || "https://securetoken.googleapis.com/v1").trim().replace(/\/+$/, "");
-    return { dbUrl, apiKey, authBase, tokenBase };
-  }
-  function isFirebaseConfigured() {
-    const ep = getFirebaseEndpoints();
-    return Boolean(ep.dbUrl && ep.apiKey);
-  }
-
-  const K = { cfg: "lp_auth_config_v3", session: "lp_auth_session_v3", cache: "lp_auth_cache_v3" };
+  const LOCAL_PROFILE_KEY = "lp_local_profile_v1";
+  const LEGACY_AUTH_KEYS = [
+    "lp_auth_session_v3", "lp_auth_cache_v3", "lp_auth_config_v3",
+    "s4_auth_users_v1", "s4_auth_session_v1", "s4_auth_session_v2",
+    "s4_auth_cache_v2", "s4_auth_config_v1", "s4_auth_config_v2",
+    "s4_fb_admin_auth_v1", "lp_cfg_fetched_at_v1"
+  ];
   const P_SRS = "s4_vocab_srs_v1", P_DAYS = "s4_vocab_days_v2", P_SET = "s4_vocab_settings_v2", P_VSES = "s4_vocab_active_session_v2";
   const VOCAB_SCOPE_KEYS = [P_SRS, P_DAYS, P_SET, P_VSES];
   const P_GDONE = "s4_grammar_done", P_GLAST = "s4_grammar_last";
@@ -175,13 +158,8 @@
   }
 
   const DEFAULT_CONFIG = {
-    authEnforced: false, // Mở khóa 100% tự do
-    donateEnabled: false, // Mặc định tắt hiển thị thông tin ngân hàng cá nhân (bảo vệ PII)
-    contactNote: "LinguaPath — Nền tảng tự học ngoại ngữ ứng dụng AI miễn phí 100% vì cộng đồng sinh viên.",
-    bankCode: "",
-    bankAccount: "",
-    bankOwner: "",
-    transferMemo: "UNG HO LINGUAPATH",
+    authEnforced: false,
+    contactNote: "LinguaPath — Nền tảng tự học ngoại ngữ (IELTS, HSK, TOEIC) phi lợi nhuận 100% vì cộng đồng, lưu dữ liệu hoàn toàn trên thiết bị của bạn.",
     freeVocabTopicsCount: 999,
     freeGrammarSectionsCount: 999
   };
@@ -199,22 +177,57 @@
     } catch (e) { return fb; }
   }
 
-  ["s4_auth_users_v1", "s4_auth_session_v1", "s4_auth_session_v2", "s4_auth_cache_v2", "s4_auth_config_v1", "s4_auth_config_v2", "s4_fb_admin_auth_v1"].forEach(k => rawRemove(k));
-  Object.keys(localStorage).forEach(k => { if (k.startsWith("s4_profile_")) rawRemove(k); });
+  let config = Object.assign({}, DEFAULT_CONFIG);
+  let legacyMigrated = false;
 
-  const hadCachedConfig = !!localStorage.getItem(K.cfg);
-  let config = Object.assign({}, DEFAULT_CONFIG, loadObj(K.cfg, {}));
-  if (!config.contactNote || config.contactNote.includes("kích hoạt") || config.contactNote.includes("Kích Hoạt")) {
-    config.contactNote = DEFAULT_CONFIG.contactNote;
+  function buildDefaultLocalProfile() {
+    let band = "7.0";
+    try { band = localStorage.getItem("lp_target_ielts_band") || "7.0"; } catch (e) {}
+    return {
+      username: "local",
+      displayName: "Học viên",
+      avatar: "av_cap",
+      targetBand: band,
+      bio: "",
+      role: "basic",
+      status: "active",
+      expiresAt: "PERM",
+      localOnly: true
+    };
   }
-  let session = loadObj(K.session, null);   // { uid, username, email, isRealEmail, idToken, refreshToken, expiresAt }
-  if (session && !session.uid) { session = null; rawRemove(K.session); }
-  let cache = loadObj(K.cache, {});         // { [uid]: { uid, username, email, isRealEmail, displayName, avatar, targetBand, bio, role, status, expiresAt, createdAt, lastActive } }
 
-  const saveConfig = () => rawSet(K.cfg, JSON.stringify(config));
-  const saveSession = () => { if (session) rawSet(K.session, JSON.stringify(session)); else rawRemove(K.session); };
-  const saveCache = () => rawSet(K.cache, JSON.stringify(cache));
-  const sessionKey = () => (session && session.uid) ? session.uid : "";
+  function sanitizeLocalProfile(raw) {
+    const base = buildDefaultLocalProfile();
+    const src = raw && typeof raw === "object" ? raw : {};
+    const name = String(src.displayName || "").trim().slice(0, 40) || base.displayName;
+    const rawAvt = String(src.avatar || "").trim();
+    const avt = isAllowedAvatarDataUrl(rawAvt) ? rawAvt : normalizeAvatarId(rawAvt || base.avatar);
+    const band = String(src.targetBand || "").trim().slice(0, 16) || base.targetBand;
+    const bio = String(src.bio || "").trim().slice(0, 100);
+    return {
+      username: "local",
+      displayName: name,
+      avatar: avt,
+      targetBand: band,
+      bio: bio,
+      role: "basic",
+      status: "active",
+      expiresAt: "PERM",
+      createdAt: typeof src.createdAt === "string" ? src.createdAt.slice(0, 32) : "",
+      localOnly: true
+    };
+  }
+
+  function loadLocalProfile() {
+    const stored = loadObj(LOCAL_PROFILE_KEY, null);
+    return sanitizeLocalProfile(stored);
+  }
+
+  function saveLocalProfile(next) {
+    const clean = sanitizeLocalProfile(next);
+    try { rawSet(LOCAL_PROFILE_KEY, JSON.stringify(clean)); } catch (e) {}
+    return clean;
+  }
 
   const normalizeDirPath = p => {
     let s = String(p || "/").replace(/\\/g, "/").replace(/\/index\.html?$/i, "/");
@@ -233,7 +246,7 @@
   };
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
-  /* ---------- Tiện ích ngày tháng & chuẩn hóa định danh tài khoản ---------- */
+  /* ---------- Tiện ích ngày tháng & băm mật khẩu ---------- */
   const ymd = d => d.getFullYear() * 10000 + (d.getMonth() + 1) * 100 + d.getDate();
   const todayNum = () => ymd(new Date());
   function parseYmd(n) {
@@ -241,6 +254,7 @@
     if (!/^\d{8}$/.test(s)) return null;
     return new Date(+s.slice(0, 4), +s.slice(4, 6) - 1, +s.slice(6, 8));
   }
+  // Trả về: Infinity nếu vĩnh viễn, số nguyên >= 0 nếu còn hạn, số âm nếu đã quá hạn
   function daysRemaining(expiresAt) {
     if (!expiresAt || expiresAt === "PERM") return Infinity;
     const expDate = parseYmd(expiresAt);
@@ -264,246 +278,91 @@
     return String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0") + "/" + d.getFullYear();
   }
 
-  const USER_RE = /^[a-z0-9_]{3,20}$/;
-  const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-  function parseAccountIdentifier(rawInput) {
-    const raw = String(rawInput || "").trim().toLowerCase();
-    if (!raw) return { ok: false, error: "Vui lòng nhập tên đăng nhập hoặc email." };
-    if (raw.includes("@")) {
-      if (!EMAIL_RE.test(raw) || raw.length > 120) {
-        return { ok: false, error: "Định dạng Email không hợp lệ." };
-      }
-      const isInternal = raw.endsWith("@" + INTERNAL_EMAIL_DOMAIN);
-      let handle = raw.split("@")[0].replace(/[^a-z0-9_]/g, "_").replace(/_+/g, "_").replace(/^_|_$/g, "").slice(0, 20);
-      if (handle.length < 3) handle = (handle + "_lp").slice(0, 20);
-      return { ok: true, email: raw, username: handle, isRealEmail: !isInternal };
-    }
-    if (!USER_RE.test(raw)) {
-      return { ok: false, error: "Tên đăng nhập chỉ gồm chữ không dấu, số, dấu gạch dưới (3–20 ký tự), hoặc nhập Email hợp lệ." };
-    }
-    return { ok: true, email: raw + "@" + INTERNAL_EMAIL_DOMAIN, username: raw, isRealEmail: false };
-  }
-
-  /* ---------- Firebase Authentication REST API & RTDB Client (Nhánh lp_*) ---------- */
-  function fbAuthErrText(code) {
-    const c = String(code || "").toUpperCase();
-    if (c.includes("INVALID_LOGIN_CREDENTIALS") || c.includes("INVALID_PASSWORD") || c.includes("EMAIL_NOT_FOUND")) {
-      return "Tên đăng nhập/Email hoặc mật khẩu không đúng.";
-    }
-    if (c.includes("EMAIL_EXISTS")) return "Tên đăng nhập hoặc Email này đã được đăng ký.";
-    if (c.includes("WEAK_PASSWORD")) return "Mật khẩu quá yếu (yêu cầu tối thiểu 6 ký tự).";
-    if (c.includes("INVALID_EMAIL")) return "Định dạng Email không hợp lệ.";
-    if (c.includes("USER_DISABLED")) return "Tài khoản này đã bị vô hiệu hóa.";
-    if (c.includes("TOO_MANY_ATTEMPTS_TRY_LATER")) return "Thử sai quá nhiều lần. Hệ thống tạm khóa bảo vệ, vui lòng đợi ít phút.";
-    if (c.includes("OPERATION_NOT_ALLOWED")) return "Phương thức Email/Password chưa được bật trên Firebase Console.";
-    if (c.includes("API_KEY_INVALID")) return "Firebase Web API Key chưa hợp lệ.";
-    if (c.includes("TOKEN_EXPIRED") || c.includes("INVALID_REFRESH_TOKEN") || c.includes("USER_NOT_FOUND")) {
-      return "Phiên đăng nhập đã hết hạn, vui lòng đăng nhập lại.";
-    }
-    if (c.includes("CREDENTIAL_TOO_OLD_LOGIN_AGAIN")) return "Vui lòng đăng nhập lại trước khi đổi mật khẩu.";
-    return code ? ("Lỗi xác thực: " + code) : "Không thể kết nối máy chủ xác thực.";
-  }
-
-  function assertFirebaseReady() {
-    const ep = getFirebaseEndpoints();
-    if (!ep.dbUrl || !ep.apiKey) {
-      throw new Error("Chưa cấu hình Firebase Project LinguaPath (thiếu databaseURL hoặc webApiKey trong auth.js).");
-    }
-    return ep;
-  }
-
-  async function fbAuthCall(endpoint, payload, timeoutMs) {
-    const ep = assertFirebaseReady();
-    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = setTimeout(() => ctl && ctl.abort(), timeoutMs || 15000);
+  /* ---------- Hồ sơ cục bộ (Không kết nối Cloud / Không PII) ---------- */
+  function migrateLegacyAuthState() {
+    if (legacyMigrated) return;
+    legacyMigrated = true;
     try {
-      const res = await fetch(`${ep.authBase}/${endpoint}?key=${encodeURIComponent(ep.apiKey)}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload || {}),
-        signal: ctl ? ctl.signal : undefined
-      });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || (data && data.error)) {
-        const errCode = (data && data.error && data.error.message) ? data.error.message : ("HTTP " + res.status);
-        const err = new Error(fbAuthErrText(errCode));
-        err.code = errCode;
-        err.httpStatus = res.status;
-        throw err;
+      const existingLocal = loadObj(LOCAL_PROFILE_KEY, null);
+      if (!existingLocal) {
+        const v3Sess = loadObj("lp_auth_session_v3", null);
+        const v3Cache = loadObj("lp_auth_cache_v3", {});
+        const v3Uid = v3Sess && v3Sess.uid;
+        let legRec = (v3Uid && v3Cache && v3Cache[v3Uid]) || null;
+        if (!legRec || typeof legRec !== "object") {
+          const legSess = loadObj("s4_auth_session_v2", null);
+          const legCache = loadObj("s4_auth_cache_v2", {});
+          const uname = legSess && legSess.username;
+          legRec = (uname && legCache && legCache[uname]) || null;
+        }
+        if (legRec && typeof legRec === "object") {
+          saveLocalProfile({
+            displayName: legRec.displayName || "Học viên",
+            avatar: legRec.avatar || "av_cap",
+            targetBand: legRec.targetBand || "7.0",
+            bio: legRec.bio || "",
+            createdAt: legRec.createdAt || ""
+          });
+        }
       }
-      return data;
-    } finally { clearTimeout(timer); }
-  }
 
-  async function fbSignUp(email, password) {
-    return fbAuthCall("accounts:signUp", { email: String(email), password: String(password), returnSecureToken: true });
-  }
-  async function fbSignIn(email, password) {
-    return fbAuthCall("accounts:signInWithPassword", { email: String(email), password: String(password), returnSecureToken: true });
-  }
-  async function fbUpdatePassword(idToken, newPassword) {
-    return fbAuthCall("accounts:update", { idToken: String(idToken), password: String(newPassword), returnSecureToken: true });
-  }
-  async function fbSendPasswordReset(email) {
-    return fbAuthCall("accounts:sendOobCode", { requestType: "PASSWORD_RESET", email: String(email) });
-  }
-
-  let refreshInFlight = null;
-  async function fbRefreshIdToken() {
-    if (!session || !session.refreshToken) return "";
-    if (refreshInFlight) return refreshInFlight;
-    refreshInFlight = (async () => {
-      try {
-        const ep = getFirebaseEndpoints();
-        if (!ep.apiKey) return "";
-        const res = await fetch(`${ep.tokenBase}/token?key=${encodeURIComponent(ep.apiKey)}`, {
-          method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded" },
-          body: `grant_type=refresh_token&refresh_token=${encodeURIComponent(session.refreshToken)}`
-        });
-        const data = await res.json().catch(() => ({}));
-        if (!res.ok || !data.id_token) {
-          const code = String((data && data.error && data.error.message) || "").toUpperCase();
-          if (res.status === 400 && (code.includes("TOKEN_EXPIRED") || code.includes("USER_DISABLED") || code.includes("USER_NOT_FOUND") || code.includes("INVALID_REFRESH_TOKEN"))) {
-            forceLogout("Phiên đăng nhập đã hết hạn hoặc tài khoản đã bị vô hiệu hóa. Vui lòng đăng nhập lại.").catch(() => {});
+      // Cứu hộ tiến độ từng bị cất vào key ẩn (nếu có) gộp ngược vào localStorage chính, không bao giờ xóa tiến độ chính
+      const rescueKeys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && (k.startsWith("s4_auth_profile_") || k.startsWith("lp_auth_profile_"))) {
+          rescueKeys.push(k);
+        }
+      }
+      if (rescueKeys.length) {
+        let merged = readProgress();
+        let changed = false;
+        rescueKeys.forEach(rk => {
+          const prof = loadObj(rk, null);
+          if (prof && hasProgress(prof)) {
+            merged = mergeProgress(merged, prof);
+            changed = true;
           }
-          return "";
-        }
-        session.idToken = data.id_token;
-        if (data.refresh_token) session.refreshToken = data.refresh_token;
-        if (data.user_id) session.uid = data.user_id;
-        session.expiresAt = Date.now() + Math.max(60, Number(data.expires_in || 3600)) * 1000;
-        saveSession();
-        return session.idToken;
-      } catch (e) {
-        return "";
-      } finally {
-        refreshInFlight = null;
+          rawRemove(rk);
+        });
+        if (changed) writeProgress(merged);
       }
-    })();
-    return refreshInFlight;
-  }
 
-  async function getValidIdToken(forceRefresh) {
-    if (!session) return "";
-    if (!forceRefresh && session.idToken && Number(session.expiresAt || 0) > Date.now() + 60000) {
-      return session.idToken;
-    }
-    return await fbRefreshIdToken();
-  }
-
-  function isAuthDeniedErr(e) {
-    const msg = String((e && e.message) || "");
-    return msg.includes("HTTP 401") || msg.includes("HTTP 403");
-  }
-
-  function stripSensitiveFields(obj) {
-    const out = {};
-    Object.keys(obj || {}).forEach(k => {
-      if (k !== "authProof" && k !== "passwordHash" && k !== "readKey") out[k] = obj[k];
-    });
-    return out;
-  }
-
-  async function db(path, method, body, opts) {
-    opts = opts || {};
-    const ep = getFirebaseEndpoints();
-    if (!ep.dbUrl) throw new Error("Chưa cấu hình databaseURL.");
-    let token = opts.authToken || "";
-    if (!opts.public && !token) {
-      token = opts.keepalive ? ((session && session.idToken) || "") : await getValidIdToken(false);
-      if (!token) throw new Error("HTTP 401");
-    }
-    const ctl = typeof AbortController !== "undefined" ? new AbortController() : null;
-    const timer = setTimeout(() => ctl && ctl.abort(), opts.timeout || 12000);
-    try {
-      const init = { method: method || "GET" };
-      if (body !== undefined) { init.headers = { "Content-Type": "application/json" }; init.body = JSON.stringify(body); }
-      if (ctl) init.signal = ctl.signal;
-      if (opts.keepalive) init.keepalive = true;
-      let url = path ? `${ep.dbUrl}/${path}.json` : `${ep.dbUrl}/.json`;
-      if (token) url += `?auth=${encodeURIComponent(token)}`;
-      const res = await fetch(url, init);
-      if (res.status === 401 && !opts.public && !opts.authToken && !opts._retried && !opts.keepalive) {
-        const refreshed = await getValidIdToken(true);
-        if (refreshed) {
-          return await db(path, method, body, Object.assign({}, opts, { authToken: refreshed, _retried: true }));
+      // Dọn dẹp khóa phiên/token/sync Firebase cũ
+      LEGACY_AUTH_KEYS.forEach(k => rawRemove(k));
+      try { _removeItem.call(sessionStorage, "s4_fb_admin_auth_v1"); } catch (e) {}
+      const extraAuthKeys = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const k = localStorage.key(i);
+        if (k && (k.startsWith("s4_profile_") || k.startsWith("s4_auth_sync_") || k.startsWith("s4_auth_tombs_") || k.startsWith("lp_auth_sync_") || k.startsWith("lp_auth_tombs_"))) {
+          extraAuthKeys.push(k);
         }
       }
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return await res.json();
-    } finally { clearTimeout(timer); }
+      extraAuthKeys.forEach(k => rawRemove(k));
+    } catch (e) {}
   }
 
-  async function readRemoteProgress(uid, opts) {
-    if (!uid) return null;
-    try {
-      const data = await db(`lp_progress/${uid}`, "GET", undefined, opts);
-      if (data && typeof data === "object") return data;
-    } catch (e) {
-      if (!isAuthDeniedErr(e)) throw e;
-    }
-    return null;
-  }
-
-  async function writeRemoteProgress(uid, body, opts) {
-    if (!uid) throw new Error("Thiếu mã định danh tài khoản để đồng bộ Cloud.");
-    const cleanBody = stripSensitiveFields(body);
-    const small = JSON.stringify(cleanBody).length < 60000;
-    await db(`lp_progress/${uid}`, "PUT", cleanBody, {
-      keepalive: !!(opts && opts.keepalive && small),
-      authToken: opts && opts.authToken
-    });
-    return true;
-  }
-
-  /* ---------- Người dùng hiện tại ---------- */
-  function effective(u) {
-    if (u && u.role === "vip" && u.expiresAt && u.expiresAt !== "PERM" && todayNum() > Number(u.expiresAt)) {
-      return Object.assign({}, u, { role: "basic", expiredVipAt: u.expiresAt });
-    }
-    return u;
-  }
   function getCurrentUser() {
-    if (!session || !session.uid) return null;
-    const u = cache[session.uid];
-    if (!u || u.status === "blocked") return null;
-    return effective(u);
+    migrateLegacyAuthState();
+    return loadLocalProfile();
   }
   function isFullAccess() {
     return true;
   }
-  function isAdmin() { const u = getCurrentUser(); return !!u && u.role === "admin"; }
-
-  function cacheUserRecord(rec) {
-    if (!rec || !rec.uid) return;
-    const prev = cache[rec.uid] || {};
-    cache[rec.uid] = {
-      uid: rec.uid,
-      username: rec.username || prev.username || "learner",
-      email: rec.email || prev.email || "",
-      isRealEmail: rec.isRealEmail !== undefined ? Boolean(rec.isRealEmail) : Boolean(prev.isRealEmail),
-      displayName: rec.displayName || prev.displayName || rec.username || "Học viên",
-      avatar: normalizeAvatarId(rec.avatar || prev.avatar || "av_cap"),
-      targetBand: rec.targetBand || prev.targetBand || "7.0",
-      bio: rec.bio !== undefined ? rec.bio : (prev.bio || ""),
-      role: rec.role || "basic",
-      status: rec.status || "active",
-      expiresAt: rec.expiresAt || "PERM",
-      createdAt: rec.createdAt || prev.createdAt || "",
-      lastActive: rec.lastActive || prev.lastActive || ""
-    };
-    saveCache();
+  function isAdmin() {
+    return false;
   }
 
   function renderAvatarHtml(avatarStr, sizePx, fallbackName) {
     const sz = sizePx || 26;
     const raw = String(avatarStr || "").trim();
-    if (/^data:image\/(?!svg)/i.test(raw) || raw.startsWith("http://") || raw.startsWith("https://")) {
+    const isRasterData = isAllowedAvatarDataUrl(raw);
+    const isLocalPath = /[/.]/.test(raw) && /^\/?(?:[A-Za-z0-9._%~-]+\/)*[A-Za-z0-9_%~-][A-Za-z0-9._%~-]*$/.test(raw);
+    if (isRasterData || isLocalPath) {
       return `<img src="${esc(raw)}" alt="avt" style="width:${sz}px;height:${sz}px;border-radius:50%;object-fit:cover;vertical-align:middle;border:1.5px solid rgba(255,255,255,0.35);flex-shrink:0;">`;
     }
     const norm = normalizeAvatarId(raw);
-    const def = AVATAR_SVG_DEFS[norm];
+    const def = AVATAR_PRESETS.indexOf(norm) >= 0 ? AVATAR_SVG_DEFS[norm] : null;
     if (def) {
       const icoSz = Math.max(12, Math.round(sz * 0.54));
       return `<span style="display:inline-flex;align-items:center;justify-content:center;width:${sz}px;height:${sz}px;border-radius:50%;background:${def.bg};color:#fff;vertical-align:middle;flex-shrink:0;user-select:none;border:1.5px solid rgba(255,255,255,0.3);"><svg width="${icoSz}" height="${icoSz}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${def.path}</svg></span>`;
@@ -586,11 +445,11 @@
   }
   function getTombstones(u) {
     if (!u) return emptyTombs();
-    return normalizeTombs(loadObj("lp_auth_tombs_" + u, emptyTombs()));
+    return normalizeTombs(loadObj("s4_auth_tombs_" + u, emptyTombs()));
   }
   function setTombstones(u, t) {
     if (!u) return;
-    rawSet("lp_auth_tombs_" + u, JSON.stringify(normalizeTombs(t)));
+    rawSet("s4_auth_tombs_" + u, JSON.stringify(normalizeTombs(t)));
   }
   function mergeTombstones(aRaw, bRaw) {
     const a = normalizeTombs(aRaw), b = normalizeTombs(bRaw);
@@ -1602,491 +1461,11 @@
     return Object.keys(map).some(k => isTrackedDraftKey(k) && Boolean(map[k]));
   }
 
-  const getSync = u => loadObj("lp_auth_sync_" + u, null);
-  const setSync = (u, patch) => rawSet("lp_auth_sync_" + u, JSON.stringify(Object.assign({ base: 0, dirty: false, localTs: 0, resetAt: 0, vocabResetAt: 0, pendingOverwrite: null, lastCloudSyncAt: 0, lastCloudSyncErr: "" }, getSync(u) || {}, patch)));
-
-  let changeCounter = 0, pushTimer = null, pendingOverwriteMem = null;
-  function allowOverwriteOnce(scope) {
-    const normScope = scope === "vocab" ? "vocab" : "all";
-    const now = Date.now();
-    const uid = sessionKey();
-    if (!uid) return;
-    const ow = { scope: normScope, ts: now, expiresAt: now + 86400000, user: uid };
-    pendingOverwriteMem = ow;
-    setSync(uid, { dirty: true, localTs: now, pendingOverwrite: ow });
-    clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => { pushProgress().catch(() => {}); }, 250);
-  }
-  function onProgressChanged() {
-    const uid = sessionKey();
-    if (!uid) return;
-    changeCounter++;
-    const now = Date.now();
-    setSync(uid, { dirty: true, localTs: now });
-    const hasOw = Boolean(pendingOverwriteMem && pendingOverwriteMem.expiresAt > now && (!pendingOverwriteMem.user || pendingOverwriteMem.user === uid));
-    clearTimeout(pushTimer);
-    pushTimer = setTimeout(() => { pushProgress().catch(() => {}); }, hasOw ? 250 : 3500);
-  }
-  Storage.prototype.setItem = function (k, v) {
-    const isTracked = !hookSuspended && this === localStorage && (PROGRESS_KEYS.indexOf(k) >= 0 || isTrackedDraftKey(k));
-    const prevVal = isTracked ? localStorage.getItem(k) : null;
-    _setItem.call(this, k, v);
-    if (isTracked) {
-      const uid = sessionKey();
-      if (uid) recordLocalDeletionDelta(uid, k, prevVal, String(v));
-      onProgressChanged();
+  function allowOverwriteOnce() {}
+  function refreshAfterDataChange() {
+    if (isHomePage() && typeof window.updateDashboardStats === "function") {
+      window.updateDashboardStats();
     }
-  };
-  Storage.prototype.removeItem = function (k) {
-    const isTracked = !hookSuspended && this === localStorage && (PROGRESS_KEYS.indexOf(k) >= 0 || isTrackedDraftKey(k));
-    const prevVal = isTracked ? localStorage.getItem(k) : null;
-    _removeItem.call(this, k);
-    if (isTracked) {
-      const uid = sessionKey();
-      if (uid) recordLocalDeletionDelta(uid, k, prevVal, null);
-      onProgressChanged();
-    }
-  };
-
-  async function pushProgress(opts) {
-    const uid = sessionKey();
-    if (!uid) return false;
-    const mark = changeCounter;
-    const ts = Date.now();
-    let data = readProgress();
-    let mergedTombs = getTombstones(uid);
-    const rawSync = getSync(uid);
-    const sync = rawSync || {};
-    const memOw = (pendingOverwriteMem && pendingOverwriteMem.expiresAt > ts && (!pendingOverwriteMem.user || pendingOverwriteMem.user === uid))
-      ? pendingOverwriteMem
-      : null;
-    const ow = (sync.pendingOverwrite && sync.pendingOverwrite.expiresAt > ts)
-      ? sync.pendingOverwrite
-      : memOw;
-    let nextResetAt = Number(sync.resetAt || 0);
-    let nextVocabResetAt = Number(sync.vocabResetAt || 0);
-    let remoteReadOk = false;
-
-    try {
-      const remote = await readRemoteProgress(uid, opts);
-      remoteReadOk = true;
-      const rdata = (remote && remote.data) || {};
-      const rtombs = (remote && remote.tombstones) || emptyTombs();
-      const rResetAt = Number((remote && remote.resetAt) || 0);
-      const rVocabResetAt = Number((remote && remote.vocabResetAt) || 0);
-
-      if (ow && ow.scope === "all") {
-        nextResetAt = Math.max(ts, rResetAt + 1);
-        nextVocabResetAt = Math.max(ts, rVocabResetAt + 1);
-        mergedTombs = emptyTombs();
-      } else if (ow && ow.scope === "vocab") {
-        mergedTombs = mergeTombstones(mergedTombs, rtombs);
-        if (hasProgress(rdata)) {
-          const rNonVocab = Object.assign({}, rdata);
-          VOCAB_SCOPE_KEYS.forEach(k => delete rNonVocab[k]);
-          const merged = mergeProgress(data, rNonVocab, { dirty: true, localTs: ts }, (remote && remote.updatedAt) || 0, mergedTombs, rtombs);
-          VOCAB_SCOPE_KEYS.forEach(k => {
-            if (data[k] !== undefined) merged[k] = data[k];
-            else delete merged[k];
-          });
-          if (!sameProgress(merged, data)) { data = merged; writeProgress(merged); }
-        }
-        nextResetAt = Math.max(nextResetAt, rResetAt);
-        nextVocabResetAt = Math.max(ts, rVocabResetAt + 1);
-      } else if (rawSync && remote && rResetAt > nextResetAt) {
-        data = Object.assign({}, rdata);
-        writeProgress(data);
-        mergedTombs = normalizeTombs(rtombs);
-        nextResetAt = rResetAt;
-        nextVocabResetAt = Math.max(nextVocabResetAt, rVocabResetAt);
-      } else if (rawSync && remote && rVocabResetAt > nextVocabResetAt) {
-        mergedTombs = mergeTombstones(mergedTombs, rtombs);
-        const lWithoutVocab = Object.assign({}, data);
-        VOCAB_SCOPE_KEYS.forEach(k => delete lWithoutVocab[k]);
-        const merged = mergeProgress(lWithoutVocab, rdata, { dirty: true, localTs: ts }, (remote && remote.updatedAt) || 0, mergedTombs, rtombs);
-        VOCAB_SCOPE_KEYS.forEach(k => {
-          if (rdata[k] !== undefined) merged[k] = rdata[k];
-          else delete merged[k];
-        });
-        if (!sameProgress(merged, data)) { data = merged; writeProgress(merged); }
-        nextResetAt = Math.max(nextResetAt, rResetAt);
-        nextVocabResetAt = rVocabResetAt;
-      } else {
-        const localTombsBefore = mergedTombs;
-        mergedTombs = mergeTombstones(localTombsBefore, rtombs);
-        if (hasProgress(rdata)) {
-          const merged = mergeProgress(data, rdata, { dirty: true, localTs: ts }, (remote && remote.updatedAt) || 0, localTombsBefore, rtombs);
-          if (!sameProgress(merged, data)) { data = merged; writeProgress(merged); }
-        }
-        nextResetAt = Math.max(nextResetAt, rResetAt);
-        nextVocabResetAt = Math.max(nextVocabResetAt, rVocabResetAt);
-      }
-    } catch (e) { /* Không đọc được Cloud: vẫn đẩy bản local hiện có */ }
-
-    if (!remoteReadOk && ow) {
-      if (ow.scope === "all") {
-        nextResetAt = Math.max(ts, nextResetAt + 1);
-        nextVocabResetAt = Math.max(ts, nextVocabResetAt + 1);
-      } else if (ow.scope === "vocab") {
-        nextVocabResetAt = Math.max(ts, nextVocabResetAt + 1);
-      }
-    }
-
-    setTombstones(uid, mergedTombs);
-    const body = { data: data, tombstones: mergedTombs, updatedAt: ts };
-    if (nextResetAt > 0) body.resetAt = nextResetAt;
-    if (nextVocabResetAt > 0) body.vocabResetAt = nextVocabResetAt;
-    try {
-      await writeRemoteProgress(uid, body, {
-        keepalive: !!(opts && opts.keepalive)
-      });
-    } catch (pushErr) {
-      setSync(uid, {
-        dirty: true,
-        lastCloudSyncErr: (pushErr && pushErr.message) ? pushErr.message : "Không đẩy được tiến độ lên Cloud."
-      });
-      throw pushErr;
-    }
-    pendingOverwriteMem = null;
-    setSync(uid, {
-      base: ts,
-      dirty: changeCounter !== mark,
-      resetAt: nextResetAt,
-      vocabResetAt: nextVocabResetAt,
-      pendingOverwrite: null,
-      lastCloudSyncAt: Date.now(),
-      lastCloudSyncErr: ""
-    });
-    return true;
-  }
-
-  function reloadOnce(tag) {
-    const k = "s4_reload_" + tag;
-    const last = Number(sessionStorage.getItem(k) || 0);
-    if (Date.now() - last < 15000) return false;
-    sessionStorage.setItem(k, String(Date.now()));
-    location.reload();
-    return true;
-  }
-  function refreshAfterDataChange(tag) {
-    if (isHomePage() && typeof window.updateDashboardStats === "function") { window.updateDashboardStats(); return; }
-    reloadOnce(tag);
-  }
-
-  async function syncProgress(forceMerge) {
-    const uid = sessionKey();
-    if (!uid) return;
-    const sync = getSync(uid);
-    const now = Date.now();
-    const hasPendingOw = Boolean(
-      (sync && sync.pendingOverwrite && sync.pendingOverwrite.expiresAt > now) ||
-      (pendingOverwriteMem && pendingOverwriteMem.expiresAt > now && (!pendingOverwriteMem.user || pendingOverwriteMem.user === uid))
-    );
-    if (hasPendingOw) {
-      await pushProgress();
-      return;
-    }
-    const remote = await readRemoteProgress(uid);
-    const local = readProgress();
-    const localTombs = getTombstones(uid);
-    const rdata = (remote && remote.data) || {};
-    const rtombs = (remote && remote.tombstones) || emptyTombs();
-    const rts = (remote && remote.updatedAt) || 0;
-    const rResetAt = Number((remote && remote.resetAt) || 0);
-    const rVocabResetAt = Number((remote && remote.vocabResetAt) || 0);
-    const lResetAt = Number((sync && sync.resetAt) || 0);
-    const lVocabResetAt = Number((sync && sync.vocabResetAt) || 0);
-    let target = null, needPush = false;
-    let nextTombs = mergeTombstones(localTombs, rtombs);
-
-    if (!remote) {
-      if (hasProgress(local)) needPush = true;
-    } else if (sync && rResetAt > lResetAt) {
-      target = Object.assign({}, rdata);
-      nextTombs = normalizeTombs(rtombs);
-      needPush = false;
-    } else if (sync && rVocabResetAt > lVocabResetAt) {
-      if (!sync.dirty) {
-        target = Object.assign({}, rdata);
-      } else {
-        const lWithoutVocab = Object.assign({}, local);
-        VOCAB_SCOPE_KEYS.forEach(k => delete lWithoutVocab[k]);
-        target = mergeProgress(lWithoutVocab, rdata, sync, rts, localTombs, rtombs);
-        VOCAB_SCOPE_KEYS.forEach(k => {
-          if (rdata[k] !== undefined) target[k] = rdata[k];
-          else delete target[k];
-        });
-        needPush = !sameProgress(target, rdata);
-      }
-    } else if (forceMerge || !sync) {
-      target = mergeProgress(local, rdata, sync, rts, localTombs, rtombs);
-      needPush = !sameProgress(target, rdata);
-    } else if (!sync.dirty) {
-      if (rts > (sync.base || 0)) target = rdata;
-    } else if (rts > (sync.base || 0)) {
-      target = mergeProgress(local, rdata, sync, rts, localTombs, rtombs);
-      needPush = true;
-    } else {
-      needPush = true;
-    }
-
-    setTombstones(uid, nextTombs);
-    let changedLocal = false;
-    if (target && !sameProgress(target, local)) { writeProgress(target); changedLocal = true; }
-    if (needPush) {
-      setSync(uid, {
-        resetAt: Math.max(lResetAt, rResetAt),
-        vocabResetAt: Math.max(lVocabResetAt, rVocabResetAt)
-      });
-      await pushProgress();
-    } else {
-      setSync(uid, {
-        base: remote ? rts : 0,
-        dirty: false,
-        resetAt: Math.max(lResetAt, rResetAt),
-        vocabResetAt: Math.max(lVocabResetAt, rVocabResetAt),
-        lastCloudSyncAt: Date.now(),
-        lastCloudSyncErr: ""
-      });
-    }
-    if (changedLocal) refreshAfterDataChange("progress");
-  }
-
-  /* ---------- Cấu hình dùng chung (Khóa chỉ đọc sau khi đăng nhập — chống lộ PII) ---------- */
-  const CONFIG_FETCH_TTL_MS = 15 * 60 * 1000;
-  const K_CFG_FETCH_TS = "lp_cfg_fetched_at_v1";
-
-  async function fetchConfig(force) {
-    if (!isFirebaseConfigured() || !session || !session.uid) return false;
-    if (!force && localStorage.getItem(K.cfg)) {
-      try {
-        const lastTs = Number(sessionStorage.getItem(K_CFG_FETCH_TS) || 0);
-        if (lastTs > 0 && Date.now() - lastTs < CONFIG_FETCH_TTL_MS) return false;
-      } catch (e) {}
-    }
-    if (typeof navigator !== "undefined" && navigator.onLine === false) return false;
-    const remote = await db("lp_config", "GET");
-    if (!remote || typeof remote !== "object") return false;
-    const next = Object.assign({}, config, { authEnforced: false, donateEnabled: Boolean(remote.donateEnabled) });
-    if (typeof remote.contactNote === "string") {
-      if (remote.contactNote.includes("kích hoạt") || remote.contactNote.includes("Kích Hoạt")) {
-        next.contactNote = DEFAULT_CONFIG.contactNote;
-      } else {
-        next.contactNote = remote.contactNote.slice(0, 300);
-      }
-    }
-    if (remote.donateEnabled === true && remote.adminVerified === true && remote.updatedBy === "admin") {
-      if (typeof remote.bankCode === "string" && /^[A-Z0-9]{2,12}$/i.test(remote.bankCode.trim())) next.bankCode = remote.bankCode.trim().toUpperCase();
-      if (typeof remote.bankAccount === "string" && /^[0-9]{6,22}$/.test(remote.bankAccount.trim())) next.bankAccount = remote.bankAccount.trim();
-      if (typeof remote.bankOwner === "string" && remote.bankOwner.trim().length >= 3 && remote.bankOwner.trim().length <= 50) next.bankOwner = remote.bankOwner.trim();
-      if (typeof remote.transferMemo === "string" && remote.transferMemo.trim().length <= 60) next.transferMemo = remote.transferMemo.trim();
-    } else {
-      next.bankCode = "";
-      next.bankAccount = "";
-      next.bankOwner = "";
-    }
-    const changed = canon(next) !== canon(config);
-    config = next;
-    saveConfig();
-    try { sessionStorage.setItem(K_CFG_FETCH_TS, String(Date.now())); } catch (e) {}
-    return changed;
-  }
-  async function pushConfig() {
-    const enabled = Boolean(config.donateEnabled && config.bankAccount && config.bankOwner);
-    await db("lp_config", "PUT", {
-      donateEnabled: enabled,
-      contactNote: config.contactNote,
-      bankCode: enabled ? config.bankCode : "",
-      bankAccount: enabled ? config.bankAccount : "",
-      bankOwner: enabled ? config.bankOwner : "",
-      transferMemo: enabled ? config.transferMemo : "",
-      adminVerified: true,
-      updatedBy: "admin",
-      updatedAt: new Date().toISOString()
-    });
-    try { sessionStorage.setItem(K_CFG_FETCH_TS, String(Date.now())); } catch (e) {}
-  }
-
-  /* ---------- Kiểm tra phiên đăng nhập với Cloud ---------- */
-  function clearLocalProgressKeys() {
-    PROGRESS_KEYS.forEach(k => rawRemove(k));
-    const draftKeys = [];
-    for (let i = 0; i < localStorage.length; i++) {
-      const k = localStorage.key(i);
-      if (isTrackedDraftKey(k)) draftKeys.push(k);
-    }
-    draftKeys.forEach(k => rawRemove(k));
-  }
-  async function forceLogout(msg) {
-    const cur = session;
-    pendingOverwriteMem = null;
-    if (cur && cur.uid) {
-      try { rawSet("lp_auth_profile_" + cur.uid, JSON.stringify(readProgress())); } catch (e) {}
-      hookSuspended = true;
-      clearLocalProgressKeys();
-      hookSuspended = false;
-    }
-    HTML_CACHE_KEYS.forEach(k => rawRemove(k));
-    session = null;
-    saveSession();
-    if (msg) sessionStorage.setItem("s4_logout_msg", msg);
-    location.reload();
-  }
-  async function refreshSession() {
-    if (!session || !session.uid || !isFirebaseConfigured()) return;
-    let rec;
-    try {
-      rec = await db(`lp_users/${session.uid}`);
-    } catch (e) {
-      return;
-    }
-    if (!rec || rec.deleted || !rec.username) return forceLogout("Tài khoản không còn tồn tại.");
-    if (rec.status === "blocked") return forceLogout("Tài khoản của bạn đã bị quản trị viên khóa.");
-    const before = canon(effective(cache[session.uid] || {}));
-    cacheUserRecord(rec);
-    const eff = effective(cache[session.uid]);
-    if (rec.role === "vip" && eff.role === "basic") {
-      db(`lp_users/${session.uid}`, "PATCH", { role: "basic" }).catch(() => {});
-    }
-    const lastTs = Date.parse(rec.lastActive || "");
-    if (!Number.isFinite(lastTs) || (Date.now() - lastTs) > 15 * 60000) {
-      db(`lp_users/${session.uid}`, "PATCH", { lastActive: new Date().toISOString() }).catch(() => {});
-    }
-    if (before !== canon(eff)) {
-      renderTopBar();
-      if (!isHomePage()) reloadOnce("role");
-    }
-  }
-
-  /* ---------- Đăng nhập / Đăng ký (Firebase Authentication) ---------- */
-  async function checkIsFirebaseAdmin(idToken) {
-    try {
-      await db("lp_users", "GET", undefined, { authToken: idToken, timeout: 8000 });
-      return true;
-    } catch (e) {
-      return false;
-    }
-  }
-
-  async function startSession(rec, authData) {
-    cacheUserRecord(rec);
-    session = {
-      uid: rec.uid,
-      username: rec.username,
-      email: rec.email || (authData && authData.email) || "",
-      isRealEmail: Boolean(rec.isRealEmail),
-      idToken: (authData && authData.idToken) || "",
-      refreshToken: (authData && authData.refreshToken) || "",
-      expiresAt: Date.now() + Math.max(60, Number((authData && authData.expiresIn) || 3600)) * 1000
-    };
-    saveSession();
-    const prof = loadObj("lp_auth_profile_" + rec.uid, null);
-    if (prof) {
-      writeProgress(mergeProgress(readProgress(), prof));
-      rawRemove("lp_auth_profile_" + rec.uid);
-    }
-    try { await syncProgress(true); } catch (e) { setSync(rec.uid, { dirty: true, localTs: Date.now() }); }
-  }
-
-  async function doLogin(rawAccount, pass) {
-    const parsed = parseAccountIdentifier(rawAccount);
-    if (!parsed.ok) return { ok: false, msg: parsed.error };
-    if (!pass) return { ok: false, msg: "Vui lòng nhập mật khẩu." };
-    let authData;
-    try {
-      authData = await fbSignIn(parsed.email, pass);
-    } catch (e) {
-      return { ok: false, msg: (e && e.message) ? e.message : "Đăng nhập thất bại. Kiểm tra kết nối mạng." };
-    }
-    const uid = authData.localId;
-    const token = authData.idToken;
-    let rec = null;
-    try {
-      rec = await db(`lp_users/${uid}`, "GET", undefined, { authToken: token });
-    } catch (e) {
-      return { ok: false, msg: "Không tải được hồ sơ từ máy chủ. Kiểm tra kết nối mạng hoặc Rules Firebase." };
-    }
-    const nowIso = new Date().toISOString();
-    if (!rec || rec.deleted) {
-      const isFbAdm = await checkIsFirebaseAdmin(token);
-      rec = {
-        uid: uid,
-        username: parsed.username,
-        email: parsed.email,
-        isRealEmail: parsed.isRealEmail,
-        displayName: isFbAdm ? "Quản trị viên" : parsed.username,
-        avatar: isFbAdm ? "av_shield" : "av_cap",
-        targetBand: isFbAdm ? "8.0+" : "7.0",
-        bio: "",
-        role: isFbAdm ? "admin" : "basic",
-        status: "active",
-        expiresAt: "PERM",
-        createdAt: nowIso.slice(0, 10),
-        lastActive: nowIso
-      };
-      try {
-        await db(`lp_users/${uid}`, "PUT", rec, { authToken: token });
-      } catch (e) {
-        return { ok: false, msg: "Không thể khởi tạo hồ sơ tài khoản trên máy chủ." };
-      }
-    } else {
-      if (rec.status === "blocked") {
-        return { ok: false, msg: "Tài khoản này đã bị quản trị viên khóa." };
-      }
-      // Nếu chủ sở hữu vừa cấp quyền Admin trên nhánh lp_admins, tự động nâng cấp role hồ sơ an toàn
-      if (rec.role !== "admin" && await checkIsFirebaseAdmin(token)) {
-        rec.role = "admin";
-        await db(`lp_users/${uid}`, "PATCH", { role: "admin", lastActive: nowIso }, { authToken: token }).catch(() => {});
-      } else {
-        db(`lp_users/${uid}`, "PATCH", { lastActive: nowIso }, { authToken: token }).catch(() => {});
-      }
-      rec.uid = uid;
-      rec.lastActive = nowIso;
-    }
-    await startSession(rec, authData);
-    return { ok: true };
-  }
-
-  async function doRegister(rawAccount, pass, displayName) {
-    const parsed = parseAccountIdentifier(rawAccount);
-    if (!parsed.ok) return { ok: false, msg: parsed.error };
-    if (!parsed.isRealEmail && parsed.username === "admin") {
-      return { ok: false, msg: "Tên \"admin\" được dành riêng, vui lòng chọn tên khác hoặc đăng ký bằng Email." };
-    }
-    if (!pass || pass.length < 6) {
-      return { ok: false, msg: "Mật khẩu phải từ 6 ký tự trở lên." };
-    }
-    let authData;
-    try {
-      authData = await fbSignUp(parsed.email, pass);
-    } catch (e) {
-      return { ok: false, msg: (e && e.message) ? e.message : "Không thể tạo tài khoản. Vui lòng thử lại." };
-    }
-    const uid = authData.localId;
-    const token = authData.idToken;
-    const nowIso = new Date().toISOString();
-    const rec = {
-      uid: uid,
-      username: parsed.username,
-      email: parsed.email,
-      isRealEmail: parsed.isRealEmail,
-      displayName: (String(displayName || "").trim() || parsed.username).slice(0, 40),
-      avatar: "av_cap",
-      targetBand: "7.0",
-      bio: "",
-      role: "basic",
-      status: "active",
-      expiresAt: "PERM",
-      createdAt: nowIso.slice(0, 10),
-      lastActive: nowIso
-    };
-    try {
-      await db(`lp_users/${uid}`, "PUT", rec, { authToken: token });
-    } catch (e) {
-      return { ok: false, msg: "Đã tạo tài khoản xác thực nhưng chưa lưu được hồ sơ trên Realtime Database. Hãy kiểm tra Rules Firebase." };
-    }
-    await startSession(rec, authData);
-    return { ok: true };
   }
 
   /* ---------- Giao diện & CSS ---------- */
@@ -2190,8 +1569,10 @@
       .s4-input { width: 100%; padding: 10px 13px; border-radius: 10px; border: 1.5px solid #cbd5e1; background: #f8fafc; color: #0f172a; font-size: 14px; margin-bottom: 10px; outline: none; box-sizing: border-box; }
       html.dark .s4-input, body.dark .s4-input { background: #0f172a; color: #f8fafc; border-color: #334155; }
       .s4-input:focus { border-color: #2563eb; }
-      .s4-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 12px; border-radius: 12px; border: none; background: #2563eb; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 4px; }
+      .s4-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; width: 100%; box-sizing: border-box; padding: 12px; border-radius: 12px; border: none; background: #2563eb; color: #fff; font-weight: 700; font-size: 14px; cursor: pointer; margin-top: 4px; }
       .s4-btn:disabled { opacity: .6; cursor: wait; }
+      .s4-apk-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+      .s4-apk-actions > button { width: auto; flex: 1; min-width: 140px; }
       .s4-tabs { display: flex; gap: 6px; margin: 12px 0 16px 0; background: var(--lg-seg-track, #f1f5f9); padding: 4px; border-radius: 12px; }
       html.dark .s4-tabs, body.dark .s4-tabs { background: var(--lg-seg-track, #0f172a); }
       .s4-tab { flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: 5px; text-align: center; padding: 8px; border-radius: 9px; font-weight: 700; font-size: 13px; cursor: pointer; border: none; background: transparent; color: var(--lg-ink-muted, #64748b); }
@@ -2265,59 +1646,52 @@
     const logoImg = `<img src="${getLogoPath()}" alt="Logo" style="width:22px;height:22px;border-radius:5px;vertical-align:middle;">`;
     const u = getCurrentUser();
 
-    const showDonateBtn = Boolean(config.donateEnabled && config.bankAccount && config.bankOwner);
-    if (!u) {
-      bar.innerHTML = `
-        <div class="s4-user-left">
-          ${logoImg}
-          <span style="font-weight:800;font-size:13px;letter-spacing:-0.01em;">LinguaPath</span>
-        </div>
-        <div class="s4-user-right">
-          ${showDonateBtn ? `<button class="s4-top-btn donate" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 14)} Ủng hộ</button>` : ""}
-          <button class="s4-top-btn" onclick="window.S4Auth.openLoginModal(false)">${uiIcon("user", 14)} Đăng nhập</button>
-          <button class="s4-top-btn" onclick="window.S4Auth.openInstallModal()">${uiIcon("download", 14)} Cài App</button>
-        </div>`;
-      return;
-    }
-
-    const badge = u.role === "admin"
-      ? `<span class="s4-role-badge s4-role-admin" style="display:inline-flex;align-items:center;gap:4px;">${uiIcon("shield", 12)} Admin</span>`
-      : `<span class="s4-role-badge s4-role-free" style="display:inline-flex;align-items:center;gap:4px;">${uiIcon("leaf", 12)} Học viên</span>`;
+    const badge = `<span class="s4-role-badge s4-role-free" style="display:inline-flex;align-items:center;gap:4px;">${uiIcon("shield", 12)} <span class="s4-free-full">Cục bộ · Miễn phí</span><span class="s4-free-compact">Cục bộ</span></span>`;
 
     bar.innerHTML = `
       <div class="s4-user-left">
-        <button class="s4-profile-trigger" onclick="window.S4Auth.openProfileModal()" title="Bấm để mở Hồ sơ cá nhân & Theo dõi tiến độ">
-          ${renderAvatarHtml(u.avatar, 24, u.displayName || u.username)}
-          <span class="s4-profile-name">${esc(u.displayName)}</span>
+        <button class="s4-profile-trigger" onclick="window.S4Auth.openProfileModal()" title="Bấm để mở Hồ sơ cục bộ &amp; Tiến độ học tập">
+          ${renderAvatarHtml(u.avatar, 24, u.displayName || "Học viên")}
+          <span class="s4-profile-name">${esc(u.displayName || "Học viên")}</span>
           ${u.targetBand ? `<span class="s4-hide-sm" style="display:inline-flex;align-items:center;gap:3px;font-size:11px;opacity:.85;background:rgba(37,99,235,0.12);color:#2563eb;padding:1px 6px;border-radius:6px;font-weight:700;flex-shrink:0;">${uiIcon("target", 11)} ${esc(u.targetBand)}</span>` : ""}
         </button>
         ${badge}
       </div>
       <div class="s4-user-right">
-        ${showDonateBtn ? `<button class="s4-top-btn donate" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 14)} Ủng hộ</button>` : ""}
-        ${u.role === "admin" ? `<button class="s4-top-btn gold" onclick="window.S4Auth.openAdminModal()">${uiIcon("shield", 14)} Quản trị</button>` : ""}
+        <button class="s4-top-btn" onclick="window.S4Auth.openDonateModal()" title="Sứ mệnh phi lợi nhuận &amp; Quyền riêng tư">${uiIcon("shield", 14)} <span class="s4-hide-sm">Quyền riêng tư</span></button>
         <div class="s4-menu-wrap">
-          <button class="s4-top-btn" id="s4MenuToggle" onclick="event.stopPropagation();document.getElementById('s4TopDropdown').classList.toggle('open')">${uiIcon("menu", 14)} Mục ${uiIcon("chevronDown", 12)}</button>
+          <button class="s4-top-btn" id="s4MenuToggle" onclick="event.stopPropagation();document.getElementById('s4TopDropdown').classList.toggle('open');window.S4UI?.notifyBackState?.()">${uiIcon("menu", 14)} Mục ${uiIcon("chevronDown", 12)}</button>
           <div class="s4-dropdown" id="s4TopDropdown">
             <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('overview')">${uiIcon("chart", 15)} Hồ sơ &amp; Tiến độ</button>
             <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('edit')">${uiIcon("edit", 15)} Đổi Tên &amp; Avatar</button>
-            <button class="s4-dd-item" onclick="window.S4Auth.openProfileModal('pw')">${uiIcon("lock", 15)} Đổi mật khẩu</button>
+            <a class="s4-dd-item" href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" style="text-decoration:none;">${uiIcon("backup", 15)} Sao lưu / Khôi phục JSON</a>
             <a class="s4-dd-item" href="${esc(resolveFromRoot("settings/index.html"))}" style="text-decoration:none;">${uiIcon("settings", 15)} Trung tâm Cài đặt</a>
             <div class="s4-dd-sep"></div>
-            ${u.role === "admin" ? `<button class="s4-dd-item" onclick="window.S4Auth.openAdminModal()">${uiIcon("shield", 15)} Trung tâm Quản trị</button>` : ""}
-            ${showDonateBtn ? `<button class="s4-dd-item" style="color:#e11d48;font-weight:700;" onclick="window.S4Auth.openDonateModal()">${uiIcon("heart", 15)} Ủng hộ dự án</button>` : ""}
+            <button class="s4-dd-item" style="color:#059669;font-weight:700;" onclick="window.S4Auth.openDonateModal()">${uiIcon("shield", 15)} Sứ mệnh &amp; Quyền riêng tư</button>
             <button class="s4-dd-item" onclick="window.S4Auth.openInstallModal()">${uiIcon("download", 15)} Cài App vào MH chính</button>
-            <div class="s4-dd-sep"></div>
-            <button class="s4-dd-item" style="color:#dc2626;" onclick="window.S4Auth.logout()">${uiIcon("logout", 15)} Đăng xuất</button>
           </div>
         </div>
       </div>`;
   }
 
-  document.addEventListener("click", () => {
+  function closeTopDropdown() {
     const dd = document.getElementById("s4TopDropdown");
-    if (dd) dd.classList.remove("open");
+    if (dd?.classList.contains("open")) {
+      dd.classList.remove("open");
+      window.S4UI?.notifyBackState?.();
+    }
+  }
+  window.S4UI?.registerBackHandler?.("lp-auth-modal", {
+    priority: 98,
+    isOpen: () => Boolean(document.getElementById("s4AuthModal")),
+    close: () => { closeModals(); return true; }
   });
+  window.S4UI?.registerBackHandler?.("lp-top-dropdown", {
+    priority: 75,
+    isOpen: () => Boolean(document.getElementById("s4TopDropdown")?.classList.contains("open")),
+    close: () => { closeTopDropdown(); return true; }
+  });
+  document.addEventListener("click", closeTopDropdown);
 
   function newModal(extraClass) {
     injectStyles();
@@ -2332,14 +1706,12 @@
       if (e.target === wrap) closeModals();
     });
     document.body.appendChild(wrap);
+    window.S4UI?.notifyBackState?.();
     return { wrap, box: wrap.firstChild };
   }
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") {
-      const dd = document.getElementById("s4TopDropdown");
-      if (dd && dd.classList.contains("open")) {
-        dd.classList.remove("open");
-      }
+      closeTopDropdown();
       if (document.getElementById("s4AuthModal")) {
         closeModals();
       }
@@ -2349,9 +1721,14 @@
     document.querySelectorAll("#s4AuthModal").forEach(el => el.remove());
     document.documentElement.classList.remove("s4-modal-lock");
     document.body.classList.remove("s4-modal-lock");
+    window.S4UI?.notifyBackState?.();
   }
 
   /* ---------- TRANG CÁ NHÂN (HỒ SƠ, TIẾN ĐỘ, ĐỔI TÊN/AVT/MẬT KHẨU) ---------- */
+  function isAllowedAvatarDataUrl(str) {
+    return typeof str === "string" && str.length <= 65536 && /^data:image\/(?:png|jpe?g|webp|gif);base64,[A-Za-z0-9+/]+={0,2}$/i.test(str);
+  }
+
   function resizeImageToDataUrl(file, maxSize) {
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
@@ -2369,7 +1746,11 @@
           const sx = Math.floor((img.width - side) / 2);
           const sy = Math.floor((img.height - side) / 2);
           ctx.drawImage(img, sx, sy, side, side, 0, 0, sz, sz);
-          resolve(canvas.toDataURL("image/jpeg", 0.78));
+          for (const quality of [0.78, 0.62, 0.45]) {
+            const dataUrl = canvas.toDataURL("image/jpeg", quality);
+            if (isAllowedAvatarDataUrl(dataUrl)) return resolve(dataUrl);
+          }
+          reject(new Error("Ảnh đại diện vượt quá giới hạn 64 KB, vui lòng chọn ảnh khác."));
         };
         img.src = reader.result;
       };
@@ -2379,12 +1760,9 @@
 
   function openProfileModal(startTab) {
     const u = getCurrentUser();
-    if (!u) return openLoginModal(false);
     const { box } = newModal();
-    let tab = startTab || "overview";
-    let selAvatar = (/^data:image\/(?!svg)/i.test(String(u.avatar || "")) || /^https?:\/\//i.test(String(u.avatar || "")))
-      ? u.avatar
-      : normalizeAvatarId(u.avatar);
+    let tab = startTab === "edit" ? "edit" : "overview";
+    let selAvatar = isAllowedAvatarDataUrl(u.avatar) ? u.avatar : normalizeAvatarId(u.avatar);
     let msg = "", err = "";
 
     function render() {
@@ -2479,7 +1857,7 @@
                 <div style="font-size:12px;color:#64748b;font-weight:600;display:inline-flex;align-items:center;gap:5px;">${uiIcon("reading", 13)} Tủ Sách Song Ngữ</div>
                 <div style="font-size:15.5px;font-weight:800;color:#059669;margin:2px 0;">${libVocabCount} từ đã gặt</div>
                 <div style="font-size:11px;color:#64748b;margin-top:6px;">
-                  Tự đồng bộ sang SRS &amp; AI Study Coach
+                  Lưu cục bộ · Tự đồng bộ sang SRS &amp; AI Coach
                 </div>
               </div>
               <div style="padding:10px;border-radius:10px;background:rgba(185,28,28,0.08);">
@@ -2507,26 +1885,13 @@
             </div>
             <div style="display:flex;gap:6px;align-items:flex-end;padding-top:4px;">${chartBars}</div>
           </div>
-          ${(() => {
-            const sy = getSync(curU.uid) || {};
-            const syncErrMsg = sy.lastCloudSyncErr || "";
-            let statusHtml = "";
-            if (syncErrMsg) {
-              statusHtml = `<span style="color:#dc2626;font-weight:700;display:inline-flex;align-items:center;gap:4px;">${uiIcon("alert", 13)} Lỗi đồng bộ Cloud: ${esc(syncErrMsg)}</span>`;
-            } else if (sy.dirty) {
-              statusHtml = `<span style="color:#d97706;font-weight:700;display:inline-flex;align-items:center;gap:4px;">${uiIcon("clock", 13)} Có dữ liệu mới trên máy chưa đẩy lên Cloud</span>`;
-            } else if (sy.lastCloudSyncAt) {
-              statusHtml = `<span style="color:#15803d;font-weight:700;display:inline-flex;align-items:center;gap:4px;">${uiIcon("check", 13)} Đã đồng bộ Cloud (${esc(fmtRelativeTime(new Date(sy.lastCloudSyncAt).toISOString()))})</span>`;
-            } else {
-              statusHtml = `<span style="color:#64748b;font-weight:600;display:inline-flex;align-items:center;gap:4px;">${uiIcon("refresh", 13)} Chưa đồng bộ thủ công trong phiên này</span>`;
-            }
-            return `
-              <div class="s4-stat-box" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;font-size:12px;">
-                <div>${statusHtml}</div>
-                <button type="button" class="s4-mini" id="btnSyncCloudNow" style="background:#2563eb;padding:6px 11px;font-size:12px;">${uiIcon("refresh", 12)} Đồng bộ lên Cloud ngay</button>
-              </div>`;
-          })()}`;
-      } else if (tab === "edit") {
+          <div class="s4-stat-box" style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;font-size:12px;">
+            <div style="color:#15803d;font-weight:700;display:inline-flex;align-items:center;gap:6px;">
+              ${uiIcon("shield", 14)} Lưu cục bộ 100% trên thiết bị (Zero-PII · Luật 91/2025/QH15)
+            </div>
+            <a class="s4-mini" href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" style="background:#2563eb;padding:6px 11px;font-size:12px;text-decoration:none;display:inline-flex;align-items:center;gap:5px;">${uiIcon("backup", 12)} Sao lưu / Khôi phục JSON</a>
+          </div>`;
+      } else {
         const normSelAvt = normalizeAvatarId(selAvatar);
         const avtGrid = AVATAR_PRESETS.map(id => `<div class="s4-avt-opt ${normSelAvt === id ? "active" : ""}" data-em="${esc(id)}">${renderAvatarHtml(id, 30)}</div>`).join("");
         const bands = ["5.5", "6.0", "6.5", "7.0", "7.5", "8.0", "8.5+"].map(b => `<option value="${b}" ${curU.targetBand === b ? "selected" : ""}>Mục tiêu IELTS Band ${b}</option>`).join("");
@@ -2534,7 +1899,7 @@
           <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px;">
             <div id="avtPreview">${renderAvatarHtml(selAvatar, 56, curU.displayName || curU.username)}</div>
             <div style="flex:1;">
-              <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">Ảnh đại diện (Avatar)</div>
+              <div style="font-weight:700;font-size:13.5px;margin-bottom:4px;">Ảnh đại diện (Lưu trên thiết bị)</div>
               <label class="s4-top-btn" style="background:#2563eb;color:#fff;display:inline-flex;cursor:pointer;">
                 ${uiIcon("upload", 14)} Tải ảnh từ máy lên
                 <input type="file" id="inpAvtFile" accept="image/*" style="display:none;">
@@ -2543,43 +1908,25 @@
           </div>
           <div style="font-size:12px;color:#64748b;margin-bottom:6px;">Hoặc chọn biểu tượng nhanh:</div>
           <div class="s4-avt-grid">${avtGrid}</div>
-          <label style="font-size:12.5px;font-weight:700;">Họ tên hiển thị:</label>
+          <label style="font-size:12.5px;font-weight:700;">Tên hiển thị (chỉ lưu trên máy bạn):</label>
           <input class="s4-input" id="profName" value="${esc(curU.displayName)}" maxlength="40" placeholder="Nhập tên hiển thị...">
           <label style="font-size:12.5px;font-weight:700;">Mục tiêu điểm IELTS:</label>
           <select class="s4-input" id="profBand">${bands}</select>
           <label style="font-size:12.5px;font-weight:700;">Châm ngôn / Ghi chú học tập cá nhân:</label>
           <input class="s4-input" id="profBio" value="${esc(curU.bio || "")}" maxlength="100" placeholder="VD: Quyết tâm đạt IELTS 7.5 trước tháng 12!">
-          <button class="s4-btn" id="btnSaveProfile">${uiIcon("backup", 15)} Lưu Thông Tin Cá Nhân</button>`;
-      } else {
-        bodyHtml = `
-          <label style="font-size:12.5px;font-weight:700;">Mật khẩu hiện tại:</label>
-          <div class="s4-pass-wrap">
-            <input class="s4-input" id="pwOld" type="password" placeholder="Nhập mật khẩu hiện tại" autocomplete="current-password">
-            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
-          </div>
-          <label style="font-size:12.5px;font-weight:700;">Mật khẩu mới (tối thiểu 6 ký tự):</label>
-          <div class="s4-pass-wrap">
-            <input class="s4-input" id="pwNew" type="password" placeholder="Nhập mật khẩu mới" autocomplete="new-password">
-            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
-          </div>
-          <label style="font-size:12.5px;font-weight:700;">Xác nhận mật khẩu mới:</label>
-          <div class="s4-pass-wrap">
-            <input class="s4-input" id="pwNew2" type="password" placeholder="Nhập lại mật khẩu mới" autocomplete="new-password">
-            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
-          </div>
-          <button class="s4-btn" id="btnChangePw">${uiIcon("lock", 15)} Cập Nhật Mật Khẩu Mới</button>`;
+          <button class="s4-btn" id="btnSaveProfile">${uiIcon("backup", 15)} Lưu Hồ Sơ Trên Thiết Bị</button>`;
       }
 
       box.innerHTML = `
         <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;">
           <div style="display:flex;align-items:center;gap:12px;">
-            ${renderAvatarHtml(curU.avatar, 50, curU.displayName || curU.username)}
+            ${renderAvatarHtml(curU.avatar, 50, curU.displayName || "Học viên")}
             <div>
               <h3 style="margin:0;display:flex;align-items:center;gap:6px;">
                 ${esc(curU.displayName)}
                 <span style="display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:700;background:#dbeafe;color:#1d4ed8;padding:2px 8px;border-radius:999px;">${uiIcon("target", 12)} Band ${esc(curU.targetBand || "7.0")}</span>
               </h3>
-              <div style="font-size:12.5px;color:#64748b;">@${esc(curU.username)} ${curU.createdAt ? "• Tham gia: " + esc(curU.createdAt) : ""}</div>
+              <div style="font-size:12.5px;color:#64748b;">Hồ sơ cục bộ trên thiết bị · Không gửi lên máy chủ</div>
               ${curU.bio ? `<div style="font-size:12px;color:#0d9488;margin-top:2px;font-style:italic;">“${esc(curU.bio)}”</div>` : ""}
             </div>
           </div>
@@ -2588,7 +1935,6 @@
         <div class="s4-tabs">
           <button class="s4-tab ${tab === "overview" ? "active" : ""}" data-t="overview">${uiIcon("chart", 14)} Tiến độ học tập</button>
           <button class="s4-tab ${tab === "edit" ? "active" : ""}" data-t="edit">${uiIcon("edit", 14)} Đổi tên &amp; Avatar</button>
-          <button class="s4-tab ${tab === "pw" ? "active" : ""}" data-t="pw">${uiIcon("lock", 14)} Đổi mật khẩu</button>
         </div>
         ${msg ? `<div class="s4-ok" style="display:flex;align-items:center;gap:6px;">${uiIcon("check", 15)} <span>${esc(msg)}</span></div>` : ""}
         ${err ? `<div class="s4-err" style="display:flex;align-items:center;gap:6px;">${uiIcon("alert", 15)} <span>${esc(err)}</span></div>` : ""}
@@ -2598,33 +1944,11 @@
       if (cTop) cTop.onclick = closeModals;
       const cBottom = box.querySelector("#s4CloseBottom");
       if (cBottom) cBottom.onclick = closeModals;
-      if (typeof setupPassToggles === "function") setupPassToggles(box);
       box.querySelectorAll("[data-t]").forEach(b => {
         b.onclick = () => { tab = b.dataset.t; msg = ""; err = ""; render(); };
       });
 
-      if (tab === "overview") {
-        const syncBtn = box.querySelector("#btnSyncCloudNow");
-        if (syncBtn) {
-          syncBtn.onclick = async () => {
-            syncBtn.disabled = true;
-            syncBtn.textContent = "Đang đồng bộ...";
-            msg = ""; err = "";
-            try {
-              await syncProgress(true);
-              const sy = getSync(curU.uid) || {};
-              if (sy.lastCloudSyncErr) {
-                err = "Đồng bộ chưa hoàn tất: " + sy.lastCloudSyncErr;
-              } else {
-                msg = "Đã đồng bộ gộp 2 chiều (Cloud & Thiết bị) và cập nhật chuỗi học thành công!";
-              }
-            } catch (e) {
-              err = "Đồng bộ lên Cloud thất bại: " + ((e && e.message) ? e.message : "lỗi kết nối mạng");
-            }
-            render();
-          };
-        }
-      } else if (tab === "edit") {
+      if (tab === "edit") {
         box.querySelectorAll("[data-em]").forEach(el => {
           el.onclick = () => { selAvatar = el.dataset.em; render(); };
         });
@@ -2639,55 +1963,21 @@
             } catch (e) { err = e.message || "Lỗi xử lý ảnh"; render(); }
           };
         }
-        box.querySelector("#btnSaveProfile").onclick = async () => {
-          const btn = box.querySelector("#btnSaveProfile");
-          const newName = (box.querySelector("#profName").value.trim() || curU.username).slice(0, 40);
+        box.querySelector("#btnSaveProfile").onclick = () => {
+          const newName = (box.querySelector("#profName").value.trim() || "Học viên").slice(0, 40);
           const newBand = box.querySelector("#profBand").value;
           const newBio = box.querySelector("#profBio").value.trim().slice(0, 100);
-          btn.disabled = true; btn.textContent = "Đang lưu...";
-          try {
-            const nextAvatar = /^data:image\/(?!svg)/i.test(String(selAvatar || "")) || /^https?:\/\//i.test(String(selAvatar || ""))
-              ? selAvatar
-              : normalizeAvatarId(selAvatar);
-            const patch = { displayName: newName, avatar: nextAvatar, targetBand: newBand, bio: newBio, lastActive: new Date().toISOString() };
-            await db(`lp_users/${curU.uid}`, "PATCH", patch);
-            if (cache[curU.uid]) {
-              Object.assign(cache[curU.uid], patch);
-              saveCache();
-            }
-            renderTopBar();
-            msg = "Đã cập nhật hồ sơ cá nhân thành công!";
-            err = "";
-          } catch (e) {
-            err = "Không lưu được lên máy chủ. Vui lòng kiểm tra kết nối mạng.";
-          }
-          render();
-        };
-      } else if (tab === "pw") {
-        box.querySelector("#btnChangePw").onclick = async () => {
-          const oldP = box.querySelector("#pwOld").value;
-          const newP = box.querySelector("#pwNew").value;
-          const newP2 = box.querySelector("#pwNew2").value;
-          msg = ""; err = "";
-          if (!oldP || !newP) { err = "Vui lòng nhập đầy đủ mật khẩu hiện tại và mật khẩu mới."; return render(); }
-          if (newP.length < 6) { err = "Mật khẩu mới phải từ 6 ký tự trở lên."; return render(); }
-          if (newP !== newP2) { err = "Mật khẩu mới nhập lại chưa khớp."; return render(); }
-          const btn = box.querySelector("#btnChangePw");
-          btn.disabled = true; btn.textContent = "Đang cập nhật...";
-          try {
-            const loginEmail = (session && session.email) || curU.email || (curU.username + "@" + INTERNAL_EMAIL_DOMAIN);
-            const verified = await fbSignIn(loginEmail, oldP);
-            const updated = await fbUpdatePassword(verified.idToken, newP);
-            if (session) {
-              session.idToken = updated.idToken || verified.idToken;
-              if (updated.refreshToken) session.refreshToken = updated.refreshToken;
-              session.expiresAt = Date.now() + Math.max(60, Number(updated.expiresIn || 3600)) * 1000;
-              saveSession();
-            }
-            msg = "Đã đổi mật khẩu thành công (toàn bộ tiến độ học được giữ nguyên vẹn)!";
-          } catch (e) {
-            err = (e && e.message) ? e.message : "Lỗi kết nối mạng khi đổi mật khẩu, vui lòng thử lại.";
-          }
+          const nextAvatar = isAllowedAvatarDataUrl(selAvatar) ? selAvatar : normalizeAvatarId(selAvatar);
+          saveLocalProfile(Object.assign({}, curU, {
+            displayName: newName,
+            avatar: nextAvatar,
+            targetBand: newBand,
+            bio: newBio
+          }));
+          try { localStorage.setItem("lp_target_ielts_band", newBand); } catch (e) {}
+          renderTopBar();
+          msg = "Đã lưu hồ sơ cục bộ trên thiết bị thành công!";
+          err = "";
           render();
         };
       }
@@ -2696,650 +1986,62 @@
     render();
   }
 
-  /* ---------- ĐĂNG NHẬP / ĐĂNG KÝ (Firebase Authentication) ---------- */
-  function setupPassToggles(container) {
-    (container || document).querySelectorAll(".s4-pass-toggle").forEach(btn => {
-      btn.onclick = (e) => {
-        e.preventDefault();
-        const wrap = btn.closest(".s4-pass-wrap");
-        const inp = wrap ? wrap.querySelector("input") : null;
-        if (!inp) return;
-        const isPass = inp.type === "password";
-        inp.type = isPass ? "text" : "password";
-        btn.innerHTML = isPass ? uiIcon("eyeOff", 15) : uiIcon("eye", 15);
-        btn.title = isPass ? "Ẩn mật khẩu" : "Hiện mật khẩu";
-      };
-    });
-  }
-
-  function openLoginModal(forceLock) {
+  /* ---------- Chế độ Zero-PII & Sứ mệnh Cộng đồng ---------- */
+  function openLoginModal() {
     const { box } = newModal();
-    let mode = "login"; // "login" | "register" | "forgot"
-    let flash = sessionStorage.getItem("s4_logout_msg") || "";
-    sessionStorage.removeItem("s4_logout_msg");
-    let busy = false;
-
-    function render(errMsg, infoMsg) {
-      const canClose = !forceLock || !config.authEnforced || !!getCurrentUser();
-
-      let bodyHtml = "";
-      if (mode === "forgot") {
-        bodyHtml = `
-          <div style="font-weight:700;font-size:14.5px;margin-bottom:4px;color:#2563eb;">Khôi phục mật khẩu qua Email</div>
-          <div style="font-size:12.5px;color:#64748b;margin-bottom:12px;line-height:1.5;">
-            Nhập <b>Email thật</b> bạn đã dùng để đăng ký, Firebase sẽ gửi liên kết đặt lại mật khẩu an toàn trực tiếp tới hộp thư của bạn.
-            <br><span style="font-size:11.5px;">(Nếu đăng ký bằng tên ngắn không dùng Email thật, vui lòng liên hệ Quản trị viên để được hỗ trợ.)</span>
-          </div>
-          <form id="s4ForgotForm">
-            <input class="s4-input" id="inpForgotEmail" type="email" placeholder="Nhập Email đã đăng ký (VD: ban@gmail.com)" autocomplete="email" required>
-            <button type="submit" class="s4-btn" id="btnDoForgot">Gửi Liên Kết Đặt Lại Mật Khẩu</button>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
-              <a href="#" id="linkBackLogin" style="font-size:12.5px;color:#2563eb;text-decoration:none;font-weight:700;">← Quay lại Đăng nhập</a>
-            </div>
-          </form>
-        `;
-      } else {
-        bodyHtml = `
-          <p style="font-size:13px;color:var(--lg-ink-muted,#64748b);margin:8px 0 12px 0;">
-            Đăng nhập để lưu trữ và đồng bộ tiến độ học tập an toàn trên mọi thiết bị.
-          </p>
-          <div class="s4-tabs">
-            <button class="s4-tab ${mode === "login" ? "active" : ""}" id="tabLogin" type="button">Đăng nhập</button>
-            <button class="s4-tab ${mode === "register" ? "active" : ""}" id="tabReg" type="button">Tạo tài khoản mới</button>
-          </div>
-          <form id="s4AuthForm">
-            ${mode === "register" ? `<input class="s4-input" id="inpDisplay" placeholder="Họ tên hiển thị (VD: Minh Anh)" maxlength="40" required>` : ""}
-            <input class="s4-input" id="inpUser" placeholder="${mode === "register" ? "Email (khuyên dùng) hoặc tên đăng nhập (3-20 ký tự)" : "Email hoặc Tên đăng nhập (@username)"}" autocomplete="username" autocapitalize="off" required>
-            <div class="s4-pass-wrap">
-              <input class="s4-input" id="inpPass" type="password" placeholder="${mode === "register" ? "Mật khẩu (tối thiểu 6 ký tự)" : "Mật khẩu"}" autocomplete="${mode === "login" ? "current-password" : "new-password"}" required>
-              <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
-            </div>
-            ${mode === "login" ? `<div style="display:flex;justify-content:flex-end;margin-top:-4px;margin-bottom:10px;"><a href="#" id="linkForgot" style="font-size:12px;color:#2563eb;text-decoration:none;font-weight:600;">Quên mật khẩu?</a></div>` : `<div style="font-size:11.5px;color:#64748b;margin:-4px 0 10px 0;">Khuyên dùng Email thật để tự khôi phục mật khẩu nếu quên.</div>`}
-            <button type="submit" class="s4-btn" id="s4Submit">${mode === "login" ? "Đăng nhập vào học" : "Đăng ký & Vào học"}</button>
-          </form>
-        `;
-      }
-
-      box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <img src="${getLogoPath()}" alt="Logo" style="width:34px;height:34px;border-radius:9px;">
-            <h3 style="margin:0;font-size:18px;font-weight:800;">LinguaPath</h3>
-          </div>
-          ${canClose ? `<button class="s4-top-btn" style="color:inherit;padding:6px 8px;" id="s4Close">${uiIcon("close", 15)}</button>` : ""}
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img src="${getLogoPath()}" alt="Logo" style="width:34px;height:34px;border-radius:9px;">
+          <h3 style="margin:0;font-size:18px;font-weight:800;">LinguaPath — Không cần tài khoản</h3>
         </div>
-        ${flash ? `<div class="s4-info" style="display:flex;align-items:center;gap:6px;">${uiIcon("info", 15)} <span>${esc(flash)}</span></div>` : ""}
-        ${infoMsg ? `<div class="s4-info" style="display:flex;align-items:center;gap:6px;">${uiIcon("info", 15)} <span>${esc(infoMsg)}</span></div>` : ""}
-        ${errMsg ? `<div class="s4-err" style="display:flex;align-items:center;gap:6px;">${uiIcon("alert", 15)} <span>${esc(errMsg)}</span></div>` : ""}
-        ${bodyHtml}
-      `;
-
-      flash = "";
-      const c = box.querySelector("#s4Close"); if (c) c.onclick = closeModals;
-      const tl = box.querySelector("#tabLogin"); if (tl) tl.onclick = () => { mode = "login"; render(); };
-      const tr = box.querySelector("#tabReg"); if (tr) tr.onclick = () => { mode = "register"; render(); };
-      const lf = box.querySelector("#linkForgot"); if (lf) lf.onclick = (e) => { e.preventDefault(); mode = "forgot"; render(); };
-      const bl = box.querySelector("#linkBackLogin"); if (bl) bl.onclick = (e) => { e.preventDefault(); mode = "login"; render(); };
-
-      setupPassToggles(box);
-
-      const forgotForm = box.querySelector("#s4ForgotForm");
-      if (forgotForm) {
-        forgotForm.onsubmit = async (e) => {
-          e.preventDefault();
-          if (busy) return;
-          const mailInp = (box.querySelector("#inpForgotEmail").value || "").trim().toLowerCase();
-          if (!EMAIL_RE.test(mailInp) || mailInp.endsWith("@" + INTERNAL_EMAIL_DOMAIN)) {
-            return render("Vui lòng nhập Email thật hợp lệ đã dùng khi đăng ký.");
-          }
-          const btnF = box.querySelector("#btnDoForgot");
-          busy = true; btnF.disabled = true; btnF.textContent = "Đang gửi...";
-          try {
-            await fbSendPasswordReset(mailInp);
-            busy = false;
-            mode = "login";
-            render("", "Nếu Email này đã đăng ký, hệ thống đã gửi liên kết đặt lại mật khẩu. Vui lòng kiểm tra hộp thư (kể cả mục Spam).");
-          } catch (err) {
-            busy = false;
-            render((err && err.message) ? err.message : "Không thể gửi yêu cầu khôi phục mật khẩu.");
-          }
-        };
-      }
-
-      const authForm = box.querySelector("#s4AuthForm");
-      if (authForm) authForm.onsubmit = onSubmit;
-    }
-
-    async function onSubmit(ev) {
-      ev.preventDefault();
-      if (busy) return;
-      const btn = box.querySelector("#s4Submit");
-      const raw = box.querySelector("#inpUser").value.trim().toLowerCase();
-      const pass = box.querySelector("#inpPass").value;
-      busy = true; btn.disabled = true; btn.textContent = "Đang xử lý...";
-      try {
-        if (mode === "login") {
-          const r = await doLogin(raw, pass);
-          if (!r.ok) throw new Error(r.msg);
-          closeModals(); location.reload();
-        } else {
-          const disp = (box.querySelector("#inpDisplay").value.trim() || raw).slice(0, 40);
-          const r = await doRegister(raw, pass, disp);
-          if (!r.ok) throw new Error(r.msg);
-          closeModals(); location.reload();
-        }
-      } catch (e) {
-        busy = false;
-        render(e && e.message ? e.message : "Có lỗi xảy ra, vui lòng thử lại.");
-      }
-    }
-
-    render();
+        <button class="s4-top-btn" style="color:inherit;padding:6px 8px;" id="s4Close">${uiIcon("close", 15)}</button>
+      </div>
+      <div class="s4-info" style="margin-top:12px;line-height:1.55;">
+        Để tuân thủ <strong>Luật Bảo vệ Dữ liệu Cá nhân 91/2025/QH15 (Zero-PII)</strong>, LinguaPath mở khóa miễn phí 100% bài học ngay lập tức mà <strong>không thu thập email hay tài khoản</strong> trên máy chủ.
+      </div>
+      <p style="font-size:13px;line-height:1.55;margin:0 0 14px 0;color:var(--lg-ink-sub,#475569);">
+        Tiến độ học và tủ sách của bạn được lưu an toàn ngay trên thiết bị này. Khi cần chuyển sang máy khác, hãy dùng tính năng <strong>Xuất / Nhập tệp sao lưu JSON</strong>.
+      </p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <a class="s4-btn" href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" style="text-decoration:none;flex:1;">${uiIcon("backup", 15)} Mở Sao lưu / Khôi phục JSON</a>
+        <button type="button" class="s4-top-btn" id="s4CloseBtn" style="padding:10px 16px;">Đóng</button>
+      </div>`;
+    box.querySelector("#s4Close").onclick = closeModals;
+    box.querySelector("#s4CloseBtn").onclick = closeModals;
   }
 
   function openDonateModal() {
-    const u = getCurrentUser();
-    const { box } = newModal("wide");
-
-    function renderContent() {
-      const bank = String(config.bankCode || "").trim();
-      const acc = String(config.bankAccount || "").trim();
-      const owner = String(config.bankOwner || "").trim();
-      const noteText = config.contactNote || DEFAULT_CONFIG.contactNote;
-      const donateReady = Boolean(config.donateEnabled && bank && acc && owner && u);
-
-      if (!donateReady) {
-        box.innerHTML = `
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-            <h3 style="margin:0;font-size:17.5px;display:flex;align-items:center;gap:8px;color:#10b981;">
-              ${uiIcon("leaf", 18)} <span>LinguaPath — Miễn phí 100% vì Cộng đồng</span>
-            </h3>
-            <button type="button" class="s4-top-btn" style="color:inherit;padding:6px 8px;cursor:pointer;" id="s4Close" onclick="window.S4Auth.closeModals()">${uiIcon("close", 15)}</button>
-          </div>
-          <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.28);padding:12px 14px;border-radius:12px;margin-bottom:12px;font-size:13px;line-height:1.55;">
-            ${esc(noteText)}
-            <div style="margin-top:8px;font-size:12.5px;opacity:0.88;">
-              Toàn bộ khóa học, từ vựng SRS và công cụ AI trên LinguaPath đều mở tự do 100% không thu phí và bảo vệ quyền riêng tư của người học.
-            </div>
-          </div>
-          <div style="display:flex;justify-content:flex-end;">
-            <button type="button" class="s4-top-btn" id="s4CloseBottom" onclick="window.S4Auth.closeModals()" style="padding:7px 16px;font-size:13px;cursor:pointer;">Đóng</button>
-          </div>`;
-        box.querySelector("#s4Close").onclick = closeModals;
-        return;
-      }
-
-      const memo = config.transferMemo || ("UNG HO LINGUAPATH" + (u && u.username ? " " + u.username.toUpperCase() : ""));
-      const qrUrl = "https://img.vietqr.io/image/" + encodeURIComponent(bank) + "-" + encodeURIComponent(acc) + "-compact2.svg?addInfo=" + encodeURIComponent(memo) + "&accountName=" + encodeURIComponent(owner);
-
-      box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <h3 style="margin:0;font-size:17.5px;display:flex;align-items:center;gap:8px;color:#e11d48;">
-            ${uiIcon("heart", 18)} <span>Ủng hộ dự án</span>
-          </h3>
-          <button type="button" class="s4-top-btn" style="color:inherit;padding:6px 8px;cursor:pointer;" id="s4Close" onclick="window.S4Auth.closeModals()">${uiIcon("close", 15)}</button>
-        </div>
-
-        <div style="background:linear-gradient(135deg,#fff1f2,#fef3c7);border:1px solid #fda4af;color:#881337;padding:9px 12px;border-radius:12px;margin-bottom:12px;font-size:12.5px;font-weight:600;line-height:1.45;">
-          Miễn phí 100% cho cộng đồng — ${esc(noteText)}
-        </div>
-
-        <div class="s4-donate-grid">
-          <div style="text-align:center;">
-            <div id="qrBox" style="background:#fff;padding:8px;border-radius:12px;box-shadow:0 4px 14px rgba(0,0,0,0.08);display:inline-flex;flex-direction:column;align-items:center;justify-content:center;min-width:192px;min-height:224px;max-width:100%;color:#0f172a;">
-              <div id="qrLoading" style="font-size:12px;font-weight:600;color:#475569;padding:8px 4px;">Đang tải mã VietQR...</div>
-              <img src="${qrUrl}" alt="VietQR Donate" referrerpolicy="no-referrer" decoding="async" style="width:176px;height:208px;object-fit:contain;display:block;margin:0 auto;border-radius:6px;" id="qrImg">
-              <div id="qrFallback" style="display:none;width:176px;min-height:196px;padding:12px 8px;border:1.5px dashed #cbd5e1;border-radius:8px;background:#f8fafc;color:#0f172a;flex-direction:column;align-items:center;justify-content:center;gap:6px;line-height:1.45;">
-                <div style="font-size:13px;font-weight:800;color:#be123c;">${esc(bank)}</div>
-                <div style="font-size:13px;font-weight:800;color:#1d4ed8;word-break:break-all;">STK: ${esc(acc)}</div>
-                <div style="font-size:11px;color:#475569;">Chưa tải được QR. Dùng nút Sao chép bên cạnh để chuyển khoản nhanh.</div>
-                <button type="button" id="btnRetryQr" class="s4-top-btn" style="margin-top:4px;font-size:11.5px;padding:5px 10px;background:#fff;color:#0f172a;border:1px solid #cbd5e1;cursor:pointer;">${uiIcon("refresh", 13)} Thử lại</button>
-              </div>
-            </div>
-          </div>
-
-          <div style="display:flex;flex-direction:column;gap:7px;font-size:12.5px;min-width:0;">
-            <div class="s4-donate-row">
-              <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;"><span style="color:var(--muted,#64748b);font-size:11px;">Ngân hàng:</span><br><b style="font-size:13.5px;">${esc(bank)}</b></div>
-              <button class="s4-top-btn" data-copy="${esc(bank)}" style="font-size:11px;padding:4px 9px;">Sao chép</button>
-            </div>
-
-            <div class="s4-donate-row">
-              <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;"><span style="color:var(--muted,#64748b);font-size:11px;">Số tài khoản:</span><br><b style="font-size:14px;letter-spacing:0.5px;color:#2563eb;">${esc(acc)}</b></div>
-              <button class="s4-top-btn" data-copy="${esc(acc)}" style="font-size:11px;padding:4px 9px;">Sao chép</button>
-            </div>
-
-            <div class="s4-donate-row">
-              <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;"><span style="color:var(--muted,#64748b);font-size:11px;">Chủ tài khoản:</span><br><b>${esc(owner)}</b></div>
-              <button class="s4-top-btn" data-copy="${esc(owner)}" style="font-size:11px;padding:4px 9px;">Sao chép</button>
-            </div>
-
-            <div class="s4-donate-row-memo">
-              <div style="min-width:0;overflow:hidden;text-overflow:ellipsis;">
-                <span style="color:#9f1239;font-size:11px;font-weight:700;">Nội dung CK:</span><br>
-                <b style="font-size:13px;color:#e11d48;font-family:monospace;word-break:break-all;">${esc(memo)}</b>
-              </div>
-              <button class="s4-top-btn donate" data-copy="${esc(memo)}" style="font-size:11px;padding:4px 9px;">Sao chép</button>
-            </div>
-          </div>
-        </div>
-
-        <div style="margin-top:10px;display:flex;justify-content:flex-end;">
-          <button type="button" class="s4-top-btn" id="s4CloseBottom" onclick="window.S4Auth.closeModals()" style="padding:7px 16px;font-size:13px;cursor:pointer;">Đóng</button>
-        </div>
-      `;
-
-      const qrImg = box.querySelector("#qrImg");
-      const qrLoading = box.querySelector("#qrLoading");
-      const qrFallback = box.querySelector("#qrFallback");
-      const btnRetryQr = box.querySelector("#btnRetryQr");
-      const showQrSuccess = () => {
-        if (qrLoading) qrLoading.style.display = "none";
-        if (qrFallback) qrFallback.style.display = "none";
-        if (qrImg) qrImg.style.display = "block";
-      };
-      const showQrFallback = () => {
-        if (qrLoading) qrLoading.style.display = "none";
-        if (qrImg) qrImg.style.display = "none";
-        if (qrFallback) qrFallback.style.display = "flex";
-      };
-      if (qrImg) {
-        qrImg.onload = () => {
-          if (qrImg.naturalWidth > 0) showQrSuccess();
-          else showQrFallback();
-        };
-        qrImg.onerror = showQrFallback;
-        if (qrImg.complete) {
-          if (qrImg.naturalWidth > 0) showQrSuccess();
-          else showQrFallback();
-        }
-      }
-      if (btnRetryQr && qrImg) {
-        btnRetryQr.onclick = () => {
-          if (qrFallback) qrFallback.style.display = "none";
-          if (qrLoading) qrLoading.style.display = "block";
-          qrImg.style.display = "block";
-          qrImg.src = qrUrl + "&_t=" + Date.now();
-        };
-      }
-
-      box.querySelector("#s4Close").onclick = closeModals;
-      box.querySelectorAll("[data-copy]").forEach(btn => {
-        btn.onclick = async () => {
-          const val = btn.dataset.copy;
-          try {
-            await navigator.clipboard.writeText(val);
-            const orig = btn.textContent;
-            btn.textContent = "Đã chép";
-            setTimeout(() => { btn.textContent = orig; }, 1500);
-          } catch (e) {
-            if (window.S4UI && typeof window.S4UI.prompt === "function") {
-              await window.S4UI.prompt("Sao chép nội dung bên dưới:", val, { title: "Sao chép thủ công", readOnly: true, confirmText: "Đóng" });
-            } else {
-              prompt("Sao chép:", val);
-            }
-          }
-        };
-      });
-    }
-
-    renderContent();
+    const { box } = newModal();
+    box.innerHTML = `
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+        <h3 style="margin:0;font-size:17.5px;display:flex;align-items:center;gap:8px;color:#059669;">
+          ${uiIcon("shield", 18)} <span>Sứ mệnh Phi lợi nhuận &amp; Quyền riêng tư</span>
+        </h3>
+        <button type="button" class="s4-top-btn" style="color:inherit;padding:6px 8px;cursor:pointer;" id="s4Close">${uiIcon("close", 15)}</button>
+      </div>
+      <div style="background:rgba(16,185,129,0.1);border:1px solid rgba(16,185,129,0.28);padding:12px 14px;border-radius:12px;margin-bottom:12px;font-size:13px;line-height:1.6;">
+        <strong>100% Miễn phí cho cộng đồng — Zero-PII (Luật 91/2025/QH15):</strong>
+        <ul style="margin:8px 0 0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+          <li><strong>Không thu thập dữ liệu cá nhân:</strong> Không yêu cầu đăng nhập, không lưu email, tên thật, số điện thoại hay lịch sử học lên máy chủ bên ngoài.</li>
+          <li><strong>Lưu trữ 100% cục bộ:</strong> Tiến độ học, từ vựng SRS và tệp sách Tủ Sách nằm hoàn toàn trên trình duyệt của bạn (<code>localStorage</code> / <code>IndexedDB</code>).</li>
+          <li><strong>AI Minh bạch (On-Device &amp; BYOK):</strong> Chấm điểm định lượng và Whisper chạy trên thiết bị; chỉ gửi dữ liệu ra ngoài khi bạn chủ động nhập API Key riêng (BYOK) trong Trung tâm Cài đặt.</li>
+        </ul>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+        <a href="${esc(resolveFromRoot("settings/index.html#sec-data"))}" class="s4-top-btn" style="text-decoration:none;">${uiIcon("backup", 14)} Sao lưu / Xuất JSON</a>
+        <button type="button" class="s4-btn" id="s4CloseBottom" style="width:auto;padding:9px 18px;background:#059669;">Đã rõ</button>
+      </div>`;
+    box.querySelector("#s4Close").onclick = closeModals;
+    box.querySelector("#s4CloseBottom").onclick = closeModals;
   }
-  /* ---------- BẢNG QUẢN TRỊ ADMIN (Firebase Authentication) ---------- */
 
-  function openAdminModal(startTab) {
-    if (!isAdmin()) return;
-    const { box } = newModal("wide");
-    let tab = startTab || "users"; // "users" | "settings"
-    let users = null, loading = false, msg = "";
-    let userSearch = "", userFilter = "all", searchTimer = null;
-    let adminDeniedUid = "";
-
-    async function load() {
-      loading = true;
-      adminDeniedUid = "";
-      render();
-      try {
-        if (tab === "users") {
-          users = (await db("lp_users")) || {};
-        }
-        msg = "";
-      } catch (e) {
-        if (isAuthDeniedErr(e)) {
-          adminDeniedUid = (session && session.uid) || "";
-          users = null;
-          msg = "";
-        } else {
-          msg = "Không tải được dữ liệu từ máy chủ. Kiểm tra kết nối mạng.";
-        }
-      }
-      loading = false; render();
+  function openAdminModal() {
+    if (window.S4UI && typeof window.S4UI.toast === "function") {
+      window.S4UI.toast("info", "Chế độ Zero-PII lưu cục bộ không sử dụng quản trị đám mây.");
     }
-
-    function adminDeniedHtml() {
-      return `
-        <div class="s4-stat-box" style="padding:14px 16px;">
-          <div style="font-weight:800;font-size:14.5px;color:#dc2626;margin-bottom:6px;display:flex;align-items:center;gap:6px;">
-            ${uiIcon("shield", 16)} <span>UID chưa được cấp quyền trong nhánh lp_admins</span>
-          </div>
-          <div style="font-size:12.5px;line-height:1.5;color:var(--lg-ink-muted,#64748b);">
-            Để bảo mật tuyệt đối, chỉ các tài khoản có UID trong nhánh <code>lp_admins</code> trên Firebase Console mới có quyền quản trị.
-          </div>
-          ${adminDeniedUid ? `
-            <div class="s4-info" style="margin-top:10px;line-height:1.5;">
-              <b>UID tài khoản hiện tại của bạn:</b><br>
-              <code style="display:inline-block;margin-top:4px;padding:3px 7px;border-radius:6px;background:rgba(15,23,42,0.08);user-select:all;word-break:break-all;">${esc(adminDeniedUid)}</code>
-              <div style="margin-top:6px;font-size:12px;">
-                Vào <b>Firebase Console → Realtime Database → Data</b>, tạo node <code>lp_admins</code> với giá trị <code>"${esc(adminDeniedUid)}": true</code> rồi bấm <b>Kiểm tra lại</b>.
-              </div>
-              <div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;">
-                <button type="button" class="s4-mini" style="background:#2563eb;" data-act="copy-uid" data-v="${esc(adminDeniedUid)}">Sao chép UID</button>
-                <button type="button" class="s4-mini" style="background:#16a34a;" data-act="retry-load">Kiểm tra lại quyền</button>
-              </div>
-            </div>` : ""}
-        </div>`;
-    }
-
-    function usersHtml() {
-      const allUsers = Object.keys(users || {})
-        .filter(k => users[k] && typeof users[k] === "object" && !users[k].deleted && users[k].username)
-        .map(k => Object.assign({ uid: k }, users[k]));
-      const totalCount = allUsers.length;
-      const activeCount = allUsers.filter(u => u.status !== "blocked").length;
-      const blockedCount = allUsers.filter(u => u.status === "blocked").length;
-
-      const q = userSearch.trim().toLowerCase();
-      const filtered = allUsers.filter(u => {
-        if (q && !(String(u.username || "").toLowerCase().includes(q) || String(u.displayName || "").toLowerCase().includes(q) || String(u.email || "").toLowerCase().includes(q))) return false;
-        if (userFilter === "active") return u.status !== "blocked";
-        if (userFilter === "blocked") return u.status === "blocked";
-        return true;
-      }).sort((a, b) => {
-        if ((a.role === "admin") !== (b.role === "admin")) return a.role === "admin" ? -1 : 1;
-        const ca = String(a.createdAt || "");
-        const cb = String(b.createdAt || "");
-        if (ca !== cb) return cb.localeCompare(ca);
-        return String(a.username || "").localeCompare(String(b.username || ""));
-      });
-
-      const myUid = sessionKey();
-      const rows = filtered.map(it => {
-        const isAdm = it.role === "admin" || it.uid === myUid;
-        return `<tr>
-          <td>
-            <div style="display:flex;align-items:center;gap:8px;">
-              ${renderAvatarHtml(it.avatar, 30, it.displayName || it.username)}
-              <div>
-                <b>${esc(it.displayName || it.username)}</b> <span style="color:#64748b;font-size:11.5px;">(@${esc(it.username)})</span>
-                <div style="font-size:11px;color:#64748b;">
-                  ${it.isRealEmail && it.email ? esc(it.email) + " • " : ""}Đăng ký: ${esc(it.createdAt || "—")}${it.targetBand ? " • Band " + esc(it.targetBand) : ""}
-                </div>
-              </div>
-            </div>
-          </td>
-          <td>
-            ${isAdm ? '<span class="s4-badge s4-badge-admin">Quản trị viên</span>' :
-              it.status === "blocked" ? '<span class="s4-badge s4-badge-blocked">Đã khóa</span>' :
-              '<span class="s4-badge s4-badge-active">Hoạt động</span>'}
-          </td>
-          <td>
-            <div style="display:flex;gap:4px;flex-wrap:wrap;">
-              ${it.isRealEmail && it.email ? `<button class="s4-mini" style="background:#0284c7;" data-act="sendreset" data-v="${esc(it.uid)}" title="Gửi email đặt lại mật khẩu qua Firebase Auth">Gửi MK</button>` : ""}
-              ${isAdm ? "" : `
-                <button class="s4-mini" style="background:${it.status === "blocked" ? "#16a34a" : "#dc2626"};" data-act="block" data-v="${esc(it.uid)}">${it.status === "blocked" ? "Mở khóa" : "Khóa"}</button>
-                <button class="s4-mini" style="background:#64748b;" data-act="deluser" data-v="${esc(it.uid)}">Xóa</button>
-              `}
-            </div>
-          </td>
-        </tr>`;
-      }).join("");
-
-      return `
-        <div class="s4-kpi-grid" style="grid-template-columns:repeat(3,1fr);">
-          <div class="s4-stat-box" style="text-align:center;padding:9px;">
-            <div style="font-size:18px;font-weight:800;color:#2563eb;">${totalCount}</div>
-            <div style="font-size:11px;color:#64748b;">Tổng tài khoản</div>
-          </div>
-          <div class="s4-stat-box" style="text-align:center;padding:9px;">
-            <div style="font-size:18px;font-weight:800;color:#16a34a;">${activeCount}</div>
-            <div style="font-size:11px;color:#64748b;">Đang hoạt động</div>
-          </div>
-          <div class="s4-stat-box" style="text-align:center;padding:9px;">
-            <div style="font-size:18px;font-weight:800;color:#dc2626;">${blockedCount}</div>
-            <div style="font-size:11px;color:#64748b;">Đã bị khóa</div>
-          </div>
-        </div>
-
-        <div style="display:flex;gap:8px;margin-bottom:8px;flex-wrap:wrap;">
-          <input class="s4-input" id="admSearchUser" placeholder="Tìm kiếm theo tên, email hoặc @username..." value="${esc(userSearch)}" style="flex:1;min-width:180px;margin:0;padding:8px 11px;">
-          <select class="s4-input" id="admFilterUser" style="width:auto;margin:0;padding:8px 11px;">
-            <option value="all" ${userFilter === "all" ? "selected" : ""}>Tất cả (${totalCount})</option>
-            <option value="active" ${userFilter === "active" ? "selected" : ""}>Hoạt động (${activeCount})</option>
-            <option value="blocked" ${userFilter === "blocked" ? "selected" : ""}>Đã khóa (${blockedCount})</option>
-          </select>
-        </div>
-
-        <div class="s4-table-wrap">
-          <table class="s4-table">
-            <thead><tr><th>Tài khoản</th><th>Trạng thái</th><th>Thao tác</th></tr></thead>
-            <tbody>${rows || `<tr><td colspan="3" style="color:#64748b;text-align:center;padding:16px;">Không tìm thấy tài khoản phù hợp.</td></tr>`}</tbody>
-          </table>
-        </div>`;
-    }
-
-    function settingsHtml() {
-      return `
-        <div class="s4-info" style="line-height:1.5;">Hệ thống đang dùng <b>Firebase Authentication</b> và nhánh riêng tư <code>lp_*</code> (<code>lp_config</code> chỉ đọc sau khi đăng nhập — đóng hoàn toàn lộ PII vô danh, IDOR &amp; brute-force).</div>
-        <div style="font-weight:800;font-size:14.5px;color:#2563eb;margin-bottom:8px;">Cấu hình Chung &amp; Quyền riêng tư:</div>
-        <label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:700;margin-bottom:10px;cursor:pointer;">
-          <input type="checkbox" id="admDonateEnabled" ${config.donateEnabled ? "checked" : ""} style="width:16px;height:16px;">
-          <span>Bật mục QR Ủng hộ (Donate) cho học viên đã đăng nhập (mặc định TẮT để bảo vệ thông tin cá nhân)</span>
-        </label>
-        <div style="margin-bottom:8px;">
-          <label style="font-size:12px;font-weight:700;">Thông điệp cộng đồng:</label>
-          <textarea class="s4-input" id="admNote" rows="2" style="font-family:inherit;resize:vertical;">${esc(config.contactNote || "")}</textarea>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;">
-          <div>
-            <label style="font-size:12px;font-weight:700;">Mã Ngân hàng (chỉ lưu khi bật Donate):</label>
-            <input class="s4-input" id="admBankCode" value="${esc(config.bankCode || '')}" placeholder="VD: MB, VCB, TCB...">
-          </div>
-          <div>
-            <label style="font-size:12px;font-weight:700;">Số Tài Khoản (chỉ lưu khi bật Donate):</label>
-            <input class="s4-input" id="admBankAcc" value="${esc(config.bankAccount || '')}" placeholder="Để trống nếu tắt Donate">
-          </div>
-        </div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px;">
-          <div>
-            <label style="font-size:12px;font-weight:700;">Tên Chủ Tài Khoản (viết hoa không dấu):</label>
-            <input class="s4-input" id="admBankOwner" value="${esc(config.bankOwner || '')}" placeholder="Để trống nếu tắt Donate">
-          </div>
-          <div>
-            <label style="font-size:12px;font-weight:700;">Nội dung chuyển khoản gợi ý:</label>
-            <input class="s4-input" id="admTransferMemo" value="${esc(config.transferMemo || 'UNG HO LINGUAPATH')}" placeholder="VD: UNG HO LINGUAPATH">
-          </div>
-        </div>
-
-        <div style="height:1px;background:#e2e8f0;margin:14px 0;"></div>
-        <div style="font-weight:800;font-size:14px;color:#0f172a;margin-bottom:8px;">Đổi mật khẩu Quản trị viên (Admin):</div>
-        <div style="margin-bottom:8px;">
-          <div class="s4-pass-wrap">
-            <input class="s4-input" id="admCurPass" type="password" placeholder="Nhập mật khẩu Admin hiện tại (chỉ cần nếu muốn đổi MK)" autocomplete="current-password">
-            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
-          </div>
-        </div>
-        <div style="margin-bottom:12px;">
-          <div class="s4-pass-wrap">
-            <input class="s4-input" id="admNewPass" type="password" placeholder="Nhập mật khẩu Admin mới (tối thiểu 6 ký tự, để trống nếu không đổi)" autocomplete="new-password">
-            <button type="button" class="s4-pass-toggle" title="Hiện/Ẩn mật khẩu">${uiIcon("eye", 15)}</button>
-          </div>
-        </div>
-
-        <button class="s4-btn" data-act="savecfg">Lưu Toàn Bộ Cài Đặt</button>`;
-    }
-
-    function render() {
-      const admBanner = (tab === "users" && !adminDeniedUid && users) ? `
-        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:rgba(22,163,74,0.09);border:1px solid rgba(22,163,74,0.25);padding:7px 10px;border-radius:10px;margin-bottom:10px;font-size:12px;">
-          <span style="color:#15803d;font-weight:700;display:inline-flex;align-items:center;gap:5px;">
-            ${uiIcon("check", 14)} Firebase Auth Admin: ${esc((session && (session.email || session.username)) || "Đã xác thực")}
-          </span>
-          <button type="button" class="s4-mini" style="background:#2563eb;" data-act="retry-load">Làm mới</button>
-        </div>` : "";
-      box.innerHTML = `
-        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
-          <div style="display:flex;align-items:center;gap:10px;">
-            <img src="${getLogoPath()}" alt="Logo" style="width:30px;height:30px;border-radius:8px;">
-            <h3 style="margin:0;font-size:17.5px;">Quản Trị Hệ Thống</h3>
-          </div>
-          <button class="s4-top-btn" style="color:inherit;padding:6px 8px;" data-act="close">${uiIcon("close", 15)}</button>
-        </div>
-        <div class="s4-tabs">
-          <button class="s4-tab ${tab === "users" ? "active" : ""}" data-act="tab" data-v="users">${uiIcon("user", 14)} Quản lý học viên</button>
-          <button class="s4-tab ${tab === "settings" ? "active" : ""}" data-act="tab" data-v="settings">${uiIcon("settings", 14)} Cài đặt hệ thống</button>
-        </div>
-        ${msg ? `<div class="s4-err" style="display:flex;align-items:center;gap:6px;justify-content:space-between;flex-wrap:wrap;"><span style="display:inline-flex;align-items:center;gap:6px;">${uiIcon("alert", 15)} <span>${esc(msg)}</span></span><button type="button" class="s4-mini" style="background:#dc2626;" data-act="retry-load">Thử lại</button></div>` : ""}
-        ${loading ? `<div style="padding:20px;text-align:center;color:#64748b;">Đang tải dữ liệu từ máy chủ...</div>`
-          : tab === "users" ? (adminDeniedUid ? adminDeniedHtml() : (users ? admBanner + usersHtml() : "")) : settingsHtml()}
-      `;
-
-      setupPassToggles(box);
-
-      const sInp = box.querySelector("#admSearchUser");
-      if (sInp) {
-        sInp.oninput = () => {
-          userSearch = sInp.value;
-          const pos = sInp.selectionStart;
-          clearTimeout(searchTimer);
-          searchTimer = setTimeout(() => {
-            const curInp = box.querySelector("#admSearchUser");
-            const curPos = curInp ? curInp.selectionStart : pos;
-            render();
-            const nextInp = box.querySelector("#admSearchUser");
-            if (nextInp) {
-              try { nextInp.focus({ preventScroll: true }); nextInp.setSelectionRange(curPos, curPos); } catch (e) {}
-            }
-          }, 150);
-        };
-      }
-      const fSel = box.querySelector("#admFilterUser");
-      if (fSel) {
-        fSel.onchange = () => { userFilter = fSel.value; render(); };
-      }
-    }
-
-    async function guard(fn) {
-      try { await fn(); msg = ""; } catch (e) { msg = "Thao tác thất bại: " + (e && e.message ? e.message : "lỗi mạng"); render(); return false; }
-      return true;
-    }
-
-    box.addEventListener("click", async ev => {
-      const el = ev.target.closest("[data-act]");
-      if (!el) return;
-      const act = el.dataset.act, v = el.dataset.v;
-      if (act === "close") return closeModals();
-      if (act === "tab") { tab = v; return load(); }
-      if (act === "retry-load") return load();
-      if (act === "copy-uid" && v) {
-        try {
-          await navigator.clipboard.writeText(v);
-          el.textContent = "Đã sao chép";
-          setTimeout(() => { el.textContent = "Sao chép UID"; }, 1500);
-        } catch (e) {}
-        return;
-      }
-
-      if (act === "block" && users && users[v]) {
-        const nx = users[v].status === "blocked" ? "active" : "blocked";
-        if (await guard(async () => {
-          await db("lp_users/" + v, "PATCH", { status: nx });
-          users[v].status = nx;
-        })) render();
-        return;
-      }
-
-      if (act === "sendreset" && users && users[v]) {
-        const target = users[v];
-        if (!target.isRealEmail || !target.email) return;
-        if (await guard(async () => {
-          await fbSendPasswordReset(target.email);
-        })) {
-          if (window.S4UI) {
-            await window.S4UI.alert("Đã gửi email đặt lại mật khẩu tới " + target.email + "!", { title: "Đã gửi thành công", tone: "success" });
-          } else {
-            alert("Đã gửi email đặt lại mật khẩu tới " + target.email + "!");
-          }
-          render();
-        }
-        return;
-      }
-
-      if (act === "deluser" && users && users[v]) {
-        const unameLabel = users[v].username || v;
-        const okDel = (window.S4UI && typeof window.S4UI.confirm === "function")
-          ? await window.S4UI.confirm("Xóa hồ sơ & toàn bộ tiến độ học của @" + unameLabel + "?", {
-              title: "Xóa tài khoản",
-              tone: "danger",
-              confirmText: "Xóa tài khoản"
-            })
-          : confirm("Xóa hồ sơ & toàn bộ tiến độ học của @" + unameLabel + "?");
-        if (!okDel) return;
-        if (await guard(async () => {
-          await db("lp_users/" + v, "DELETE");
-          await db("lp_progress/" + v, "DELETE").catch(() => {});
-          delete users[v];
-        })) render();
-        return;
-      }
-
-      if (act === "savecfg") {
-        const donateOn = Boolean(box.querySelector("#admDonateEnabled") && box.querySelector("#admDonateEnabled").checked);
-        const note = box.querySelector("#admNote").value.trim() || DEFAULT_CONFIG.contactNote;
-        const bCode = (box.querySelector("#admBankCode") ? box.querySelector("#admBankCode").value.trim().toUpperCase() : "");
-        const bAcc = (box.querySelector("#admBankAcc") ? box.querySelector("#admBankAcc").value.trim() : "");
-        const bOwner = (box.querySelector("#admBankOwner") ? box.querySelector("#admBankOwner").value.trim().toUpperCase() : "");
-        const memo = (box.querySelector("#admTransferMemo") ? box.querySelector("#admTransferMemo").value.trim() : "") || "UNG HO LINGUAPATH";
-        const curP = box.querySelector("#admCurPass") ? box.querySelector("#admCurPass").value : "";
-        const np = box.querySelector("#admNewPass").value;
-
-        if (donateOn && (!bCode || !bAcc || !bOwner)) { msg = "Vui lòng nhập đầy đủ Ngân hàng, STK và Chủ TK khi bật Donate."; return render(); }
-        if (np && np.length < 6) { msg = "Mật khẩu Admin mới phải từ 6 ký tự."; return render(); }
-        if (np && !curP) { msg = "Vui lòng nhập mật khẩu Admin hiện tại để xác nhận đổi mật khẩu."; return render(); }
-
-        if (await guard(async () => {
-          config.donateEnabled = donateOn;
-          config.contactNote = note;
-          config.bankCode = donateOn ? bCode : "";
-          config.bankAccount = donateOn ? bAcc : "";
-          config.bankOwner = donateOn ? bOwner : "";
-          config.transferMemo = donateOn ? memo : "UNG HO LINGUAPATH";
-          saveConfig();
-          await pushConfig();
-          renderTopBar();
-
-          if (np && session && session.email) {
-            const verified = await fbSignIn(session.email, curP);
-            const updated = await fbUpdatePassword(verified.idToken, np);
-            session.idToken = updated.idToken || verified.idToken;
-            if (updated.refreshToken) session.refreshToken = updated.refreshToken;
-            session.expiresAt = Date.now() + Math.max(60, Number(updated.expiresIn || 3600)) * 1000;
-            saveSession();
-          }
-        })) {
-          if (window.S4UI) {
-            await window.S4UI.alert("Đã lưu cấu hình hệ thống thành công!", { title: "Đã lưu cấu hình", tone: "success" });
-          } else {
-            alert("Đã lưu cấu hình hệ thống thành công!");
-          }
-          render();
-        }
-        return;
-      }
-    });
-
-    load();
   }
-/* ---------- Cài app ---------- */
+/* ---------- Cài app (Pure PWA) ---------- */
   let deferredPrompt = null;
   window.addEventListener("beforeinstallprompt", e => { e.preventDefault(); deferredPrompt = e; });
 
@@ -3360,7 +2062,7 @@
           2. Chọn <b>"Thêm vào Màn hình chính"</b> → <b>Thêm</b>.
         </div>
         <div style="background:rgba(22,163,74,0.08);border:1px solid rgba(22,163,74,0.18);padding:11px 13px;border-radius:12px;">
-          <b>Android (Chrome):</b><br>
+          <b>Android / Desktop (Chrome / Edge):</b><br>
           1. Mở trang bằng <b>Chrome</b> → bấm menu <b>⋮</b>.<br>
           2. Chọn <b>"Thêm vào màn hình chính"</b> / <b>"Cài đặt ứng dụng"</b>.
           ${deferredPrompt ? `<button class="s4-btn" style="background:#16a34a;margin-top:10px;" id="btnNativeInstall">${uiIcon("zap", 15)} Cài đặt App ngay (1 chạm)</button>` : ""}
@@ -3376,29 +2078,11 @@
   function canAccessGrammarSection() { return true; }
 
   async function logout() {
-    const cur = session;
-    if (cur && cur.uid) {
-      let pushed = false;
-      clearTimeout(pushTimer);
-      try { pushed = await pushProgress(); } catch (e) {}
-      if (!pushed) { try { rawSet("lp_auth_profile_" + cur.uid, JSON.stringify(readProgress())); } catch (e) {} }
-      else {
-        rawRemove("lp_auth_sync_" + cur.uid);
-        rawRemove("lp_auth_tombs_" + cur.uid);
-      }
-      hookSuspended = true;
-      clearLocalProgressKeys();
-      hookSuspended = false;
-    }
-    HTML_CACHE_KEYS.forEach(k => rawRemove(k));
-    pendingOverwriteMem = null;
-    session = null;
-    saveSession();
-    location.reload();
+    // Chế độ Zero-PII lưu cục bộ: không xóa tiến độ học của người dùng.
+    closeModals();
   }
 
-  async function replaceLocalProgress(itemsMap, opts) {
-    opts = opts || {};
+  async function replaceLocalProgress(itemsMap) {
     const nextMap = {};
     Object.keys(itemsMap || {}).forEach(k => {
       if ((PROGRESS_KEYS.indexOf(k) >= 0 || isTrackedDraftKey(k)) && itemsMap[k] !== undefined && itemsMap[k] !== null) {
@@ -3406,78 +2090,52 @@
       }
     });
     writeProgress(nextMap);
-    const uid = sessionKey();
-    if (uid) {
-      if (opts.resetTombstones) setTombstones(uid, emptyTombs());
-      allowOverwriteOnce("all");
-      if (opts.syncNow) {
-        try {
-          await pushProgress();
-          const sy = getSync(uid) || {};
-          if (sy.lastCloudSyncErr) return { ok: false, error: sy.lastCloudSyncErr };
-          return { ok: true };
-        } catch (e) {
-          return { ok: false, error: (e && e.message) ? e.message : "Lỗi kết nối Cloud" };
-        }
-      }
-    }
+    refreshAfterDataChange("progress");
     return { ok: true };
   }
 
   const AUTH_API = {
-    getCurrentUser,
-    getUser: getCurrentUser,
-    isFullAccess,
-    isAdmin,
-    daysRemaining,
-    canAccessVocabTopic,
-    canAccessGrammarSection,
-    openLoginModal,
-    openProfileModal,
-    openDonateModal,
-    openAdminModal,
-    openInstallModal,
-    closeModals,
+    getCurrentUser, getUser: getCurrentUser, isFullAccess, isAdmin, daysRemaining,
+    canAccessVocabTopic, canAccessGrammarSection,
+    openLoginModal, openProfileModal, openDonateModal, openAdminModal, openInstallModal, closeModals,
     logout,
-    syncNow: async (opts) => {
-      if (opts && opts.push) return pushProgress();
-      return syncProgress(Boolean(opts && opts.forceMerge));
-    },
-    pushNow: () => pushProgress(),
+    syncNow: async () => ({ ok: true, localOnly: true }),
+    pushNow: async () => true,
     replaceLocalProgress: replaceLocalProgress,
-    scheduleCloudSync: onProgressChanged,
+    scheduleCloudSync: () => {},
     mergeProgress: mergeProgress,
     progressStats: progressStats,
     getProgressStats: () => progressStats(readProgress()),
     isToeicMockDraftKey: isToeicMockDraftKey,
     allowOverwriteOnce: allowOverwriteOnce,
-    isFirebaseConfigured: isFirebaseConfigured,
+    isFirebaseConfigured: () => false,
     resolveAppUrl: resolveFromRoot,
     renderAvatarHtml: renderAvatarHtml,
     updateQuickProfile: async (opts) => {
       const curU = getCurrentUser();
-      if (!curU || !curU.uid) throw new Error("not_logged_in");
       const o = opts || {};
       const nextName = o.displayName !== undefined
-        ? (String(o.displayName).trim() || curU.username || "Học viên").slice(0, 40)
+        ? (String(o.displayName).trim() || "Học viên").slice(0, 40)
         : curU.displayName;
       const nextBand = o.targetBand !== undefined
         ? String(o.targetBand).trim()
         : (curU.targetBand || "7.0");
-      const patch = { displayName: nextName, targetBand: nextBand, lastActive: new Date().toISOString() };
-      await db(`lp_users/${curU.uid}`, "PATCH", patch);
-      if (cache[curU.uid]) {
-        Object.assign(cache[curU.uid], patch);
-        saveCache();
-      }
+      const nextBio = o.bio !== undefined
+        ? String(o.bio).trim().slice(0, 100)
+        : (curU.bio || "");
+      const saved = saveLocalProfile(Object.assign({}, curU, {
+        displayName: nextName,
+        targetBand: nextBand,
+        bio: nextBio
+      }));
       renderTopBar();
-      return Object.assign({}, cache[curU.uid] || curU, patch);
+      return saved;
     }
   };
   window.S4Auth = AUTH_API;
   window.LPAuth = AUTH_API;
 
-  /* ---------- Khởi động (Không chặn hiển thị bởi mạng) ---------- */
+  /* ---------- Khởi động (100% Local-First, Không chặn hiển thị) ---------- */
   async function boot() {
     try {
       if (!document.documentElement.lang) {
@@ -3485,7 +2143,7 @@
       }
     } catch (e) {}
 
-    // Vẽ thanh tài khoản & kiểm tra thông báo bản quyền NGAY LẬP TỨC (0ms chờ mạng)
+    migrateLegacyAuthState();
     renderTopBar();
     setTimeout(checkFirstTimeCommunityDisclaimer, 250);
 
@@ -3493,52 +2151,18 @@
       const swPath = resolveFromRoot("sw.js", isHomePage() ? "./sw.js" : "../sw.js");
       navigator.serviceWorker.register(swPath).catch(() => {});
     }
-
-    // Tải cấu hình dùng chung ngầm ở nền, không làm đứng trang hay reload bất ngờ
-    fetchConfig().then(changed => {
-      if (changed) renderTopBar();
-    }).catch(() => {});
-
-    if (session && session.uid) {
-      refreshSession().catch(() => {});
-      syncProgress(false).catch(() => {});
-    }
   }
 
-  document.addEventListener("visibilitychange", () => {
-    const uid = sessionKey();
-    if (!uid) return;
-    if (document.visibilityState === "hidden") {
-      const s = getSync(uid);
-      if (s && s.dirty) pushProgress({ keepalive: true }).catch(() => {});
-    } else {
-      syncProgress(false).catch(() => {});
-    }
-  });
-  window.addEventListener("pagehide", () => {
-    const uid = sessionKey();
-    if (!uid) return;
-    const s = getSync(uid);
-    if (s && s.dirty) pushProgress({ keepalive: true }).catch(() => {});
-  });
-  window.addEventListener("online", () => {
-    const uid = sessionKey();
-    if (!uid) return;
-    const s = getSync(uid);
-    if (s && s.dirty) pushProgress().catch(() => {});
-  });
-
-  
-    
   /* =========================================================================
-   * THÔNG BÁO TÔN TRỌNG BẢN QUYỀN & SỨ MỆNH CHIA SẺ PHI LỢI NHUẬN
-   * Hiển thị 1 lần duy nhất khi người học vào web lần đầu tiên
+   * THÔNG BÁO BẢN QUYỀN, SỨ MỆNH PHI LỢI NHUẬN & QUYỀN RIÊNG TƯ ZERO-PII
+   * Hiển thị 1 lần khi người học vào web lần đầu tiên
    * ========================================================================= */
-  const K_DISCLAIMER_ACK = "linguapath_disclaimer_v2";
+  const K_DISCLAIMER_ACK = "linguapath_disclaimer_v3";
 
   function checkFirstTimeCommunityDisclaimer() {
     try {
       if (localStorage.getItem(K_DISCLAIMER_ACK) === "1") return;
+      rawRemove("linguapath_disclaimer_v2");
     } catch (e) {
       return;
     }
@@ -3550,7 +2174,7 @@
     modal.id = "lpDisclaimerModal";
     modal.style.cssText = "display:flex;align-items:center;justify-content:center;z-index:2147483647;position:fixed;inset:0;background:rgba(15,23,42,0.74);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);padding:16px;box-sizing:border-box;";
     modal.innerHTML = `
-      <div class="s4-disc-dialog" role="dialog" aria-modal="true" style="max-width:500px;width:100%;max-height:90vh;overflow-y:auto;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,0.45);animation:s4ModalIn 0.24s cubic-bezier(0.16,1,0.3,1);font-family:inherit;box-sizing:border-box;">
+      <div class="s4-disc-dialog" role="dialog" aria-modal="true" style="max-width:520px;width:100%;max-height:90vh;overflow-y:auto;border-radius:22px;box-shadow:0 24px 60px rgba(0,0,0,0.45);animation:s4ModalIn 0.24s cubic-bezier(0.16,1,0.3,1);font-family:inherit;box-sizing:border-box;">
         <div style="padding:18px 20px 12px;background:linear-gradient(135deg, rgba(16,185,129,0.14), rgba(245,158,11,0.1));border-bottom:1px solid var(--border, rgba(148,163,184,0.22));display:flex;align-items:center;gap:12px;">
           <div style="width:40px;height:40px;border-radius:12px;background:var(--primary, #10b981);color:#fff;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 14px rgba(16,185,129,0.35);">
             ${uiIcon("leaf", 20)}
@@ -3558,18 +2182,19 @@
           <div style="flex:1;">
             <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
               <h2 style="margin:0;font-size:17px;font-weight:800;letter-spacing:-0.01em;">LinguaPath</h2>
-              <span class="s4-disc-badge" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;">Free for Community</span>
+              <span class="s4-disc-badge" style="font-size:11px;font-weight:700;padding:2px 8px;border-radius:999px;">Free · Zero-PII</span>
             </div>
-            <p style="margin:2px 0 0;font-size:12px;color:var(--muted, #64748b);font-weight:600;">Thông báo Bản quyền &amp; Sứ mệnh Phi lợi nhuận</p>
+            <p style="margin:2px 0 0;font-size:12px;color:var(--muted, #64748b);font-weight:600;">Sứ mệnh Phi lợi nhuận, Quyền riêng tư &amp; Bản quyền</p>
           </div>
         </div>
         
         <div class="s4-disc-body" style="padding:16px 20px;font-size:13.5px;line-height:1.58;">
           <div style="padding:13px 15px;border-radius:14px;background:var(--lg-wash, rgba(16,185,129,0.08));border:1px solid var(--lg-hairline, rgba(16,185,129,0.25));">
             <ul style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:8px;">
-              <li><strong>Sứ mệnh phi lợi nhuận:</strong> Nền tảng học ngoại ngữ (IELTS, HSK, TOEIC) &amp; đọc sách tương tác miễn phí cho cộng đồng.</li>
-              <li><strong>Nguồn dữ liệu mở &amp; Liêm chính bản quyền:</strong> Tài liệu tích hợp sử dụng nguồn mở (OpenStax CC BY 4.0, Project Gutenberg Public Domain, từ điển mở CC-CEDICT/AWL) và nội dung tự biên soạn.</li>
-              <li><strong>Quyền riêng tư (Offline-First):</strong> Sách và tài liệu cá nhân bạn nạp vào Tủ Sách chỉ lưu cục bộ trên trình duyệt của bạn (IndexedDB), không tải lên máy chủ công cộng.</li>
+              <li><strong>Phi lợi nhuận 100%:</strong> Hỗ trợ cộng đồng luyện thi máy tính miễn phí mọi lúc, mọi nơi.</li>
+              <li><strong>Bảo vệ dữ liệu cá nhân (Luật 91/2025/QH15):</strong> Không thu thập email, tài khoản hay dữ liệu riêng tư; toàn bộ tiến độ &amp; sách cá nhân lưu 100% cục bộ trên máy bạn (hỗ trợ xuất/nhập tệp <code>.json</code>).</li>
+              <li><strong>AI Offline-First &amp; BYOK:</strong> Chấm điểm định lượng và Whisper chạy trên thiết bị; chỉ gửi dữ liệu ra ngoài khi bạn tự nhập API Key riêng (BYOK).</li>
+              <li><strong>Tài nguyên mở &amp; Liêm chính bản quyền:</strong> Tài liệu tích hợp sử dụng nguồn mở (OpenStax CC BY 4.0, Project Gutenberg Public Domain, từ điển mở CC-CEDICT/AWL) và nội dung tự biên soạn.</li>
             </ul>
           </div>
         </div>
