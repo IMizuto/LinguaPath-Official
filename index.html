@@ -734,14 +734,6 @@
         if (ieltsSumEl) ieltsSumEl.textContent = "Tiến độ: " + overallIeltsPct + "% (" + totalAllWords.toLocaleString("en-US") + " từ • " + totalAllLessons.toLocaleString("en-US") + " bài)";
         if (ieltsBarEl) ieltsBarEl.style.width = overallIeltsPct + "%";
 
-        const tedDone = safeJson("s4_ted_done", {});
-        const tedCount = Object.values(tedDone).filter(Boolean).length;
-        const tedPct = Math.min(100, Math.round((tedCount / 202) * 100));
-        const tedSumEl = document.getElementById("portalTedSummary");
-        const tedBarEl = document.getElementById("portalTedBar");
-        if (tedSumEl) tedSumEl.textContent = "Tiến độ: " + tedPct + "% (" + tedCount + "/202 bài)";
-        if (tedBarEl) tedBarEl.style.width = tedPct + "%";
-
         const hskSrs = safeJson("lp_hsk_vocab_srs_v1", {});
         const hskWords = Object.values(hskSrs).filter(st => st && typeof st === "object" && (st.ignored || st.reps > 0)).length;
         const hskLessons = Object.values(safeJson("lp_hsk_lessons_done_v1", {})).filter(Boolean).length;
@@ -865,7 +857,7 @@
             </div>
             <div style="padding:12px 14px;border-radius:14px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.24);">
               <strong style="display:block;margin-bottom:4px;color:#fbbf24;">3. Quyền riêng tư &amp; Bảo mật Dữ liệu Người học</strong>
-              <span>Tệp sách cá nhân (<code>.epub, .pdf, .txt, .srt, .mp3</code>) lưu hoàn toàn cục bộ trong <code>IndexedDB</code> trên trình duyệt của người học (không tải lên máy chủ). Xác thực đám mây sử dụng <strong>Firebase Authentication</strong> chính thức và quy tắc cơ sở dữ liệu cô lập nghiêm ngặt theo định danh <code>auth.uid</code>.</span>
+              <span>Toàn bộ tiến độ học tập, bộ thẻ SRS và tệp sách cá nhân (<code>.epub, .pdf, .txt, .srt, .mp3</code>) được lưu hoàn toàn cục bộ trong <code>localStorage</code> và <code>IndexedDB</code> trên thiết bị của người học (hỗ trợ Xuất/Nhập JSON chủ động). Ứng dụng vận hành theo nguyên tắc <strong>Zero-PII / Local-First</strong>, không thu thập hay lưu trữ dữ liệu cá nhân lên máy chủ; tính năng AI ưu tiên xử lý trực tiếp trên thiết bị (On-Device) hoặc qua khóa API cá nhân (BYOK).</span>
             </div>
           </div>
           <div style="margin-top:16px;display:flex;justify-content:flex-end;">
