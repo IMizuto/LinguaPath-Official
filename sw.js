@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "lp-off-";
-const CACHE_NAME = "lp-off-shell-v183";
+const CACHE_NAME = "lp-off-shell-v184";
 const OFFLINE_CACHE = "lp-off-offline-v1";
 const WHISPER_CACHE = "lp-off-whisper-v1";
 const AUDIO_MANIFEST_PATH = "./assets/packs/vocab-audio-manifest.json";
@@ -26,6 +26,8 @@ const CORE_ASSETS = [
   "./auth.js",
   "./assets/ghibli/ghibli-theme.css",
   "./assets/ghibli/ghibli-theme.js",
+  "./assets/ghibli/ghibli_bg.jpg",
+  "./assets/ghibli/ghibli_study_banner.jpg",
   "./assets/s4-word-dict.js",
   "./assets/s4-global-search.js",
   "./assets/lp-vocab-collector.js",
@@ -97,9 +99,6 @@ const OFFLINE_PACKS = {
     "./toeic/vocab/data/confusables_data.js",
     "./toeic/vocab/data/vocab_u_1.js", "./toeic/vocab/data/vocab_u_2.js",
     "./toeic/vocab/data/vocab_u_3.js", "./toeic/vocab/data/vocab_u_4.js",
-    "./toeic/vocab/media/u2_entertainment.svg", "./toeic/vocab/media/u2_health.svg",
-    "./toeic/vocab/media/u3_business_comm.svg", "./toeic/vocab/media/u3_confusables.svg",
-    "./toeic/vocab/media/u4_finance_law.svg", "./toeic/vocab/media/u4_sw_academic.svg",
     "./toeic/grammar/index.html", "./toeic/grammar/data/grammar_part1.js",
     "./toeic/grammar/data/grammar_part2.js", "./toeic/grammar/data/grammar_cheatsheets.js",
     "./toeic/listening/index.html", "./toeic/listening/data/listening_manifest.js", "./toeic/listening/data/listening_lectures.js",

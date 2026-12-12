@@ -434,7 +434,7 @@
         suggestedTime: isT1 ? '20 minutes' : '40 minutes',
         prompt: normalizePromptText(part.prompt),
         promptHtml: part.promptHtml || '',
-        images: Array.isArray(part.images) ? part.images : [],
+        images: (isT1 && Array.isArray(part.images)) ? part.images : [],
         sampleId: part.sampleId || '',
         sampleText: this._findCourseSample(part.sampleId)
       };
@@ -521,7 +521,7 @@
         topic: part.seriesLabel || 'IELTS Practice Zone',
         prompt: part.prompt || '',
         promptHtml: part.promptHtml || '',
-        images: part.images || [],
+        images: isT1 ? (part.images || []) : [],
         sampleText: this._findCourseSample(part.sampleId),
         sampleSentences: [],
         sampleWordCount: countWords(this._findCourseSample(part.sampleId)),

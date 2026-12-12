@@ -621,3 +621,308 @@ test('Zero-PII guard skips default Cloudflare proxy when neither BYOK apiKey nor
   assert.equal(quotaRes, null);
   assert.equal(fetchSpy.mock.callCount(), 0);
 });
+
+test('Đợt 2A calibration: 4-para Task 1 without overview, prompt copy guard, CJK quote matching, model/error helpers, and JSON repair', () => {
+  // 1. 4-paragraph Task 1 without any overview signal must still cap TA <= 6.0
+  const noOv4Para = [
+    'The bar chart illustrates electricity production across three European countries between 2010 and 2020.',
+    '',
+    'In 2010, Germany generated 450 terawatt hours while France produced 380 terawatt hours and Italy reached 210 terawatt hours.',
+    '',
+    'By 2015, output in Germany rose to 490 terawatt hours, whereas France declined slightly to 360 terawatt hours and Italy grew to 240.',
+    '',
+    'Finally, in 2020, Germany reached 520 terawatt hours, France recorded 410 terawatt hours, and Italy finished at 265 terawatt hours.'
+  ].join('\n');
+  const noOvRep = LPAIVerifier.buildDeterministicWritingReport(noOv4Para, { taskType: 'task1', minWords: 150 });
+  assert.equal(noOvRep.metrics.paragraphCount, 4);
+  assert.equal(noOvRep.metrics.hasOverviewSignal, false);
+  assert.ok(noOvRep.scores.tr <= 6, `Expected 4-para no-overview Task 1 TA <= 6, got ${noOvRep.scores.tr}`);
+
+  // 2. Heavy prompt copying triggers promptCopyRatioPct sanity cap
+  const longPrompt = 'Some people believe that governments should invest heavily in public transportation networks in major cities while others argue that building wider highways is more beneficial for economic growth and commuter convenience.';
+  const copiedEssay = longPrompt + ' ' + longPrompt + ' Therefore, both investments deserve careful consideration in modern urban planning policies.';
+  const copyRep = LPAIVerifier.buildDeterministicWritingReport(copiedEssay, { taskType: 'task2', minWords: 250, prompt: longPrompt });
+  assert.ok(copyRep.metrics.promptCopyRatioPct >= 60, `Expected high promptCopyRatioPct, got ${copyRep.metrics.promptCopyRatioPct}`);
+  assert.ok(copyRep.scores.tr <= 5, `Expected copied essay TR <= 5, got ${copyRep.scores.tr}`);
+  assert.ok(copyRep.priorityAlerts.some(a => /Chép nguyên văn/i.test(a.titleVi)));
+
+  // 3. CJK punctuation-insensitive quote matching
+  const zhEssay = '我认为保护环境非常重要。每天我们应该少用塑料袋，多骑自行车上班！';
+  const zhExact = LPAIVerifier.locateQuoteInSource('少用塑料袋多骑自行车上班', zhEssay);
+  assert.equal(zhExact.verified, true);
+  assert.equal(zhEssay.slice(zhExact.start, zhExact.end), '少用塑料袋，多骑自行车上班');
+  const zhHallu = LPAIVerifier.locateQuoteInSource('飞机污染非常严重', zhEssay);
+  assert.equal(zhHallu.verified, false);
+
+  // 4. Custom model normalization, Fail-Closed proxy check, friendly errors, JSON repair
+  assert.equal(LPAIVerifier.normalizeGeminiModel('gemini-2.5-pro'), 'gemini-2.5-pro');
+  assert.equal(LPAIVerifier.normalizeGeminiModel('deepseek/deepseek-chat'), 'deepseek/deepseek-chat');
+  assert.equal(LPAIVerifier.normalizeGeminiModel(''), 'gemini-2.5-flash');
+  assert.equal(LPAIVerifier.canUseProxy('https://linguapath-ai-proxy.hoangtheanh398.workers.dev', ''), false);
+  assert.equal(LPAIVerifier.canUseProxy('https://linguapath-ai-proxy.hoangtheanh398.workers.dev', 'secret'), true);
+  assert.match(LPAIVerifier.formatFriendlyErrorVi({ code: 'PASSKEY_REQUIRED', status: 403 }), /Passkey/i);
+  assert.match(LPAIVerifier.formatFriendlyErrorVi('NO_KEY_OR_PROXY'), /Zero-PII/i);
+
+  const repairedJson = LPAIVerifier.parseJsonLenient('<think>ok</think>```json\n{"summaryVi":"Line A\nLine B","arr":[1,2,],}\n```');
+  assert.deepEqual(repairedJson, { summaryVi: 'Line A\nLine B', arr: [1, 2] });
+
+  // 5. Speaking v2 dedupes vocabTable already spoken and cleans summaryVi
+  const spTxt = 'I really enjoy resilient cities because resilient architecture helps communities adapt.';
+  const spDedup = LPAIVerifier.verifyLlmRubricResponse({
+    scores: { fc: 7, lr: 7, gra: 7, pr: 7 },
+    summaryVi: 'Sentence 1: Phát âm khá rõ. Sentence 2: Cần đa dạng từ vựng.',
+    criteriaFeedback: { fc: 'Trôi chảy tốt.', lr: 'Có dùng từ học thuật.', gra: 'Câu phức ổn.', pr: 'Ngữ điệu tự nhiên.' },
+    vocabTable: [
+      { word: 'resilient', pos: '(adj)', band: '7.5', meaningVi: 'kiên cường', replaceFrom: 'strong', exampleEn: 'Cities are resilient.' },
+      { word: 'sustainable urbanism', pos: '(n.phr)', band: '8.0', meaningVi: 'đô thị bền vững', replaceFrom: 'good city', exampleEn: 'Sustainable urbanism matters.' }
+    ]
+  }, spTxt, { skill: 'speaking', evidence: { caps: { fc: 8, lr: 8, gra: 8, pr: 8 } } });
+  assert.doesNotMatch(spDedup.summaryVi, /Sentence\s*1/i);
+  assert.deepEqual(spDedup.vocabTable.map(v => v.word), ['sustainable urbanism']);
+  assert.equal(spDedup.verification.filteredDuplicateVocabCount, 1);
+});
+
+test('Đợt 2B: TOEIC SW (0-200), HSK Writing 5-6 (0-100), HSKK (0-100) engines, Sanity Guard, CJK grounding & Unified Report HTML', async () => {
+  // 1. TOEIC SW offline + Sanity Guard on ultra-short email + AI mock + Copy Prompt
+  const shortToeic = await LPAIVerifier.evaluateToeicSwHybrid({
+    skill: 'writing',
+    taskType: 'wr_q67',
+    title: 'Email Test',
+    items: [{ code: 'Q6', prompt: 'Reply email', userText: 'Thank you very much.' }],
+    localScore200: 150
+  }, { mode: 'local' });
+  assert.equal(shortToeic.exam, 'toeic_sw');
+  assert.ok(shortToeic.scoreNumeric <= 80, `Short TOEIC email must cap <= 80/200, got ${shortToeic.scoreNumeric}`);
+  assert.ok(shortToeic.verification.sanityAdjustments.length > 0);
+
+  const toeicPrompt = LPAIVerifier.buildToeicSwCopyPrompt({
+    skill: 'writing',
+    title: 'Q6-7 Email',
+    items: [{ code: 'Q6', prompt: 'Ask for refund', userText: 'Dear Manager, I am writing to request a refund for my order.' }]
+  });
+  assert.match(toeicPrompt, /TOEIC Writing/);
+  assert.match(toeicPrompt, /0–200/);
+
+  // 2. HSK Writing 5-6 offline + Sanity Guard + AI mock with CJK quote grounding
+  const hskShort = await LPAIVerifier.evaluateHskWritingHybrid({
+    level: 5,
+    title: '我的爱好',
+    targetChars: 80,
+    essayText: '我喜欢看书。'
+  }, { mode: 'local' });
+  assert.equal(hskShort.exam, 'hsk_writing');
+  assert.ok(hskShort.scoreNumeric <= 30, `Ultra-short HSK essay must cap <= 30/100, got ${hskShort.scoreNumeric}`);
+
+  const hskEssay = '我认为运动对健康非常重要。每天早上我都会去公园跑步半个小时，而且我经常和朋友一起打篮球。虽然有时候学习很忙，但是坚持锻炼让我精力充沛，学习效率也提高了很多。';
+  const hskMockPayload = {
+    totalScore: 84,
+    criteriaScores: { content: 22, vocab: 21, grammar: 20, hanzi: 21 },
+    summaryVi: 'Bài viết đúng trọng tâm và dùng liên từ tự nhiên.',
+    criteriaFeedback: { content: 'Đủ ý.', vocab: 'Từ vựng tốt.', grammar: 'Ngữ pháp ổn.', hanzi: 'Chữ chuẩn.' },
+    nextBandTips: { content: 'Thêm ví dụ.', vocab: 'Dùng thành ngữ.', grammar: 'Đa dạng cấu trúc.', hanzi: 'Tách 2 đoạn.' },
+    criteriaIssues: {
+      content: [],
+      vocab: [{ evidenceQuote: '学习效率也提高了很多', fix: '学习效率显著提升', reasonVi: 'Có thể dùng cụm học thuật hơn.', howToFixVi: 'Thay 提高 thành 显著提升.' }],
+      grammar: [],
+      hanzi: []
+    },
+    sentenceUpgrades: [{ evidenceQuote: '坚持锻炼让我精力充沛', upgradedSentence: '长期坚持体育锻炼不仅令我精力充沛，还缓解了学习压力', techniqueVi: 'Dùng cấu trúc 不仅…还…' }],
+    vocabTable: [
+      { word: '运动', pinyin: 'yùndòng', pos: '(n)', band: 'HSK 5', meaningVi: 'vận động (trùng -> phải bị lọc)', exampleEn: '运动很重要。' },
+      { word: '受益匪浅', pinyin: 'shòuyì fěiqiǎn', pos: '(idiom)', band: 'HSK 6', meaningVi: 'gặt hái nhiều lợi ích', replaceFrom: '提高了很多', exampleEn: '坚持阅读让我受益匪浅。' }
+    ],
+    upgradedSample: '坚持体育锻炼不仅有助于强健体魄，更能显著提升学习效率。',
+    upgradedSamplePy: 'Jiānchí tǐyù duànliàn...',
+    upgradedSampleVi: 'Kiên trì rèn luyện thể thao không chỉ giúp khỏe mạnh mà còn nâng cao hiệu suất học tập.'
+  };
+  mock.method(globalThis, 'fetch', async () => Response.json({
+    candidates: [{ content: { parts: [{ text: JSON.stringify(hskMockPayload) }] } }]
+  }));
+
+  const hskAi = await LPAIVerifier.evaluateHskWritingHybrid({
+    level: 5,
+    title: '运动与健康',
+    targetChars: 80,
+    essayText: hskEssay
+  }, { apiKey: 'AIzaTestKey123456', proxyUrl: '' });
+  assert.equal(hskAi.scoreNumeric, 84);
+  assert.equal(hskAi.criteria[1].issues[0].verified, true);
+  assert.equal(hskAi.sentenceUpgrades[0].verified, true);
+  assert.deepEqual(hskAi.vocabTable.map(v => v.word), ['受益匪浅']);
+  assert.equal(hskAi.verification.filteredDuplicateVocabCount, 1);
+
+  const html = LPAIVerifier.renderUnifiedExamReportHtml(hskAi, { panelId: 'test_hsk_w' });
+  assert.match(html, /84\/100/);
+  assert.match(html, /学习效率也提高了很多/);
+  const htmlUpgrade = LPAIVerifier.renderUnifiedExamReportHtml(hskAi, { panelId: 'test_hsk_w_up', defaultTab: 'upgrade' });
+  assert.match(htmlUpgrade, /受益匪浅/);
+  assert.match(htmlUpgrade, /So sánh Gốc ↔ Nâng cấp/);
+
+  // 3. HSK Speaking / HSKK offline + Copy Prompt
+  const hskkDet = await LPAIVerifier.evaluateHskSpeakingHybrid({
+    level: 'Trung cấp',
+    part: 'p3_talk',
+    title: 'Bảo vệ môi trường',
+    promptZh: '谈谈你对保护环境的看法',
+    keyVocab: ['保护环境', '垃圾分类'],
+    transcriptZh: '我觉得保护环境非常重要，每个人都可以从垃圾分类做起，少开车多坐地铁。'
+  }, { mode: 'local' });
+  assert.equal(hskkDet.exam, 'hsk_speaking');
+  assert.ok(hskkDet.scoreNumeric >= 50);
+  const hskkPrompt = LPAIVerifier.buildHskSpeakingCopyPrompt({
+    level: 'Trung cấp',
+    promptZh: '谈谈你对保护环境的看法',
+    transcriptZh: '我觉得保护环境非常重要。'
+  });
+  assert.match(hskkPrompt, /HSKK/);
+});
+
+test('Đợt 3: Simon Band 8.0-8.5 writing sample parser, Task 1 conclusion guard, copy prompt, and LRU 30 cache', async () => {
+  const t1Copy = LPAIVerifier.buildWritingSampleCopyPrompt({
+    taskType: 'task1',
+    prompt: 'The line graph illustrates renewable energy share between 2010 and 2020.',
+    chartImageUrl: 'https://s4-media1.study4.com/chart.png'
+  });
+  assert.match(t1Copy, /Task 1/);
+  assert.match(t1Copy, /KHÔNG viết đoạn kết luận/);
+  assert.match(t1Copy, /đọc kỹ trục/);
+
+  const t2Copy = LPAIVerifier.buildWritingSampleCopyPrompt({
+    taskType: 'task2',
+    prompt: 'Some people think public transport should be free.'
+  });
+  assert.match(t2Copy, /Task 2/);
+  assert.match(t2Copy, /Kết bài \(Conclusion\)/);
+
+  // Parse raw LLM output with <think> block, markdown fence, unescaped newline, trailing comma, AND 5th Task 1 conclusion
+  const rawTask1WithSpeculation = [
+    '<think>planning 4 paragraphs...</think>',
+    '```json',
+    '{',
+    '  "targetBand": "8.0–8.5",',
+    '  "approachNoteVi": "Chia 4 đoạn chuẩn Simon\nkhông thêm kết luận.",',
+    '  "paragraphs": [',
+    '    {"role":"intro","labelVi":"Mở bài","en":"The line graph compares electricity generation from solar and wind power between 2010 and 2020.","vi":"Biểu đồ đường so sánh sản lượng điện mặt trời và gió từ năm 2010 đến 2020."},',
+    '    {"role":"overview","labelVi":"Tổng quan","en":"Overall, solar output experienced the steepest growth over the decade, whereas wind generation rose steadily.","vi":"Nhìn chung, sản lượng điện mặt trời tăng mạnh nhất trong thập kỷ, trong khi điện gió tăng đều."},',
+    '    {"role":"body1","labelVi":"Thân bài 1","en":"In 2010, solar generation stood at 12 percent and climbed to 28 percent by 2015 before reaching 45 percent in 2020.","vi":"Năm 2010, điện mặt trời đạt 12%, tăng lên 28% vào 2015 trước khi chạm mốc 45% năm 2020."},',
+    '    {"role":"body2","labelVi":"Thân bài 2","en":"Meanwhile, wind energy accounted for 18 percent in 2010 and expanded gradually to 32 percent by the end of the period.","vi":"Trong khi đó, điện gió chiếm 18% vào năm 2010 và mở rộng dần lên 32% vào cuối giai đoạn."},',
+    '    {"role":"conclusion","labelVi":"Kết bài","en":"In conclusion, this demonstrates the importance of preserving renewable investments for our future.","vi":"Kết luận lại, điều này cho thấy tầm quan trọng của việc bảo vệ đầu tư năng lượng tái tạo."},',
+    '  ],',
+    '  "keyPhrases": [',
+    '    {"phrase":"steepest growth","pos":"(n phrase)","band":"8.0","meaningVi":"mức tăng dốc nhất","noteVi":"Dùng cho xu hướng tăng mạnh","exampleEn":"Solar power saw the steepest growth."},',
+    '    {"phrase":"accounted for","pos":"(v phrase)","band":"7.5","meaningVi":"chiếm tỷ trọng","noteVi":"Đi kèm số liệu %","exampleEn":"Wind energy accounted for 18 percent."},',
+    '    {"phrase":"steepest growth","pos":"(n phrase)","band":"8.0","meaningVi":"trùng lặp phải lọc","noteVi":"","exampleEn":""},',
+    '  ],',
+    '}',
+    '```'
+  ].join('\n');
+
+  const parsedT1 = LPAIVerifier.parseWritingSampleResult(rawTask1WithSpeculation, { taskType: 'task1', model: 'gemini-2.5-flash' });
+  assert.equal(parsedT1.guardApplied, true);
+  assert.equal(parsedT1.paragraphs.length, 4);
+  assert.ok(!/demonstrates the importance/i.test(parsedT1.fullText));
+  assert.equal(parsedT1.keyPhrases.length, 2);
+  assert.ok(parsedT1.wordCount >= 60);
+  assert.equal(parsedT1.approachNoteVi, 'Chia 4 đoạn chuẩn Simon\nkhông thêm kết luận.');
+
+  // Valid 4-paragraph Task 1 without speculation must keep guardApplied=false
+  const cleanT1 = LPAIVerifier.parseWritingSampleResult({
+    paragraphs: parsedT1.paragraphs,
+    keyPhrases: parsedT1.keyPhrases
+  }, { taskType: 'task1' });
+  assert.equal(cleanT1.guardApplied, false);
+  assert.equal(cleanT1.paragraphs.length, 4);
+
+  // Mock localStorage to verify LRU 30-item eviction and generateWritingSample caching
+  const lsMap = new Map();
+  const prevLs = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
+  Object.defineProperty(globalThis, 'localStorage', {
+    configurable: true,
+    value: {
+      getItem: k => (lsMap.has(k) ? lsMap.get(k) : null),
+      setItem: (k, v) => { lsMap.set(k, String(v)); },
+      removeItem: k => { lsMap.delete(k); }
+    }
+  });
+
+  try {
+    let clock = 1000;
+    mock.method(Date, 'now', () => ++clock);
+
+    for (let i = 1; i <= 30; i++) {
+      LPAIVerifier.saveCachedWritingSample({ taskType: 'task2', prompt: 'Prompt ' + i }, {
+        taskType: 'task2',
+        paragraphs: parsedT1.paragraphs,
+        fullText: parsedT1.fullText,
+        wordCount: parsedT1.wordCount,
+        keyPhrases: []
+      });
+    }
+    // Touch Prompt 1 so it becomes the most recently accessed before adding 31..35
+    const hit1 = LPAIVerifier.getCachedWritingSample({ taskType: 'task2', prompt: 'Prompt 1' });
+    assert.ok(hit1);
+
+    for (let i = 31; i <= 35; i++) {
+      LPAIVerifier.saveCachedWritingSample({ taskType: 'task2', prompt: 'Prompt ' + i }, {
+        taskType: 'task2',
+        paragraphs: parsedT1.paragraphs,
+        fullText: parsedT1.fullText,
+        wordCount: parsedT1.wordCount,
+        keyPhrases: []
+      });
+    }
+    const rawCache = JSON.parse(lsMap.get(LPAIVerifier.WRITING_SAMPLE_CACHE_KEY));
+    assert.equal(Object.keys(rawCache.entries).length, 30);
+    assert.ok(LPAIVerifier.getCachedWritingSample({ taskType: 'task2', prompt: 'Prompt 1' }), 'Recently accessed item #1 must survive LRU eviction');
+    assert.equal(LPAIVerifier.getCachedWritingSample({ taskType: 'task2', prompt: 'Prompt 2' }), null, 'Oldest unaccessed item #2 must be evicted');
+
+    // generateWritingSample calls action='writing_sample' with chartImage, caches, and respects forceRefresh
+    const validPngB64 = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=';
+    const samplePayload = {
+      targetBand: '8.0–8.5',
+      approachNoteVi: 'Cấu trúc 4 đoạn rõ ràng.',
+      paragraphs: parsedT1.paragraphs,
+      keyPhrases: parsedT1.keyPhrases
+    };
+    const fetchStub = mock.method(globalThis, 'fetch', async (_url, init) => {
+      const body = JSON.parse(init.body);
+      assert.equal(body.action, 'writing_sample');
+      assert.equal(body.chartImage.mimeType, 'image/png');
+      return Response.json({ text: JSON.stringify(samplePayload), model: 'gemini-2.5-flash', visionUsed: true });
+    });
+
+    const promptSpec = {
+      taskType: 'task1',
+      prompt: 'Chart about solar and wind share',
+      chartImage: { mimeType: 'image/png', base64: validPngB64 }
+    };
+    const firstGen = await LPAIVerifier.generateWritingSample(promptSpec, {
+      apiKey: '',
+      proxyUrl: 'https://custom-proxy.test',
+      judgePasskey: 'judge-key'
+    });
+    assert.equal(firstGen.fromCache, false);
+    assert.equal(firstGen.visionUsed, true);
+    assert.equal(fetchStub.mock.callCount(), 1);
+
+    const cachedGen = await LPAIVerifier.generateWritingSample(promptSpec, {
+      apiKey: '',
+      proxyUrl: 'https://custom-proxy.test',
+      judgePasskey: 'judge-key'
+    });
+    assert.equal(cachedGen.fromCache, true);
+    assert.equal(fetchStub.mock.callCount(), 1);
+
+    const refreshedGen = await LPAIVerifier.generateWritingSample(promptSpec, {
+      apiKey: '',
+      proxyUrl: 'https://custom-proxy.test',
+      judgePasskey: 'judge-key',
+      forceRefresh: true
+    });
+    assert.equal(refreshedGen.fromCache, false);
+    assert.equal(fetchStub.mock.callCount(), 2);
+  } finally {
+    if (prevLs) Object.defineProperty(globalThis, 'localStorage', prevLs);
+    else delete globalThis.localStorage;
+  }
+});

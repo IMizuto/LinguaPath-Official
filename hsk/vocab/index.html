@@ -743,10 +743,29 @@
     let textChecked = null; // null | { ok, rightAns }
     let matchState = null;
 
+    let autoPlayTimer = null;
+    function cancelAutoPlay() {
+      if (autoPlayTimer) {
+        clearTimeout(autoPlayTimer);
+        autoPlayTimer = null;
+      }
+    }
+    function stopVocabAudio() {
+      cancelAutoPlay();
+      if (window.HskTTS && typeof window.HskTTS.stop === "function") {
+        window.HskTTS.stop();
+      } else if (window.S4UI && typeof window.S4UI.stopAllAudio === "function") {
+        window.S4UI.stopAllAudio();
+      } else if ("speechSynthesis" in window) {
+        try { speechSynthesis.cancel(); } catch (e) {}
+      }
+    }
+    window.addEventListener("pagehide", stopVocabAudio);
+
     function saveSrs() { try { localStorage.setItem(SRS_KEY, JSON.stringify(srsMap)); } catch (e) {} }
     function saveDays() { try { localStorage.setItem(DAYS_KEY, JSON.stringify(dayLog)); } catch (e) {} }
     function saveSettings() { try { localStorage.setItem(SET_KEY, JSON.stringify(userSettings)); } catch (e) {} }
-    function bumpCard() { cardSerial++; cardCache = {}; quizPickedId = null; textChecked = null; }
+    function bumpCard() { stopVocabAudio(); cardSerial++; cardCache = {}; quizPickedId = null; textChecked = null; }
     function cacheGet(key, fn) { return cardCache[key] || (cardCache[key] = fn()); }
 
     function esc(s) {
@@ -790,6 +809,7 @@
       return null;
     }
     function speakZh(text, forceSlow, pyOpts) {
+      cancelAutoPlay();
       if (window.HskTTS) {
         const useSlow = forceSlow !== undefined ? forceSlow : userSettings.slow;
         const opts = { rate: useSlow ? 0.72 : 1.0 };
@@ -2014,7 +2034,16 @@
       if (currentMode === "listen") should = true;
       else if (currentMode === "smart") should = ["listen_choice", "dictation"].includes(v._task) || (userSettings.autoAudio && ["intro", "mcq_zh2vi"].includes(v._task));
       else if (currentMode === "flashcard") should = userSettings.autoAudio;
-      if (should) setTimeout(() => speakWord(v, false), 150);
+      cancelAutoPlay();
+      if (should) {
+        const serial = cardSerial;
+        const wordId = v.id;
+        autoPlayTimer = setTimeout(() => {
+          autoPlayTimer = null;
+          if (serial !== cardSerial || !studyQueue.length || studyQueue[0].id !== wordId) return;
+          speakWord(v, false);
+        }, 150);
+      }
     }
 
     function renderStage() {
@@ -2238,6 +2267,7 @@
       renderStatsCard();
     }
     function selectLevel(lv) {
+      stopVocabAudio();
       hasDueLevelFilter = false;
       currentLevel = lv;
       const packs = getLevelPacks(lv);
@@ -2248,6 +2278,7 @@
       renderAll();
     }
     function selectTopic(topic) {
+      stopVocabAudio();
       hasDueLevelFilter = false;
       currentTopic = topic;
       extraPracticeMode = false;
@@ -2257,6 +2288,7 @@
       renderAll();
     }
     function selectDueReview() {
+      stopVocabAudio();
       hasDueLevelFilter = false;
       currentTopic = "__DUE__";
       extraPracticeMode = false;
@@ -2266,6 +2298,7 @@
       renderAll();
     }
     function openStandaloneShooter() {
+      stopVocabAudio();
       try {
         const pool = getActiveWords();
         const scopeTitle = currentTopic === "__LESSON__" && lessonSrsPool
@@ -2289,6 +2322,7 @@
         openStandaloneShooter();
         return;
       }
+      stopVocabAudio();
       if (!HSK_MODE_META[mode]) mode = "smart";
       currentMode = mode;
       isFlipped = false;
