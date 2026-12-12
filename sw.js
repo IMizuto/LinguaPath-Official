@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "lp-off-";
-const CACHE_NAME = "lp-off-shell-v185";
+const CACHE_NAME = "lp-off-shell-v186";
 const OFFLINE_CACHE = "lp-off-offline-v1";
 const WHISPER_CACHE = "lp-off-whisper-v1";
 const AUDIO_MANIFEST_PATH = "./assets/packs/vocab-audio-manifest.json";
