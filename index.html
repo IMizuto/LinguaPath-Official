@@ -485,13 +485,14 @@
       #s4UserTopBar .s4-top-btn[onclick*="openInstallModal"] { display: none !important; }
     }
   </style>
+  <link rel="stylesheet" href="assets/lp-mobile-layout.css?v=2">
 </head>
 <body>
   <div id="ghibliBackdropLayer" class="ghibli-backdrop-layer"></div>
   <div class="lp-aurora-layer" aria-hidden="true"></div>
 
   <div class="lp-shell">
-    <header class="lp-topbar lp-glass">
+    <header class="lp-topbar lp-glass lp-home-mobile-header">
       <div class="lp-top-left">
         <div class="lp-brand">
           <img class="lp-brand-logo" src="icon-192.png" alt="LinguaPath">
@@ -517,6 +518,10 @@
          TẦNG 1: TRANG ĐẦU TIÊN - DANH SÁCH KHÓA HỌC LỚN
          ===================================================================== -->
     <div id="viewPortal">
+      <a class="lp-home-resume lp-glass" id="lpHomeResume" hidden>
+        <strong>Đọc tiếp</strong>
+        <span id="lpHomeResumeTitle"></span>
+      </a>
       <div class="sec-title" style="margin-top:4px;">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
         <span>Khóa học</span>
@@ -639,7 +644,7 @@
     </div>
   </div>
 
-  <script src="assets/s4-ui.js?v=71"></script>
+  <script src="assets/s4-ui.js?v=72"></script>
   <script>
     if ((location.hash || "").toLowerCase() === "#ielts") {
       location.replace("ielts/index.html");
@@ -796,6 +801,18 @@
 
         const libMeta = safeJson("lp_library_meta_v1", {});
         const libBooksArr = (libMeta && Array.isArray(libMeta.books)) ? libMeta.books : [];
+        const resume = document.getElementById("lpHomeResume");
+        const recent = libBooksArr.filter(b => b && typeof b.id === "string" && b.id
+          && (Number(b.progressPct) > 0 || Number(b.currentChapter) > 0 || b.hasReadingPosition === true))
+          .sort((a, b) => Number(b.lastReadAt || 0) - Number(a.lastReadAt || 0))[0];
+        if (resume && recent) {
+          resume.href = "library/index.html#" + new URLSearchParams({book: recent.id});
+          document.getElementById("lpHomeResumeTitle").textContent = recent.title || "Sách đang đọc";
+          resume.hidden = false;
+        } else if (resume) {
+          resume.hidden = true;
+          resume.removeAttribute("href");
+        }
         const libVocabMap = safeJson("lp_library_vocab_v1", {});
         const libVocabCount = (libVocabMap && typeof libVocabMap === "object" && !Array.isArray(libVocabMap))
           ? Object.keys(libVocabMap).length : 0;
@@ -882,7 +899,7 @@
     syncHomeDarkButton();
     updateDashboardStats();
   </script>
-  <script src="assets/s4-global-search.js?v=9"></script>
+  <script src="assets/s4-global-search.js?v=10"></script>
   <script src="assets/s4-whisper.js?v=9"></script>
   <script src="assets/lp-ai-verifier.js?v=12"></script>
   <script src="assets/lp-ai-coach.js?v=4"></script>

@@ -2992,7 +2992,7 @@
           +   '</button>'
           +   '<button type="button" class="mode-opt' + (selectedMode === "practice" ? " active" : "") + '" data-select-mode="practice" aria-pressed="' + (selectedMode === "practice" ? "true" : "false") + '">'
           +     '<div class="mode-opt-head">'
-          +       '<span class="mode-opt-title">' + svgIcon("sliders", 15) + '<span>Luyện thi linh hoạt</span></span>'
+          +       '<span class="mode-opt-title">' + svgIcon("sliders", 15) + '<span>Luyện tập linh hoạt</span></span>'
           +       '<span class="meta-pill is-teal">Tự do</span>'
           +     '</div>'
           +     '<div class="mode-opt-desc">Tùy chỉnh tốc độ nghe 0.75x–1.25x, chọn giọng US/UK/AU, nghe lại câu thoải mái và chuyển tự do giữa 2 phần Nghe – Đọc.</div>'
@@ -3110,7 +3110,7 @@
           activePassageTab = "all";
           audioState.statusText = examMode === "ets"
             ? "Chế độ Thi chuẩn giờ: tốc độ cố định 1.0x • Giọng US/UK/AU • Không tua lại"
-            : "Chế độ Luyện thi linh hoạt: tùy chỉnh tốc độ 0.75x–1.25x & giọng đọc";
+            : "Chế độ Luyện tập linh hoạt: tùy chỉnh tốc độ 0.75x–1.25x & giọng đọc";
           audioState.progressPct = 0;
 
           renderExamRoom(true);
@@ -4586,7 +4586,7 @@
           +       '<div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:6px;">'
           +         '<span class="meta-pill ' + (rec.passed ? "is-ok" : "is-warn") + '">' + (rec.passed ? "Đạt mốc >= 350" : "Chưa đạt mốc 350") + '</span>'
           +         '<span class="meta-pill is-violet">CEFR ' + esc(cefr.label) + '</span>'
-          +         '<span class="meta-pill is-muted">' + (rec.mode === "ets" ? "Thi chuẩn giờ" : "Luyện linh hoạt") + '</span>'
+          +         '<span class="meta-pill is-muted">' + (rec.mode === "ets" ? "Thi chuẩn giờ" : "Luyện tập linh hoạt") + '</span>'
           +       '</div>'
           +       '<h2 style="margin:0 0 4px;font-size:18px;font-weight:800;line-height:1.3;">' + esc(rec.title) + '</h2>'
           +       '<p style="margin:0;font-size:13px;color:var(--lg-ink-sub);line-height:1.48;">' + esc(cefr.desc) + '</p>'

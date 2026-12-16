@@ -2597,6 +2597,7 @@
     var o = opts || {};
     if (!o.filterOnly && targetUnit !== 'all') {
       var match = allLessons.find(function (l) {
+        if (targetUnit === 'u_6') return l.unitId === 'u_6' && l.type === 'practice_full';
         if (targetUnit === 'u_34') {
           return unitId === 'u_4' ? l.unitId === 'u_4' : l.unitId === 'u_3';
         }
@@ -8149,10 +8150,11 @@
   };
 
   global.openPracticeZoneFromStudio = function () {
-    var target = (selectedPzLessonObj && selectedPzLessonObj.id === selectedPzLessonId)
+    var previous = (selectedPzLessonObj && selectedPzLessonObj.id === selectedPzLessonId)
       ? selectedPzLessonObj
-      : ((selectedPzLessonId && global.SpeakingParser.getLessonById(selectedPzLessonId))
-        || allLessons.find(function (l) { return l.unitId === 'u_6'; }));
+      : (selectedPzLessonId && global.SpeakingParser.getLessonById(selectedPzLessonId));
+    var target = previous && previous.type === 'practice_full' ? previous
+      : allLessons.find(function (l) { return l.unitId === 'u_6' && l.type === 'practice_full'; });
     if (target && !target.isDynamicRandom) global.selectSpeakingLesson(target.id);
     else if (target) {
       routeViewForLesson(target);
@@ -10421,7 +10423,7 @@
       u_2: { icon: 'speaking', text: 'Part 1 (' + stats.part1 + ')' },
       u_34: { icon: 'layers', text: 'Part 2 & 3 (' + stats.part2 + ')' },
       u_5: { icon: 'graduation', text: 'Phát âm & CT (' + stats.theory + ')' },
-      u_6: { icon: 'target', text: 'Practice Zone (' + stats.practiceZone.toLocaleString('vi-VN') + ')' }
+      u_6: { icon: 'target', text: 'Thi thử (' + stats.practiceZone.toLocaleString('en-US') + ')' }
     };
     Object.keys(btnMap).forEach(function (uid) {
       var b = document.getElementById('topBtn_' + uid);
@@ -10613,6 +10615,13 @@
     var parsed = global.SpeakingParser.init(global.STUDY4_SPEAKING_DATA);
     allLessons = (parsed && parsed.lessons) || global.SpeakingParser.getAllLessons();
     parsedStats = (parsed && parsed.stats) || global.SpeakingParser.getStats();
+    var hasFullSpeakingTest = allLessons.some(function (l) {
+      return l.unitId === 'u_6' && l.type === 'practice_full';
+    });
+    ['lpMobileExamButton', 'topBtn_u_6'].forEach(function (id) {
+      var button = document.getElementById(id);
+      if (button) button.disabled = !hasFullSpeakingTest;
+    });
     syncTopbarUnitBadges(parsedStats);
 
     if (global.S4VocabEngine && typeof global.S4VocabEngine.init === 'function') {
@@ -10692,7 +10701,7 @@
     var reqUnit = (urlParams.get('unit') || '').trim();
     var reqPz = urlParams.get('pz') === '1' || urlParams.get('mode') === 'pz' || reqUnit === 'u_6';
     var initial = (reqId && global.SpeakingParser.getLessonById(reqId))
-      || (reqPz && allLessons.find(function (l) { return l.unitId === 'u_6'; }))
+      || (reqPz && allLessons.find(function (l) { return l.unitId === 'u_6' && l.type === 'practice_full'; }))
       || (reqUnit && (allLessons.find(function (l) { return l.unitId === reqUnit; })
         || allLessons.find(function (l) { return normalizeFilterUnit(l.unitId) === reqUnit; })))
       || (savedLast && global.SpeakingParser.getLessonById(savedLast))
