@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "lp-off-";
-const CACHE_NAME = "lp-off-shell-v191";
+const CACHE_NAME = "lp-off-shell-v192";
 const OFFLINE_CACHE = "lp-off-offline-v1";
 const WHISPER_CACHE = "lp-off-whisper-v1";
 const AUDIO_MANIFEST_PATH = "./assets/packs/vocab-audio-manifest.json";
@@ -46,6 +46,7 @@ const CORE_ASSETS = [
 
 const OFFLINE_PACKS = {
   ai_dict: ["./assets/packs/ai-dictionary/ai-dict-gloss.json"],
+  pdfjs: ["./assets/pdfjs/pdf.min.mjs", "./assets/pdfjs/pdf.worker.min.mjs"],
   foundation: [
     "./ielts/foundation/index.html", "./ielts/foundation/foundation_data.js",
     "./ielts/listening/index.html", "./ielts/listening/data/listening_manifest.js",

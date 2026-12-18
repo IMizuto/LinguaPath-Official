@@ -295,8 +295,27 @@
   }
   function ensureEnIndexLoaded(term) {
     const key = normEn(term);
-    if (global.LP_DICT_LOCAL_INDEX && global.LP_DICT_LOCAL_INDEX[key]) return Promise.resolve(true);
-    return loadLegacyEnIndex();
+    const bucket = getEnChunkBucket(key);
+    if (!bucket) return loadLegacyEnIndex();
+    if (loadedEnChunks[bucket]) return loadedEnChunks[bucket];
+    const isFileProto = typeof location !== "undefined" && location.protocol === "file:";
+    if (isFileProto || typeof fetch !== "function") {
+      loadedEnChunks[bucket] = loadLegacyEnIndex();
+      return loadedEnChunks[bucket];
+    }
+    loadedEnChunks[bucket] = (async () => {
+      try {
+        const url = new URL("assets/dict/en-" + bucket + ".json?v=1", SITE_ROOT).href;
+        const res = await fetch(url);
+        if (res && res.ok) {
+          const chunk = await res.json();
+          if (mergeEnChunk(chunk)) return true;
+        }
+      } catch (e) {}
+      if (global.LP_DICT_LOCAL_INDEX && global.LP_DICT_LOCAL_INDEX[key]) return true;
+      return loadLegacyEnIndex();
+    })();
+    return loadedEnChunks[bucket];
   }
   function ensureAiDictLoaded() {
     if (aiDictState) return Promise.resolve(true);

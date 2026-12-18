@@ -19,7 +19,7 @@
   const HINT_SEEN_KEY = "lp_library_tap_hint_v1";
   const VOCAB_KEY = "lp_library_vocab_v1";
   const PWA_CACHE_PREFIX = "lp-off-";
-  const PWA_SHELL_CACHE = PWA_CACHE_PREFIX + "shell-v177";
+  const PWA_SHELL_CACHE = PWA_CACHE_PREFIX + "shell-v192";
   const PWA_OFFLINE_CACHE = PWA_CACHE_PREFIX + "offline-v1";
   const PWA_WHISPER_CACHE = PWA_CACHE_PREFIX + "whisper-v1";
   const PWA_OWNED_LEGACY_CACHES = new Set(["linguapath-cache-v174"]);
@@ -107,6 +107,8 @@
   let activeReaderAssetUrls = new Map();
   let tocGalleryUrls = [];
   let pendingParsedFile = null;
+  let activeParseController = null;
+  let parseSessionSeq = 0;
   let pendingRawFile = null;
   let selectedImageMode = "optimized";
   let replaceBookId = null;
@@ -400,7 +402,7 @@
 
   function tokenizeParagraphHtml(rawPara, paraIdx, savedSet, pinyinMode) {
     // Split into Chinese Hanzi runs, English words, or other characters/punctuation
-    const re = /([\u4e00-\u9fff]+|[A-Za-z][A-Za-z'-]*)/g;
+    const re = /([\u4e00-\u9fff]+|\p{Script=Latin}[\p{Script=Latin}\p{M}'-]*)/gu;
     let html = "";
     let last = 0;
     let m;
@@ -814,6 +816,7 @@
 
   function setMoreMenuOpen(open) {
     moreMenuOpen = Boolean(open);
+    window.S4UI?.notifyBackState?.();
     const menu = getEl("readerMoreMenu");
     const btn = getEl("btnToggleMoreMenu");
     if (menu) menu.classList.toggle("hidden", !moreMenuOpen);
@@ -825,6 +828,7 @@
 
   function setSearchBarOpen(open) {
     searchBarOpen = Boolean(open);
+    window.S4UI?.notifyBackState?.();
     const bar = getEl("readerSearchBar");
     if (bar) bar.classList.toggle("hidden", !searchBarOpen);
     if (searchBarOpen) {
@@ -852,6 +856,7 @@
 
   function setAaOpen(open) {
     aaOpen = Boolean(open);
+    window.S4UI?.notifyBackState?.();
     const panel = getEl("readerAaPanel");
     const btn = getEl("btnToggleAa");
     if (panel) panel.classList.toggle("hidden", !aaOpen);
@@ -889,6 +894,7 @@
 
   function setTocOpen(open) {
     tocOpen = Boolean(open);
+    window.S4UI?.notifyBackState?.();
     const drawer = getEl("readerTocDrawer");
     const backdrop = getEl("readerTocBackdrop");
     if (drawer) drawer.classList.toggle("hidden", !tocOpen);
@@ -905,6 +911,7 @@
 
   function setVocabOpen(open) {
     vocabOpen = Boolean(open);
+    window.S4UI?.notifyBackState?.();
     const drawer = getEl("readerVocabDrawer");
     const backdrop = getEl("readerVocabBackdrop");
     if (drawer) drawer.classList.toggle("hidden", !vocabOpen);
@@ -1767,6 +1774,7 @@
     const stage = getEl("lightboxStage");
     const img = getEl("lightboxImg");
     if (lb) lb.classList.add("hidden");
+    window.S4UI?.notifyBackState?.();
     if (stage) stage.classList.remove("is-zoomed");
     if (img) img.removeAttribute("src");
     if (lightboxUrl) {
@@ -1829,6 +1837,7 @@
     lightboxZoomed = false;
     const lb = getEl("readerLightbox");
     if (lb) lb.classList.remove("hidden");
+    window.S4UI?.notifyBackState?.();
     await renderLightboxFrame();
   }
 
@@ -1854,6 +1863,7 @@
     const img = getEl("lightboxImg");
     const meta = getEl("lightboxMeta");
     if (lb) lb.classList.remove("hidden");
+    window.S4UI?.notifyBackState?.();
     if (img) img.src = fallbackSrc;
     if (meta) meta.textContent = "Hình minh họa";
   }
@@ -1973,12 +1983,12 @@
     const raw = textNode.nodeValue || "";
     if (!raw || !raw.trim()) return;
     const hasZh = hasHanzi(raw);
-    const hasWord = /[A-Za-z]{2,}/.test(raw);
+    const hasWord = /\p{Script=Latin}[\p{M}\p{Script=Latin}]/u.test(raw);
     if (!hasZh && !hasWord) return;
 
     // Zero-Bloat rule: plain English words remain plain TextNodes!
     // Only wrap Chinese runs (for HSK ruby/tap) and English words that are saved or AWL highlights.
-    const re = /([\u4e00-\u9fff]+|[A-Za-z][A-Za-z'-]*)/g;
+    const re = /([\u4e00-\u9fff]+|\p{Script=Latin}[\p{Script=Latin}\p{M}'-]*)/gu;
     let match;
     const parts = [];
     let last = 0;
@@ -2283,6 +2293,7 @@
 
   function setAudioDockOpen(open) {
     audioDockOpen = Boolean(open);
+    window.S4UI?.notifyBackState?.();
     const dock = getEl("readerAudioDock");
     const btn = getEl("btnToggleAudioDock");
     if (dock) dock.classList.toggle("hidden", !audioDockOpen);
@@ -2593,7 +2604,7 @@
     if (!s) return null;
     const clamped = Math.max(0, Math.min(s.length - 1, Number(offset || 0)));
     let idx = clamped;
-    const isWordCh = (ch) => /[A-Za-z0-9'\-\u4e00-\u9fff]/.test(ch);
+    const isWordCh = (ch) => /[\p{Script=Latin}\p{M}0-9'\-\u4e00-\u9fff]/u.test(ch);
     if (!isWordCh(s[idx]) && idx > 0 && isWordCh(s[idx - 1])) idx--;
     if (!isWordCh(s[idx])) return null;
 
@@ -2616,11 +2627,11 @@
 
     let lo = idx;
     let hi = idx + 1;
-    while (lo > 0 && /[A-Za-z'\-]/.test(s[lo - 1])) lo--;
-    while (hi < s.length && /[A-Za-z'\-]/.test(s[hi])) hi++;
+    while (lo > 0 && /[\p{Script=Latin}\p{M}'\-]/u.test(s[lo - 1])) lo--;
+    while (hi < s.length && /[\p{Script=Latin}\p{M}'\-]/u.test(s[hi])) hi++;
     const raw = s.slice(lo, hi);
     const clean = raw.replace(/^['-]+|['-]+$/g, "");
-    if (!/[A-Za-z]{2,}/.test(clean)) return null;
+    if (!/\p{Script=Latin}[\p{M}\p{Script=Latin}]/u.test(clean)) return null;
     const leadTrim = raw.indexOf(clean);
     return {
       word: clean,
@@ -2820,6 +2831,7 @@
 
     document.body.classList.add("lp-reading-active");
     getEl("readerView").classList.remove("hidden");
+    window.S4UI?.notifyBackState?.();
     setChromeVisible(false);
     setAaOpen(false);
     setTocOpen(false);
@@ -3014,6 +3026,7 @@
     setSearchBarOpen(false);
     setAudioDockOpen(false);
     getEl("readerView").classList.add("hidden");
+    window.S4UI?.notifyBackState?.();
     document.body.classList.remove("lp-reading-active");
     syncWakeLock();
     try {
@@ -3364,14 +3377,36 @@
     syncImageModeButtons();
     switchAddTab("file");
     getEl("addBookModal").classList.remove("hidden");
+    window.S4UI?.notifyBackState?.();
+  }
+
+  function cancelActiveFileParse(silent) {
+    ++parseSessionSeq;
+    if (activeParseController) {
+      activeParseController.abort();
+      activeParseController = null;
+      getEl("fileParseWrap").classList.add("hidden");
+      pendingRawFile = null;
+      getEl("bookFileInput").value = "";
+    }
+    getEl("btnCancelParse").classList.add("hidden");
+    if (!silent) showAddError("");
   }
 
   function closeAddModal() {
+    clearTimeout(pasteDetectTimer);
+    cancelActiveFileParse(true);
+    pendingRawFile = null;
+    pendingParsedFile = null;
+    getEl("bookFileInput").value = "";
     revokePreviewCoverUrl();
     getEl("addBookModal").classList.add("hidden");
+    window.S4UI?.notifyBackState?.();
   }
 
   function switchAddTab(tabName) {
+    cancelActiveFileParse(true);
+    clearTimeout(pasteDetectTimer);
     activeAddTab = tabName;
     document.querySelectorAll("[data-add-tab]").forEach((b) => {
       b.classList.toggle("active", b.dataset.addTab === tabName);
@@ -3383,7 +3418,14 @@
 
   async function handleFileSelected(file, preserveMetaInputs) {
     if (!file) return;
+    cancelActiveFileParse(true);
+    const mySeq = ++parseSessionSeq;
+    const ctrl = new AbortController();
+    activeParseController = ctrl;
     pendingRawFile = file;
+    getEl("btnCancelParse").classList.remove("hidden");
+    getEl("detectPreviewBox").classList.add("hidden");
+    revokePreviewCoverUrl();
     showAddError("");
     const wrapEl = getEl("fileParseWrap");
     const statusEl = getEl("fileParseStatus");
@@ -3395,12 +3437,15 @@
     try {
       const parsed = await Parsers.parseUploadedFile(file, {
         imageMode: selectedImageMode,
+        signal: ctrl.signal,
         onProgress: (cur, total, label) => {
+          if (mySeq !== parseSessionSeq) return;
           const pct = total > 0 ? Math.max(8, Math.min(96, Math.round((cur / total) * 100))) : 50;
           if (barEl) barEl.style.width = pct + "%";
           statusEl.textContent = label || `Đang xử lý ${cur}/${total}...`;
         }
       });
+      if (mySeq !== parseSessionSeq) return;
       pendingParsedFile = parsed;
       if (barEl) barEl.style.width = "100%";
       const imgSummary = parsed.imageCount ? ` • ${parsed.imageCount} ảnh` : "";
@@ -3415,8 +3460,13 @@
       }
       showDetectPreview(parsed, true);
     } catch (e) {
+      if (mySeq !== parseSessionSeq) return;
       if (wrapEl) wrapEl.classList.add("hidden");
+      if (e?.name === "AbortError") return;
       showAddError((e && e.message) ? e.message : "Không thể đọc tệp này.");
+    } finally {
+      if (activeParseController === ctrl) activeParseController = null;
+      if (mySeq === parseSessionSeq) getEl("btnCancelParse").classList.add("hidden");
     }
   }
 
@@ -3873,7 +3923,10 @@
 
     if (noteEl) {
       const originUsage = est && est.usage > 0 ? fmtBytes(est.usage) : "—";
-      noteEl.textContent = `Tổng trình duyệt báo cho toàn tên miền (${location.hostname || "localhost"}): ${originUsage} (bao gồm cả V8 code cache & mọi ứng dụng cùng tên miền).`;
+      const otherNote = swStats.other && swStats.other.bytes > 0
+        ? ` Phát hiện thêm ${fmtBytes(swStats.other.bytes)} (${swStats.other.count} tệp) từ ứng dụng khác dùng chung tên miền.`
+        : "";
+      noteEl.textContent = `Tổng trình duyệt báo cho toàn tên miền (${location.hostname || "localhost"}): ${originUsage} (bao gồm cả V8 code cache & mọi ứng dụng cùng tên miền).${otherNote}`;
     }
   }
 
@@ -3924,18 +3977,46 @@
     const modal = getEl("storageModal");
     if (!modal) return;
     modal.classList.remove("hidden");
+    window.S4UI?.notifyBackState?.();
     renderStorageModal();
   }
 
   function closeStorageModal() {
     const modal = getEl("storageModal");
     if (modal) modal.classList.add("hidden");
+    window.S4UI?.notifyBackState?.();
   }
 
   // ---------------------------------------------------------------------------
   // Event Binding & Boot
   // ---------------------------------------------------------------------------
+  function registerReaderBackHandlers() {
+    const register = window.S4UI?.registerBackHandler;
+    if (!register) return;
+    for (const [id, elementId, priority, close] of [
+      ["lib-lightbox", "readerLightbox", 105, closeLightbox],
+      ["lib-storage-modal", "storageModal", 85, closeStorageModal],
+      ["lib-add-modal", "addBookModal", 84, closeAddModal]
+    ]) {
+      register(id, { priority, isOpen: () => Boolean(getEl(elementId)?.matches(":not(.hidden)")), close });
+    }
+    register("lib-reader-panel", {
+      priority: 65,
+      isOpen: () => moreMenuOpen || searchBarOpen || tocOpen || vocabOpen || aaOpen || audioDockOpen,
+      close: () => {
+        if (moreMenuOpen) setMoreMenuOpen(false);
+        else if (searchBarOpen) setSearchBarOpen(false);
+        else if (tocOpen) setTocOpen(false);
+        else if (vocabOpen) setVocabOpen(false);
+        else if (aaOpen) setAaOpen(false);
+        else setAudioDockOpen(false);
+      }
+    });
+    register("lib-reader-view", { priority: 40, isOpen: isReaderOpen, close: closeReader });
+  }
+
   function bindEvents() {
+    registerReaderBackHandlers();
     // Shelf events
     getEl("btnOpenAddModal").onclick = () => openAddModal();
     const sortSel = getEl("shelfSortSelect");
@@ -3967,7 +4048,7 @@
         if (!b || b.dataset.imgMode === selectedImageMode) return;
         selectedImageMode = b.dataset.imgMode;
         syncImageModeButtons();
-        if (pendingRawFile && /\.epub$/i.test(pendingRawFile.name || "")) {
+        if (pendingRawFile && (pendingParsedFile?.format === "epub" || /\.epub$/i.test(pendingRawFile.name || ""))) {
           handleFileSelected(pendingRawFile, true);
         }
       });
@@ -3996,6 +4077,7 @@
         handleClearCacheAction(b.dataset.stClear);
       });
     }
+    getEl("btnCancelParse").onclick = () => cancelActiveFileParse(false);
     getEl("btnCloseAddModal").onclick = closeAddModal;
     getEl("btnCancelAddModal").onclick = closeAddModal;
     getEl("btnConfirmAddBook").onclick = confirmSaveBook;
