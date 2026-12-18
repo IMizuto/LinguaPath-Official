@@ -874,7 +874,7 @@
             </div>
             <div style="padding:12px 14px;border-radius:14px;background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.24);">
               <strong style="display:block;margin-bottom:4px;color:#fbbf24;">3. Quyền riêng tư &amp; Bảo mật Dữ liệu Người học</strong>
-              <span>Toàn bộ tiến độ học tập, bộ thẻ SRS và tệp sách cá nhân (<code>.epub, .pdf, .txt, .srt, .mp3</code>) được lưu hoàn toàn cục bộ trong <code>localStorage</code> và <code>IndexedDB</code> trên thiết bị của người học (hỗ trợ Xuất/Nhập JSON chủ động). Ứng dụng vận hành theo nguyên tắc <strong>Zero-PII / Local-First</strong>, không thu thập hay lưu trữ dữ liệu cá nhân lên máy chủ; tính năng AI ưu tiên xử lý trực tiếp trên thiết bị (On-Device) hoặc qua khóa API cá nhân (BYOK).</span>
+              <span>Toàn bộ tiến độ học tập, bộ thẻ SRS và tệp sách cá nhân (<code>.epub, .pdf, .txt, .srt, .mp3</code>) được lưu hoàn toàn cục bộ trong <code>localStorage</code> và <code>IndexedDB</code> trên thiết bị của người học (hỗ trợ Xuất/Nhập JSON và tùy chọn Đồng bộ Tự động mã hóa đầu-cuối <code>AES-256-GCM</code> qua mã ẩn danh). Ứng dụng vận hành theo nguyên tắc <strong>Zero-PII / Local-First</strong>, không thu thập hay lưu trữ dữ liệu cá nhân lên máy chủ; tính năng AI ưu tiên xử lý trực tiếp trên thiết bị (On-Device) hoặc qua khóa API cá nhân (BYOK).</span>
             </div>
           </div>
           <div style="margin-top:16px;display:flex;justify-content:flex-end;">
@@ -909,7 +909,7 @@
       window.LPAICoach.mountCoachWidget("lpHomeAiCoachHost", { libraryHref: "library/index.html" });
     }
   </script>
-  <script src="auth.js?v=43"></script>
+  <script src="auth.js?v=44"></script>
   <script src="assets/ghibli/ghibli-theme.js?v=30"></script>
 </body>
 </html>
