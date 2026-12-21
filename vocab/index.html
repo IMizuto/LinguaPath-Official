@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="vi" data-glass-tier="study" data-course="ielts">
+<head>
+  <meta charset="UTF-8">
+  <meta name="referrer" content="no-referrer">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" id="metaThemeColor" content="#0d1813">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="LinguaPath">
+  <link rel="manifest" href="../manifest.json">
+  <script>
+  (function () {
+    try {
+      var s = localStorage.getItem("s4_theme_style");
+      if (s === null) { s = "ghibli"; localStorage.setItem("s4_theme_style", "ghibli"); }
+      var d = localStorage.getItem("s4_vocab_dark");
+      if (d === null) { d = "1"; localStorage.setItem("s4_vocab_dark", "1"); }
+      var isDark = !(d === "0" || d === "false");
+      var cl = document.documentElement.classList;
+      if (s === "ghibli") cl.add("theme-ghibli"); else cl.remove("theme-ghibli");
+      if (isDark) cl.add("dark"); else cl.remove("dark");
+      var langParam = new URLSearchParams(location.search).get("lang");
+      if (langParam === "zh") document.documentElement.setAttribute("data-course", "hsk");
+      var mt = document.getElementById("metaThemeColor");
+      if (mt) mt.setAttribute("content", isDark ? (s === "ghibli" ? "#0d1813" : "#0f172a") : (s === "ghibli" ? "#efe8d5" : "#f1f5f9"));
+      function syncSafeTop() {
+        var ua = navigator.userAgent || "";
+        var isIOS = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+        var isPortrait = window.innerHeight >= window.innerWidth;
+        var maxDim = Math.max(window.screen.height || 0, window.screen.width || 0);
+        var isStandalone = window.navigator.standalone === true || (window.matchMedia && window.matchMedia("(display-mode: standalone)").matches) || (isIOS && isPortrait && Math.abs(window.innerHeight - maxDim) < 28);
+        document.documentElement.style.setProperty("--s4-safe-top", (isIOS && isStandalone && isPortrait) ? (maxDim >= 812 ? "50px" : "24px") : "0px");
+      }
+      syncSafeTop();
+      window.addEventListener("resize", syncSafeTop);
+      window.addEventListener("orientationchange", function () { setTimeout(syncSafeTop, 80); });
+    } catch (e) {}
+  })();
+  </script>
+  <title>LinguaPath — Kho Từ Vựng theo Ngôn Ngữ</title>
+  <link rel="icon" href="../icon-192.png" type="image/png">
+  <link rel="apple-touch-icon" href="../icon-192.png">
+  <link rel="stylesheet" href="../assets/s4-ui.css?v=75">
+  <link rel="stylesheet" href="../assets/ghibli/ghibli-theme.css?v=32">
+  <style>
+    :root {
+      --bg: #f1f5f9; --card: #ffffff; --text: #0f172a; --muted: #64748b; --border: #e2e8f0;
+      --primary: #2563eb; --primary-soft: rgba(37, 99, 235, 0.12);
+      --success: #16a34a; --success-soft: rgba(22, 163, 74, 0.14);
+      --warn: #d97706; --warn-soft: rgba(217, 119, 6, 0.14);
+      --danger: #dc2626; --danger-soft: rgba(220, 38, 38, 0.14);
+      --sidebar-w: 320px;
+      color-scheme: light;
+    }
+    html.dark, body.dark {
+      --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --border: #334155;
+      --primary: #60a5fa; --primary-soft: rgba(96, 165, 250, 0.18);
+      --success: #4ade80; --success-soft: rgba(74, 222, 128, 0.16);
+      --warn: #fbbf24; --warn-soft: rgba(251, 191, 36, 0.16);
+      --danger: #f87171; --danger-soft: rgba(248, 113, 113, 0.16);
+      color-scheme: dark;
+    }
+    html[data-course="hsk"] { --primary: #dc2626; --primary-soft: rgba(220, 38, 38, 0.12); }
+    html.dark[data-course="hsk"] { --primary: #f87171; --primary-soft: rgba(248, 113, 113, 0.18); }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html { background: transparent !important; color: var(--lg-ink, var(--text)); width: 100%; max-width: 100%; overflow: hidden; overscroll-behavior: none; }
+    body {
+      margin: 0; width: 100%; max-width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: transparent !important;
+      color: var(--lg-ink, var(--text));
+      display: flex; height: 100vh; height: 100dvh;
+      overflow: hidden; overscroll-behavior: none;
+    }
+    button, input, select { font-family: inherit; }
+    a { color: inherit; }
+
+    /* Sidebar */
+    .sidebar-backdrop {
+      display: none; position: fixed; inset: 0;
+      background: rgba(15, 23, 42, 0.5); z-index: 10040;
+      backdrop-filter: blur(2px); touch-action: none;
+    }
+    .sidebar-backdrop.open { display: block; }
+    .sidebar {
+      width: var(--sidebar-w); flex-shrink: 0;
+      background: var(--lg-surface-strong, var(--card)) !important;
+      backdrop-filter: var(--lg-blur, blur(14px)) !important;
+      -webkit-backdrop-filter: var(--lg-blur, blur(14px)) !important;
+      border-right: 1px solid var(--lg-hairline, var(--border)) !important;
+      display: flex; flex-direction: column;
+      height: 100vh; height: 100dvh; z-index: 200;
+      padding-top: var(--s4-safe-top, 0px);
+    }
+    .sidebar-header {
+      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      border-bottom: 1px solid var(--lg-divider, var(--border)); flex-shrink: 0;
+    }
+    .brand-link {
+      display: inline-flex; align-items: center; gap: 8px; text-decoration: none;
+      font-weight: 800; font-size: 15px; color: var(--lg-ink, var(--text));
+      min-height: 36px; padding: 2px 4px; border-radius: 10px;
+    }
+    .brand-link svg { color: var(--lg-accent, var(--primary)); flex-shrink: 0; }
+    .sb-head-actions { display: flex; align-items: center; gap: 6px; }
+    .icon-btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 36px; height: 36px; border-radius: 999px;
+      border: 1px solid var(--lg-hairline, var(--border));
+      background: var(--lg-wash, var(--bg));
+      color: var(--lg-ink, var(--text)); cursor: pointer;
+      transition: transform .15s ease, background .15s ease, border-color .15s ease;
+    }
+    .icon-btn:hover { border-color: var(--lg-accent, var(--primary)); }
+    .icon-btn:active { transform: scale(0.95); }
+    .icon-btn:focus-visible, .lp-btn:focus-visible, .lang-pill:focus-visible, .deck-card:focus-visible, .mode-pill:focus-visible, .quiz-opt:focus-visible, .srs-btn:focus-visible, .match-tile:focus-visible {
+      outline: 2px solid var(--lg-accent, var(--primary)); outline-offset: 2px;
+    }
+    .close-sidebar { display: none; }
+
+    .sidebar-body {
+      flex: 1; overflow-y: auto; overscroll-behavior: contain;
+      padding: 12px 12px calc(18px + env(safe-area-inset-bottom, 0px));
+      display: flex; flex-direction: column; gap: 12px;
+    }
+
+    /* Language Segmented Switch */
+    .lang-switch {
+      display: grid; grid-template-columns: repeat(2, 1fr); gap: 6px;
+      padding: 4px; border-radius: 999px;
+      background: var(--lg-wash, rgba(148, 163, 184, 0.14));
+      border: 1px solid var(--lg-hairline, var(--border));
+    }
+    .lang-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 40px; padding: 6px 10px; border-radius: 999px; border: 0;
+      background: transparent; color: var(--lg-ink-muted, var(--muted));
+      font-size: 13px; font-weight: 700; cursor: pointer;
+      transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+    }
+    .lang-pill.active {
+      background: var(--lg-surface-strong, var(--card));
+      color: var(--lg-ink, var(--text));
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.14);
+    }
+    .due-badge {
+      display: inline-flex; align-items: center; justify-content: center;
+      min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px;
+      font-size: 11px; font-weight: 800;
+      background: var(--danger-soft); color: var(--danger);
+    }
+    .due-badge.is-zero { background: var(--lg-wash, rgba(148,163,184,0.16)); color: var(--lg-ink-muted, var(--muted)); }
+
+    /* Lang Summary Stats */
+    .lang-summary {
+      padding: 12px; border-radius: 14px;
+      background: var(--lg-wash, rgba(148, 163, 184, 0.08));
+      border: 1px solid var(--lg-hairline, var(--border));
+      display: flex; flex-direction: column; gap: 10px;
+    }
+    .sum-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; text-align: center; }
+    .sum-cell { padding: 4px 2px; }
+    .sum-num { font-size: 17px; font-weight: 800; color: var(--lg-ink, var(--text)); line-height: 1.2; }
+    .sum-num.is-due { color: var(--danger); }
+    .sum-num.is-ok { color: var(--success); }
+    .sum-lbl { font-size: 10.5px; font-weight: 600; color: var(--lg-ink-muted, var(--muted)); margin-top: 2px; }
+    .cta-due {
+      width: 100%; min-height: 44px; padding: 10px 14px; border-radius: 12px; border: 0;
+      background: var(--lg-accent, var(--primary)); color: #fff;
+      font-size: 13.5px; font-weight: 800; cursor: pointer;
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      transition: transform .15s ease, filter .15s ease;
+    }
+    .cta-due:hover { filter: brightness(1.06); }
+    .cta-due:active { transform: scale(0.98); }
+
+    .sb-sec-title {
+      font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+      color: var(--lg-ink-muted, var(--muted)); padding: 2px 4px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+
+    /* Deck cards */
+    .deck-list { display: flex; flex-direction: column; gap: 7px; }
+    .deck-card {
+      width: 100%; text-align: left; padding: 10px 11px; border-radius: 13px;
+      border: 1px solid var(--lg-hairline, var(--border));
+      background: var(--lg-surface, var(--card));
+      color: var(--lg-ink, var(--text)); cursor: pointer;
+      display: flex; flex-direction: column; gap: 5px;
+      transition: border-color .15s ease, background .15s ease, transform .12s ease;
+    }
+    .deck-card:hover { border-color: var(--deck-accent, var(--primary)); }
+    .deck-card.active {
+      border-color: var(--deck-accent, var(--primary));
+      background: var(--primary-soft);
+      box-shadow: inset 3px 0 0 var(--deck-accent, var(--primary));
+    }
+    .deck-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .deck-name { font-size: 13.5px; font-weight: 800; line-height: 1.25; }
+    .deck-tag { font-size: 11px; color: var(--lg-ink-muted, var(--muted)); }
+    .deck-meta { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 11px; font-weight: 700; color: var(--lg-ink-muted, var(--muted)); }
+    .deck-bar { height: 5px; border-radius: 999px; background: var(--lg-wash, rgba(148,163,184,0.22)); overflow: hidden; }
+    .deck-bar-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
+
+    .filter-block {
+      padding-top: 8px; border-top: 1px solid var(--lg-divider, var(--border));
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .sb-select {
+      width: 100%; min-height: 38px; padding: 6px 10px; border-radius: 10px;
+      border: 1px solid var(--lg-hairline, var(--border));
+      background: var(--lg-surface, var(--card));
+      color: var(--lg-ink, var(--text)); font-size: 12.5px; font-weight: 600;
+    }
+    .aux-note {
+      font-size: 11.5px; line-height: 1.45; color: var(--lg-ink-muted, var(--muted));
+      padding: 8px 10px; border-radius: 10px;
+      background: var(--lg-wash, rgba(148,163,184,0.08));
+      border: 1px dashed var(--lg-hairline, var(--border));
+    }
+
+    /* Main area */
+    .main-wrap {
+      flex: 1; min-width: 0; height: 100vh; height: 100dvh;
+      display: flex; flex-direction: column; overflow: hidden;
+      padding-top: var(--s4-safe-top, 0px);
+    }
+    .topbar {
+      display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+      border-bottom: 1px solid var(--lg-divider, var(--border));
+      background: var(--lg-surface-strong, var(--card)) !important;
+      backdrop-filter: var(--lg-blur, blur(14px)) !important;
+      -webkit-backdrop-filter: var(--lg-blur, blur(14px)) !important;
+      flex-shrink: 0; flex-wrap: wrap;
+    }
+    .btn-open-sb { display: none; }
+    .vocab-home-btn {
+      min-height: 36px; height: 36px; padding: 0 11px; gap: 5px;
+      border-radius: 999px; font-size: 13px; font-weight: 700;
+      white-space: nowrap; flex-shrink: 0; text-decoration: none;
+      border: 1px solid var(--lg-hairline, var(--border));
+      background: var(--lg-wash, var(--bg));
+      color: var(--lg-ink, var(--text));
+    }
+    .vocab-home-btn:hover { border-color: var(--lg-accent, var(--primary)); }
+    .vocab-home-btn:focus-visible { outline: 2px solid var(--lg-accent, var(--primary)); outline-offset: 2px; }
+    .tb-title-wrap { flex: 1; min-width: 140px; }
+    .tb-title { font-size: 15px; font-weight: 800; color: var(--lg-ink, var(--text)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tb-sub { font-size: 11.5px; color: var(--lg-ink-muted, var(--muted)); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .tb-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .mode-bar {
+      width: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
+      padding-top: 2px;
+    }
+    .mode-pill {
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      min-height: 36px; padding: 6px 12px; border-radius: 999px;
+      border: 1px solid var(--lg-hairline, var(--border));
+      background: var(--lg-wash, rgba(148,163,184,0.1));
+      color: var(--lg-ink, var(--text)); font-size: 12.5px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+      transition: background .15s ease, border-color .15s ease, color .15s ease;
+    }
+    .mode-pill.active {
+      background: var(--lg-accent, var(--primary)); color: #fff; border-color: transparent;
+    }
+    .mode-pill.is-shooter {
+      border-color: rgba(6, 182, 212, 0.45); color: #0891b2;
+      background: rgba(6, 182, 212, 0.12);
+    }
+    html.dark .mode-pill.is-shooter { color: #67e8f9; background: rgba(6, 182, 212, 0.18); }
+
+    /* Stage */
+    .stage-scroll {
+      flex: 1; overflow-y: auto; overscroll-behavior: contain;
+      padding: 16px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+      display: flex; flex-direction: column; align-items: center;
+    }
+    .stage-inner { width: 100%; max-width: 740px; display: flex; flex-direction: column; gap: 14px; }
+    .stage-inner.is-wide { max-width: 960px; }
+
+    .session-bar {
+      display: flex; align-items: center; gap: 10px;
+      padding: 8px 12px; border-radius: 12px;
+      background: var(--lg-surface, var(--card));
+      border: 1px solid var(--lg-hairline, var(--border));
+      font-size: 12.5px; font-weight: 700; color: var(--lg-ink-muted, var(--muted));
+    }
+    .session-track { flex: 1; height: 7px; border-radius: 999px; background: var(--lg-wash, rgba(148,163,184,0.22)); overflow: hidden; }
+    .session-fill { height: 100%; border-radius: 999px; background: var(--lg-accent, var(--primary)); transition: width .25s ease; }
+
+    .stage-card {
+      padding: 20px; border-radius: 20px;
+      background: var(--lg-surface-strong, var(--card));
+      border: 1px solid var(--lg-hairline, var(--border));
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.12);
+      display: flex; flex-direction: column; gap: 14px;
+    }
+    .card-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .chip {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 3px 9px; border-radius: 999px;
+      font-size: 11px; font-weight: 700;
+      background: var(--lg-wash, rgba(148,163,184,0.14));
+      color: var(--lg-ink-muted, var(--muted));
+    }
+    .chip.is-accent { background: var(--primary-soft); color: var(--lg-accent, var(--primary)); }
+    .chip.is-due { background: var(--danger-soft); color: var(--danger); }
+    .chip.is-ok { background: var(--success-soft); color: var(--success); }
+    .chip.is-warn { background: var(--warn-soft); color: var(--warn); }
+
+    .fc-front {
+      text-align: center; padding: 18px 8px; display: flex; flex-direction: column; align-items: center; gap: 10px;
+      cursor: pointer; user-select: none;
+    }
+    .fc-word { font-size: clamp(28px, 6vw, 44px); font-weight: 900; color: var(--lg-ink, var(--text)); line-height: 1.2; word-break: break-word; }
+    .fc-word.is-zh { font-size: clamp(36px, 9vw, 56px); letter-spacing: .04em; }
+    .fc-trad { font-size: 15px; color: var(--lg-ink-muted, var(--muted)); font-weight: 600; }
+    .fc-phon { font-size: 16px; font-weight: 700; color: var(--lg-accent, var(--primary)); }
+    .fc-hv { font-size: 13.5px; font-weight: 800; color: var(--warn); letter-spacing: .02em; text-transform: uppercase; }
+    .audio-row { display: flex; align-items: center; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .lp-btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      min-height: 44px; padding: 9px 15px; border-radius: 12px;
+      border: 1px solid var(--lg-hairline, var(--border));
+      background: var(--lg-wash, var(--bg)); color: var(--lg-ink, var(--text));
+      font-size: 13.5px; font-weight: 700; cursor: pointer;
+      transition: transform .12s ease, border-color .15s ease, background .15s ease;
+    }
+    .lp-btn:hover { border-color: var(--lg-accent, var(--primary)); }
+    .lp-btn:active { transform: scale(0.97); }
+    .lp-btn.is-primary { background: var(--lg-accent, var(--primary)); color: #fff; border-color: transparent; }
+    .lp-btn.is-sm { min-height: 36px; padding: 6px 11px; font-size: 12.5px; border-radius: 999px; }
+    .lp-btn.is-danger { color: var(--danger); }
+
+    .fc-divider { height: 1px; background: var(--lg-divider, var(--border)); }
+    .fc-meaning { font-size: 19px; font-weight: 800; color: var(--lg-ink, var(--text)); line-height: 1.4; }
+    .fc-en-def { font-size: 14px; color: var(--lg-ink-muted, var(--muted)); line-height: 1.45; }
+    .info-block {
+      padding: 11px 13px; border-radius: 12px;
+      background: var(--lg-wash, rgba(148,163,184,0.08));
+      border: 1px solid var(--lg-hairline, var(--border));
+      font-size: 13.5px; line-height: 1.5;
+    }
+    .info-label { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; color: var(--lg-ink-muted, var(--muted)); margin-bottom: 4px; }
+    .info-block.is-trap { border-color: rgba(217, 119, 6, 0.35); background: var(--warn-soft); }
+    .ex-item { padding: 5px 0; border-top: 1px dashed var(--lg-divider, var(--border)); white-space: pre-line; }
+    .ex-item:first-of-type { border-top: 0; padding-top: 0; }
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+
+    /* SRS 4-button row */
+    .srs-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    .srs-btn {
+      min-height: 48px; padding: 8px 6px; border-radius: 14px;
+      border: 1px solid var(--lg-hairline, var(--border));
+      background: var(--lg-surface, var(--card));
+      color: var(--lg-ink, var(--text)); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+      font-size: 13.5px; font-weight: 800;
+      transition: transform .12s ease, background .15s ease, border-color .15s ease;
+    }
+    .srs-btn small { font-size: 11px; font-weight: 600; color: var(--lg-ink-muted, var(--muted)); }
+    .srs-btn:active { transform: scale(0.96); }
+    .srs-btn.q0 { border-color: rgba(220,38,38,.45); background: var(--danger-soft); color: var(--danger); }
+    .srs-btn.q1 { border-color: rgba(217,119,6,.45); background: var(--warn-soft); color: var(--warn); }
+    .srs-btn.q2 { border-color: rgba(22,163,74,.45); background: var(--success-soft); color: var(--success); }
+    .srs-btn.q3 { border-color: rgba(37,99,235,.45); background: var(--primary-soft); color: var(--primary); }
+
+    /* Quiz */
+    .quiz-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .quiz-opt {
+      min-height: 58px; padding: 12px 14px; border-radius: 14px; text-align: left;
+      border: 1.5px solid var(--lg-hairline, var(--border));
+      background: var(--lg-surface, var(--card));
+      color: var(--lg-ink, var(--text));
+      font-size: 14px; font-weight: 700; line-height: 1.35; cursor: pointer;
+      transition: border-color .15s ease, background .15s ease, transform .1s ease;
+    }
+    .quiz-opt:hover:not(:disabled) { border-color: var(--lg-accent, var(--primary)); }
+    .quiz-opt:active:not(:disabled) { transform: scale(0.98); }
+    .quiz-opt:disabled { cursor: default; }
+    .quiz-opt.is-correct { border-color: var(--success); background: var(--success-soft); color: var(--lg-ink, var(--text)); }
+    .quiz-opt.is-wrong { border-color: var(--danger); background: var(--danger-soft); color: var(--lg-ink, var(--text)); }
+
+    /* Match */
+    .match-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .match-col { display: flex; flex-direction: column; gap: 8px; }
+    .match-tile {
+      min-height: 54px; padding: 10px 12px; border-radius: 12px; text-align: left;
+      border: 1.5px solid var(--lg-hairline, var(--border));
+      background: var(--lg-surface, var(--card));
+      color: var(--lg-ink, var(--text)); font-size: 13.5px; line-height: 1.35;
+      cursor: pointer; transition: border-color .15s ease, background .15s ease, opacity .2s ease;
+    }
+    .match-tile.selected { border-color: var(--lg-accent, var(--primary)); background: var(--primary-soft); }
+    .match-tile.matched { border-color: var(--success); background: var(--success-soft); opacity: 0.55; cursor: default; }
+    .match-tile.wrong { border-color: var(--danger); background: var(--danger-soft); }
+    .lp-match-cue { font-size: 11.5px; font-weight: 700; color: var(--warn); margin-top: 3px; }
+
+    /* Cloze */
+    .cloze-input {
+      width: 100%; min-height: 48px; padding: 12px 14px; border-radius: 12px;
+      border: 2px solid var(--lg-hairline, var(--border));
+      background: var(--lg-surface, var(--card));
+      color: var(--lg-ink, var(--text)); font-size: 17px; font-weight: 700; text-align: center;
+      outline: none;
+    }
+    .cloze-input:focus { border-color: var(--lg-accent, var(--primary)); }
+    .feedback-box {
+      padding: 11px 13px; border-radius: 12px; font-size: 13.5px; font-weight: 700; line-height: 1.45;
+    }
+    .feedback-box.is-ok { background: var(--success-soft); color: var(--success); }
+    .feedback-box.is-bad { background: var(--danger-soft); color: var(--danger); }
+    .feedback-box.is-warn { background: var(--warn-soft); color: var(--warn); }
+
+    /* List mode */
+    .list-toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .list-search {
+      flex: 1; min-width: 180px; min-height: 42px; padding: 8px 13px; border-radius: 12px;
+      border: 1px solid var(--lg-hairline, var(--border));
+      background: var(--lg-surface-strong, var(--card));
+      color: var(--lg-ink, var(--text)); font-size: 14px;
+    }
+    .word-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 10px; }
+    .word-row-card {
+      padding: 12px 14px; border-radius: 14px;
+      background: var(--lg-surface-strong, var(--card));
+      border: 1px solid var(--lg-hairline, var(--border));
+      display: flex; flex-direction: column; gap: 5px;
+    }
+    .word-row-hd { display: flex; align-items: flex-start; justify-content: space-between; gap: 6px; }
+    .word-row-term { font-size: 16px; font-weight: 800; color: var(--lg-ink, var(--text)); }
+    .word-row-def { font-size: 13px; color: var(--lg-ink-muted, var(--muted)); line-height: 1.4; }
+    .pager { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+
+    /* Empty / Loading */
+    .state-box {
+      padding: 32px 20px; border-radius: 18px; text-align: center;
+      background: var(--lg-surface-strong, var(--card));
+      border: 1px solid var(--lg-hairline, var(--border));
+      display: flex; flex-direction: column; align-items: center; gap: 10px;
+    }
+    .state-box h3 { margin: 0; font-size: 17px; }
+    .state-box p { margin: 0; font-size: 13.5px; color: var(--lg-ink-muted, var(--muted)); max-width: 420px; line-height: 1.5; }
+    .spinner {
+      width: 28px; height: 28px; border-radius: 999px;
+      border: 3px solid var(--lg-hairline, var(--border));
+      border-top-color: var(--lg-accent, var(--primary));
+      animation: lpSpin .8s linear infinite;
+    }
+    @keyframes lpSpin { to { transform: rotate(360deg); } }
+
+    /* Modals */
+    .lp-modal-bg {
+      display: none; position: fixed; inset: 0; z-index: 10100;
+      background: rgba(15, 23, 42, 0.56); backdrop-filter: blur(4px);
+      align-items: center; justify-content: center; padding: 16px;
+    }
+    .lp-modal-bg.open { display: flex; }
+    .lp-modal-panel {
+      width: 100%; max-width: 420px; max-height: 90dvh; overflow-y: auto;
+      padding: 18px; border-radius: 18px;
+      background: var(--lg-surface-strong, var(--card));
+      border: 1px solid var(--lg-hairline, var(--border));
+      display: flex; flex-direction: column; gap: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    }
+    .lp-modal-hd { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .lp-modal-hd h3 { margin: 0; font-size: 16px; font-weight: 800; }
+    .set-row { display: flex; flex-direction: column; gap: 4px; font-size: 13px; font-weight: 700; }
+    .set-check { display: flex; align-items: center; gap: 8px; font-size: 13.5px; font-weight: 600; min-height: 36px; }
+    .hw-chars { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; }
+    .hw-char-btn {
+      min-width: 44px; min-height: 44px; border-radius: 10px;
+      border: 1.5px solid var(--lg-hairline, var(--border));
+      background: var(--lg-wash, var(--bg)); color: var(--lg-ink, var(--text));
+      font-size: 22px; font-weight: 800; cursor: pointer;
+    }
+    .hw-char-btn.active { border-color: var(--lg-accent, var(--primary)); background: var(--primary-soft); }
+    .hw-stage {
+      width: 240px; height: 240px; margin: 0 auto; border-radius: 14px;
+      border: 1.5px solid var(--lg-hairline, var(--border));
+      background: var(--lg-surface, var(--card));
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+    }
+    .hw-msg { text-align: center; font-size: 12.5px; color: var(--lg-ink-muted, var(--muted)); min-height: 18px; }
+
+    /* Mobile responsive */
+    @media (max-width: 900px) {
+      .sidebar {
+        position: fixed; left: 0; top: 0; bottom: 0; z-index: 10050;
+        width: 86%; max-width: 332px; transform: translateX(-100%);
+        transition: transform .22s ease; visibility: hidden;
+      }
+      .sidebar.open { transform: translateX(0); visibility: visible; }
+      .close-sidebar, .btn-open-sb { display: inline-flex; }
+      .vocab-home-btn { min-height: 34px; height: 34px; padding: 0 9px; font-size: 12px; gap: 4px; }
+      .topbar { padding: 8px 10px; gap: 6px; }
+      .mode-bar { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; padding-bottom: 2px; }
+      .mode-bar::-webkit-scrollbar { display: none; }
+      .stage-scroll { padding: 12px 10px calc(24px + env(safe-area-inset-bottom, 0px)); }
+      .stage-card { padding: 15px 13px; border-radius: 16px; }
+      .quiz-grid { grid-template-columns: 1fr; }
+      .match-grid { gap: 7px; }
+      .match-tile { padding: 9px 9px; font-size: 12.5px; min-height: 50px; }
+      .srs-row { gap: 6px; }
+      .srs-btn { min-height: 46px; font-size: 12.5px; }
+    }
+    /* Personal decks and vocabulary editor */
+    [hidden] { display: none !important; }
+    .icon-btn, .vocab-home-btn, .mode-pill, .lp-btn.is-sm, .sb-select, .set-check { min-height: 40px; }
+    .icon-btn { width: 40px; flex-shrink: 0; }
+    .tb-title-wrap { min-width: 0; }
+    .sidebar-body > * { flex-shrink: 0; }
+    .lang-switch { display: flex; flex-wrap: wrap; border-radius: 22px; gap: 4px; }
+    .lang-pill { flex: 1 1 auto; min-width: 0; padding: 6px 7px; font-size: 12px; }
+    #btnAddLang { flex: 0 0 40px; color: var(--lg-accent, var(--primary)); background: var(--lg-accent-soft, var(--primary-soft)); }
+    .lang-pill, .deck-card, .stage-inner, .vocab-dialog, #lpVocabToast { overflow-wrap: anywhere; }
+    .deck-personal { display: grid; gap: 6px; margin-top: 10px; }
+    .deck-actions, .av-line, .av-footer { display: flex; align-items: center; gap: 8px; }
+    .deck-personal button, .av-grow { flex: 1; min-width: 0; }
+    .deck-entry { display: grid; gap: 4px; }
+    .deck-entry .deck-actions { justify-content: flex-end; gap: 4px; }
+    .deck-entry .icon-btn, .word-row-card .icon-btn { border-radius: 12px; }
+    .icon-btn.is-danger, .deck-delete summary, .lp-btn.is-danger { color: var(--lg-rose, var(--danger)); }
+    .deck-tag:empty, .av-hint:empty, .chip-row:empty { display: none; }
+    .deck-bar-fill { background: var(--deck-accent); }
+    .word-row-hd > div, .match-col, .word-row-card { min-width: 0; }
+    .word-row-hd .chip { flex-shrink: 0; }
+    html.dark :is(.lp-btn.is-primary, .mode-pill.active, .cta-due) { color: #091b18; }
+    .vocab-dialog { padding: 12px; height: 100dvh; }
+    #deckModal { z-index: 10110; }
+    .vocab-dialog .lp-modal-panel {
+      max-height: calc(100dvh - 24px); min-width: 0; padding: 0; gap: 0; overflow: hidden;
+      background: var(--lg-surface-strong, var(--card)), var(--card);
+      color: var(--lg-ink, var(--text)); --av-pad: 14px;
+    }
+    .lp-modal-panel.is-wide { max-width: 760px; }
+    .vocab-dialog .lp-modal-hd, .av-footer {
+      flex-shrink: 0; padding: 10px var(--av-pad);
+      border-bottom: 1px solid var(--lg-divider, var(--border));
+    }
+    .av-footer {
+      border: 0; border-top: 1px solid var(--lg-divider, var(--border));
+      padding-bottom: max(10px, env(safe-area-inset-bottom, 0px)); justify-content: flex-end;
+    }
+    .av-footer button { flex: 1; }
+    .av-body {
+      overflow-y: auto; overscroll-behavior: contain; min-height: 0;
+      padding: var(--av-pad); display: flex; flex-direction: column; gap: 14px;
+    }
+    .av-body > * { flex-shrink: 0; }
+    .av-stack, .av-grid, .av-target { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .av-target { gap: 5px; }
+    .av-target .av-line { align-items: flex-end; }
+    .av-hint, .av-privacy { font-size: 12.5px; line-height: 1.5; color: var(--lg-ink-muted, var(--muted)); }
+    .av-hint a { display: inline-block; color: var(--lg-accent, var(--primary)); font-weight: 700; }
+    .vocab-dialog :is(label, fieldset) { min-width: 0; }
+    .vocab-dialog :is(input:not([type=checkbox],[type=radio]), select, textarea) {
+      width: 100%; min-width: 0; min-height: 44px; padding: 9px 10px; border-radius: 11px;
+      font-family: inherit; font-size: 16px; line-height: 1.4;
+      background: var(--lg-wash, var(--surface, var(--card))); color: inherit;
+      border: 1px solid var(--lg-hairline, var(--border));
+    }
+    .vocab-dialog textarea { resize: vertical; }
+    .vocab-dialog input[type=color] { width: 68px; padding: 4px; cursor: pointer; }
+    .vocab-dialog input[type=checkbox] { width: 19px; height: 19px; accent-color: var(--lg-accent, var(--primary)); flex-shrink: 0; }
+    .vocab-dialog :focus-visible { outline: 2px solid var(--lg-accent, var(--primary)); outline-offset: 2px; }
+    .vocab-dialog .set-row { gap: 6px; }
+    .vocab-dialog .lp-btn { min-height: 44px; }
+    .vocab-dialog button:disabled { opacity: .55; cursor: default; }
+    .av-segments { display: flex; gap: 3px; border-radius: 14px; padding: 4px; background: var(--lg-seg-track, var(--bg)); }
+    .av-segments button {
+      flex: 1; min-width: 0; min-height: 44px; padding: 6px 3px; font-weight: 700; font-size: 13px;
+      border: 0; border-radius: 11px; background: none; color: var(--lg-ink-muted, var(--muted)); cursor: pointer;
+    }
+    .av-segments :is([aria-selected=true], [aria-pressed=true]) {
+      background: var(--lg-seg-active, var(--card)); color: var(--lg-accent, var(--primary)); box-shadow: var(--lg-shadow);
+    }
+    .av-wide { grid-column: 1 / -1; }
+    #avManualStatus:not(:empty) { margin-top: 12px; }
+    .av-privacy, .av-drop, .av-box {
+      padding: 12px; border: 1px solid var(--lg-hairline, var(--border)); border-radius: 14px; background: var(--lg-wash, var(--card));
+    }
+    .av-privacy { border-color: var(--lg-amber, var(--warn)); background: var(--lg-amber-soft, var(--warn-soft)); color: inherit; }
+    .av-privacy strong { display: block; margin-bottom: 4px; }
+    .av-drop { text-align: center; border-style: dashed; }
+    .av-drop .av-line { justify-content: center; margin-bottom: 6px; flex-wrap: wrap; }
+    .av-drop.is-over { border-color: var(--lg-accent, var(--primary)); background: var(--lg-accent-soft, var(--primary-soft)); }
+    #avImage { object-fit: contain; border-radius: 8px; }
+    .vocab-dialog summary { min-height: 40px; line-height: 20px; padding: 10px 0; font-size: 13px; font-weight: 700; cursor: pointer; }
+    details.av-box { padding-block: 4px; }
+    details.av-box[open] { padding-bottom: 12px; }
+    .deck-delete[open] button { margin-top: 10px; width: 100%; background: var(--danger-soft); }
+    .av-tools { flex-wrap: wrap; gap: 5px; }
+    .av-tools button { padding-inline: 10px; }
+    .av-row { padding-block: 8px; }
+    .av-row .av-grid { gap: 8px; }
+    .av-row .av-tools { margin-bottom: 6px; }
+    .av-row .set-check { min-width: 42px; }
+    .av-row .chip.is-ok { color: var(--lg-green, var(--ok, var(--success))); }
+    .av-row .chip.is-warn { color: var(--lg-amber, var(--warn)); }
+    .av-row [aria-pressed=true] { border-color: var(--lg-accent, var(--primary)); color: var(--lg-accent, var(--primary)); }
+    .av-ai { padding: 2px 6px; font-size: 10px; letter-spacing: .03em; }
+    .lang-presets { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .lang-presets button { justify-content: flex-start; padding: 10px; text-align: left; }
+    .lang-presets small { display: block; font-weight: 500; margin-top: 3px; }
+    .lang-presets button::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--swatch); flex-shrink: 0; }
+    .deck-colors { padding: 0; margin: 0; border: 0; font-size: 13px; font-weight: 700; }
+    #deckSwatches { display: flex; flex-wrap: wrap; gap: 2px; margin-top: 5px; }
+    #deckSwatches input {
+      appearance: none; width: 42px; height: 42px; margin: 0; cursor: pointer; border-radius: 50%;
+      background: radial-gradient(circle, var(--swatch) 46%, transparent 49%);
+    }
+    #deckSwatches input:checked { box-shadow: inset 0 0 0 2px var(--lg-ink, var(--text)); }
+    #lpVocabToast {
+      position: fixed; z-index: 10200; left: 50%; transform: translateX(-50%); bottom: calc(80px + env(safe-area-inset-bottom, 0px));
+      max-width: min(440px, 90vw); width: max-content; padding: 12px 16px; border-radius: 14px; box-shadow: var(--lg-shadow);
+      font-size: 14px; font-weight: 600; background: var(--card); color: var(--text); pointer-events: none;
+      border: 1px solid var(--lg-hairline, var(--border)); border-left: 4px solid var(--lg-green, var(--success));
+    }
+    #lpVocabToast.is-error { border-left-color: var(--lg-rose, var(--danger)); }
+    @media (min-width: 600px) {
+      .vocab-dialog .lp-modal-panel { --av-pad: 20px; }
+      .av-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .av-footer button { flex: 0 1 auto; min-width: 160px; }
+    }
+    @media (max-width: 540px) {
+      .topbar .vocab-home-btn { min-height: 40px; width: 40px; justify-content: center; }
+      .vocab-home-btn span { display: none; }
+      #btnOpenAddVocab { gap: 3px; padding: 6px 9px; }
+      .tb-title { font-size: 14px; }
+      .tb-sub { font-size: 11px; }
+      .av-line .lp-btn { padding-inline: 10px; }
+    }
+    @media (max-width: 359px) {
+      #btnOpenAddVocab span { display: none; }
+      #btnOpenAddVocab { width: 40px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .001ms !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+  <aside class="sidebar" id="sidebar" aria-label="Chọn ngôn ngữ và bộ từ vựng">
+    <div class="sidebar-header">
+      <a class="brand-link" href="../index.html" title="Về trang chủ LinguaPath">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        <span>Kho Từ Vựng</span>
+      </a>
+      <div class="sb-head-actions">
+        <button type="button" class="icon-btn" id="btnThemeToggle" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối"></button>
+        <button type="button" class="icon-btn close-sidebar" id="btnCloseSidebar" title="Đóng danh sách" aria-label="Đóng danh sách">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="sidebar-body">
+      <div class="lang-switch" id="langSwitch" role="group" aria-label="Ngôn ngữ"></div>
+
+      <div class="lang-summary" id="langSummary">
+        <div class="sum-grid">
+          <div class="sum-cell"><div class="sum-num is-due" id="sumDue">0</div><div class="sum-lbl">Đến hạn</div></div>
+          <div class="sum-cell"><div class="sum-num is-ok" id="sumLearned">0</div><div class="sum-lbl">Đã học</div></div>
+          <div class="sum-cell"><div class="sum-num" id="sumMastered">0</div><div class="sum-lbl">Thành thạo</div></div>
+        </div>
+        <button type="button" class="cta-due" id="btnReviewDue">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          <span id="btnReviewDueText">Ôn từ đến hạn</span>
+        </button>
+      </div>
+
+      <div class="sb-sec-title">
+        <span>Bộ từ vựng</span>
+        <span id="deckCountLabel"></span>
+      </div>
+      <div class="deck-list" id="deckList"></div>
+
+      <div class="filter-block" id="scopeFilters">
+        <div class="sb-sec-title"><span>Lọc phạm vi</span></div>
+        <select class="sb-select" id="levelSelect" aria-label="Lọc theo cấp độ" style="display:none;"></select>
+        <select class="sb-select" id="topicSelect" aria-label="Lọc theo chủ đề" style="display:none;"></select>
+      </div>
+
+      <div class="aux-note" id="auxNote"></div>
+    </div>
+  </aside>
+
+  <div class="main-wrap">
+    <header class="topbar">
+      <a class="lp-back-pill vocab-home-btn" id="btnBackHome" href="../index.html" title="Về trang chủ LinguaPath" aria-label="Về trang chủ LinguaPath">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        <span>Trang chủ</span>
+      </a>
+      <button type="button" class="icon-btn btn-open-sb" id="btnOpenSidebar" aria-label="Mở danh sách bộ từ" title="Mở danh sách bộ từ">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" x2="20" y1="6" y2="6"/><line x1="4" x2="20" y1="12" y2="12"/><line x1="4" x2="20" y1="18" y2="18"/></svg>
+      </button>
+      <div class="tb-title-wrap">
+        <div class="tb-title" id="topbarTitle">Kho Từ Vựng Tiếng Anh</div>
+        <div class="tb-sub" id="topbarSub">Đang khởi tạo...</div>
+      </div>
+      <div class="tb-actions">
+        <button type="button" class="lp-btn is-primary is-sm" id="btnOpenAddVocab" aria-label="Thêm từ"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Thêm từ</span></button>
+        <button type="button" class="icon-btn" id="btnOpenSettings" aria-label="Cài đặt phiên học" title="Cài đặt phiên học">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+      </div>
+      <nav class="mode-bar" id="modeBar" aria-label="Chế độ luyện tập"></nav>
+    </header>
+
+    <main class="stage-scroll" id="stageScroll">
+      <div class="stage-inner" id="stageRoot">
+        <div class="state-box">
+          <div class="spinner" aria-hidden="true"></div>
+          <p>Đang nạp kho từ vựng...</p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="lp-modal-bg vocab-dialog" id="addLangModal" role="dialog" aria-modal="true" aria-labelledby="addLangTitle">
+    <form class="lp-modal-panel" id="addLangForm">
+      <div class="lp-modal-hd">
+        <h3 id="addLangTitle">Thêm ngôn ngữ</h3>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng"></button>
+      </div>
+      <div class="av-body">
+        <div class="lang-presets" id="langPresets"></div>
+        <div class="sb-sec-title">Ngôn ngữ khác</div>
+        <label class="set-row">Tên ngôn ngữ<input id="langName" required maxlength="40" placeholder="Tiếng Phần Lan"></label>
+        <label class="set-row">Tên bản địa<input id="langNative" maxlength="40" placeholder="Suomi"></label>
+        <div class="av-line">
+          <label class="set-row av-grow">Mã TTS<input id="langLocale" maxlength="20" placeholder="fi-FI" autocapitalize="off" spellcheck="false"></label>
+          <label class="set-row">Màu sắc<input type="color" id="langColor" value="#0d9488"></label>
+        </div>
+      </div>
+      <div class="av-footer"><button class="lp-btn is-primary" type="submit">Thêm ngôn ngữ</button></div>
+    </form>
+  </div>
+
+  <div class="lp-modal-bg vocab-dialog" id="deckModal" role="dialog" aria-modal="true" aria-labelledby="deckTitle">
+    <form class="lp-modal-panel" id="deckForm">
+      <div class="lp-modal-hd">
+        <h3 id="deckTitle">Tạo bộ từ</h3>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng"></button>
+      </div>
+      <div class="av-body">
+        <div class="av-hint">Ngôn ngữ học · <strong id="deckLang"></strong></div>
+        <label class="set-row">Tên bộ từ<input id="deckName" maxlength="80" required placeholder="Ví dụ: Giao tiếp khi đi du lịch"></label>
+        <label class="set-row">Mô tả<textarea id="deckDescription" rows="3" maxlength="240"></textarea></label>
+        <fieldset class="deck-colors">
+          <legend>Màu bộ từ</legend>
+          <div id="deckSwatches"></div>
+        </fieldset>
+        <details class="av-box deck-delete" id="deckDeleteSection">
+          <summary>Xóa bộ từ</summary>
+          <label class="set-row">Khi xóa bộ này<select id="deckMoveTo"></select></label>
+          <button type="button" class="lp-btn is-danger" id="btnDeleteDeck">Xóa bộ từ</button>
+        </details>
+      </div>
+      <div class="av-footer"><button class="lp-btn is-primary" type="submit">Lưu bộ từ</button></div>
+    </form>
+  </div>
+
+  <div class="lp-modal-bg vocab-dialog" id="addVocabModal" role="dialog" aria-modal="true" aria-labelledby="avTitle">
+    <div class="lp-modal-panel is-wide">
+      <div class="lp-modal-hd">
+        <h3 id="avTitle">Thêm từ vựng</h3>
+        <button type="button" class="icon-btn" data-close-dialog aria-label="Đóng"></button>
+      </div>
+      <div class="av-body" id="avBody">
+        <div class="av-target">
+          <div class="av-line">
+            <label class="set-row av-grow"><span id="avDeckLabel">Bộ từ</span><select id="avDeckSelect"></select></label>
+            <button class="lp-btn" type="button" id="btnAvNewDeck"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Bộ mới</button>
+          </div>
+          <div class="av-hint" id="avAiStatus"><span id="avAiLabel"></span> · <a href="../settings/index.html" target="_blank" rel="noopener">Cài đặt AI</a></div>
+        </div>
+        <div class="av-segments" id="avTabs" role="tablist" aria-label="Cách thêm từ">
+          <button type="button" id="avTabManual" role="tab" data-tab="manual" aria-selected="true" aria-controls="avManual">Thêm tay</button>
+          <button type="button" id="avTabBulk" role="tab" data-tab="bulk" aria-selected="false" aria-controls="avBulk">Dán &amp; CSV</button>
+          <button type="button" id="avTabOcr" role="tab" data-tab="ocr" aria-selected="false" aria-controls="avOcr">Quét ảnh</button>
+        </div>
+        <form id="avManual" role="tabpanel" aria-labelledby="avTabManual" autocomplete="off">
+          <div class="av-grid" id="avManualFields"></div>
+          <div class="chip-row" id="avManualStatus"></div>
+        </form>
+        <section class="av-stack" id="avBulk" role="tabpanel" aria-labelledby="avTabBulk" hidden>
+          <label class="set-row">Mỗi dòng một từ, hoặc dán bảng TSV / CSV
+            <textarea id="avBulkText" rows="6" spellcheck="false" placeholder="journey — chuyến đi&#10;travel&#9;du lịch&#10;&#10;term,meaning_vi,example&#10;explore,khám phá,We explore the city."></textarea>
+          </label>
+          <label class="set-row">Nhập tệp CSV, TSV hoặc TXT
+            <input type="file" id="avBulkFile" accept=".csv,.tsv,.txt,text/csv,text/plain">
+          </label>
+          <label class="set-check"><input type="checkbox" id="avBulkAutoEnrich" checked> Tự bổ sung phần còn thiếu (Offline → AI)</label>
+          <button type="button" class="lp-btn" id="btnAvParseBulk">Phân tích &amp; Xem trước</button>
+        </section>
+        <section class="av-stack" id="avOcr" role="tabpanel" aria-labelledby="avTabOcr" hidden>
+          <div class="av-privacy" role="note">
+            <strong>Không chụp căn cước, giấy tờ tùy thân hoặc thông tin cá nhân nhạy cảm.</strong>
+            Ảnh được nén trên thiết bị xuống dưới 400 KB. Khi bạn bấm quét, ảnh được gửi đến dịch vụ AI. LinguaPath không lưu ảnh. (Luật 91/2025/QH15)
+          </div>
+          <div class="av-segments" id="avOcrModes" role="group" aria-label="Chế độ quét">
+            <button type="button" data-ocr-mode="list" aria-pressed="true">Danh sách / Bảng từ</button>
+            <button type="button" data-ocr-mode="passage" aria-pressed="false">Trang sách / Đoạn văn</button>
+          </div>
+          <div class="av-drop" id="avDropzone">
+            <div class="av-line">
+              <button type="button" class="lp-btn" id="btnAvCamera">Chụp ảnh</button>
+              <input type="file" id="avOcrCameraInput" accept="image/*" capture="environment" hidden>
+              <button type="button" class="lp-btn" id="btnAvChooseImage">Chọn ảnh</button>
+              <input type="file" id="avOcrFileInput" accept="image/jpeg,image/png,image/webp" hidden>
+            </div>
+            <span class="av-hint">Hoặc kéo ảnh vào đây hay dán bằng Ctrl+V</span>
+          </div>
+          <div class="av-line" id="avImageStrip" hidden>
+            <img id="avImage" alt="Ảnh đã nén để quét" width="64" height="64">
+            <span class="av-hint av-grow" id="avImageInfo"></span>
+            <button type="button" class="lp-btn is-sm" id="btnAvClearImage">Bỏ ảnh</button>
+          </div>
+          <button type="button" class="lp-btn" id="btnAvRunOcr" disabled>Quét ảnh &amp; Tự bổ sung</button>
+        </section>
+        <details class="av-box" id="avFallbackDetails" hidden>
+          <summary>Copy Prompt &amp; Dán JSON</summary>
+          <div class="av-stack">
+            <span class="av-hint" id="avFallbackHint"></span>
+            <button type="button" class="lp-btn" id="btnAvCopyPrompt">Copy Prompt</button>
+            <textarea id="avPromptText" aria-label="Nội dung để sao chép" rows="3" readonly hidden></textarea>
+            <label class="set-row">Dán JSON từ AI<textarea id="avFallbackJson" rows="4" spellcheck="false" placeholder='{"items":[{"term":"...","meaningVi":"..."}]}'></textarea></label>
+            <button type="button" class="lp-btn" id="btnAvParseFallbackJson">Phân tích JSON</button>
+          </div>
+        </details>
+        <section class="av-stack" id="avPreviewSection" aria-labelledby="avPreviewSummary" hidden>
+          <strong id="avPreviewSummary"></strong>
+          <div class="av-line av-tools">
+            <button type="button" class="lp-btn is-sm" id="btnAvSelectAll">Chọn tất cả</button>
+            <button type="button" class="lp-btn is-sm" id="btnAvDeselectAll">Bỏ chọn tất cả</button>
+            <button type="button" class="lp-btn is-sm" id="btnAvReEnrich">Bổ sung AI lại</button>
+          </div>
+          <div class="av-stack" id="avPreviewList"></div>
+        </section>
+      </div>
+      <div class="av-footer" id="avFooter">
+        <span class="av-hint" role="status" id="avProgress"></span>
+        <button type="submit" form="avManual" class="lp-btn is-primary" id="btnAvSaveManual">Lưu thẻ</button>
+        <button type="button" class="lp-btn is-primary" id="btnAvSaveBatch" hidden>Lưu 0 từ</button>
+      </div>
+    </div>
+  </div>
+  <div id="lpVocabToast" role="status" aria-live="polite" hidden></div>
+
+  <!-- Settings Modal -->
+  <div class="lp-modal-bg" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="lp-modal-panel">
+      <div class="lp-modal-hd">
+        <h3 id="settingsModalTitle">Cài đặt phiên học</h3>
+        <button type="button" class="icon-btn" id="btnCloseSettings" aria-label="Đóng cài đặt">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <label class="set-row">
+        <span>Từ mới tối đa mỗi ngày</span>
+        <input class="sb-select" type="number" id="setDailyNew" min="1" max="200" value="20">
+      </label>
+      <label class="set-row">
+        <span>Giới hạn ôn tập mỗi phiên</span>
+        <input class="sb-select" type="number" id="setReviewCap" min="5" max="500" value="100">
+      </label>
+      <label class="set-row">
+        <span>Thứ tự trộn thẻ (Smart Learn)</span>
+        <select class="sb-select" id="setQueueOrder">
+          <option value="mix">Trộn xen kẽ (Đến hạn + Mới)</option>
+          <option value="due_first">Ưu tiên từ đến hạn trước</option>
+          <option value="new_first">Ưu tiên từ mới trước</option>
+        </select>
+      </label>
+      <label class="set-row">
+        <span>Giọng đọc tiếng Anh mặc định</span>
+        <select class="sb-select" id="setAccent">
+          <option value="uk">Anh - Anh (UK)</option>
+          <option value="us">Anh - Mỹ (US)</option>
+        </select>
+      </label>
+      <label class="set-check">
+        <input type="checkbox" id="setAutoAudio" checked>
+        <span>Tự phát âm khi mở thẻ mới</span>
+      </label>
+      <button type="button" class="lp-btn is-primary" id="btnSaveSettings">Lưu cài đặt</button>
+    </div>
+  </div>
+
+  <!-- HanziWriter Modal (ZH only) -->
+  <div class="lp-modal-bg" id="hanziModal" role="dialog" aria-modal="true" aria-labelledby="hanziModalTitle">
+    <div class="lp-modal-panel">
+      <div class="lp-modal-hd">
+        <h3 id="hanziModalTitle">Tập viết nét chữ Hán</h3>
+        <button type="button" class="icon-btn" id="btnCloseHanzi" aria-label="Đóng khung tập viết">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+        </button>
+      </div>
+      <div class="hw-chars" id="hwCharTabs"></div>
+      <div class="hw-stage" id="hwStage"></div>
+      <div class="hw-msg" id="hwMsg"></div>
+      <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="lp-btn is-sm" id="btnHwAnimate">Xem nét mẫu</button>
+        <button type="button" class="lp-btn is-sm is-primary" id="btnHwQuiz">Tự luyện viết</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="../assets/s4-ui.js?v=75"></script>
+  <script src="../assets/s4-word-dict.js?v=5"></script>
+  <script src="../assets/lp-vocab-synonyms.js?v=1"></script>
+  <script src="../assets/lp-vocab-store.js?v=2"></script>
+  <script src="../assets/lp-vocab-custom.js?v=1"></script>
+  <script src="../assets/lp-vocab-hub-engine.js?v=2"></script>
+  <script src="../auth.js?v=42"></script>
+  <script src="../assets/ghibli/ghibli-theme.js?v=29"></script>
+  <script src="../assets/s4-offline.js?v=2"></script>
+</body>
+</html>
