@@ -18,11 +18,11 @@
   const SAMPLES_SEEDED_KEY = "lp_library_samples_seeded_v1";
   const HINT_SEEN_KEY = "lp_library_tap_hint_v1";
   const VOCAB_KEY = "lp_library_vocab_v1";
-  const PWA_CACHE_PREFIX = "lp-off-";
-  const PWA_SHELL_CACHE = PWA_CACHE_PREFIX + "shell-v192";
+  const PWA_CACHE_PREFIX = "lp-free-";
+  const PWA_SHELL_CACHE = PWA_CACHE_PREFIX + "shell-v181";
   const PWA_OFFLINE_CACHE = PWA_CACHE_PREFIX + "offline-v1";
   const PWA_WHISPER_CACHE = PWA_CACHE_PREFIX + "whisper-v1";
-  const PWA_OWNED_LEGACY_CACHES = new Set(["linguapath-cache-v174"]);
+  const PWA_OWNED_LEGACY_CACHES = new Set([]);
   const PWA_SHARED_LEGACY_SHELLS = new Set(["linguapath-cache-v167"]);
   const PWA_SHARED_LEGACY_OFFLINE = "linguapath-offline-packs-v1";
   const PWA_SHARED_LEGACY_WHISPER = new Set(["lp-whisper-runtime-v1", "transformers-cache"]);
@@ -32,7 +32,8 @@
     "./assets/ghibli/ghibli-theme.css", "./assets/ghibli/ghibli-theme.js",
     "./assets/s4-word-dict.js", "./assets/lp-vocab-collector.js", "./assets/s4-offline.js",
     "./settings/index.html",
-    "./library/index.html", "./library/library.css", "./library/library.js",
+    "./library/index.html", "./library/library.css", "./library/tokens-parchment.css",
+    "./library/library-collections.js", "./library/library-tts.js", "./library/library-translate.js", "./library/library.js",
     "./assets/lp-library-db.js", "./assets/lp-library-parsers.js"
   ];
 
@@ -1310,14 +1311,21 @@
 
   function getFilteredAndSortedBooks() {
     const q = searchQuery.trim().toLowerCase();
-    const filtered = books.filter((b) => {
+    const colsApi = window.LPLibraryCollections;
+    let baseList = colsApi && typeof colsApi.filterBooks === "function" ? colsApi.filterBooks(books) : books.slice();
+    const filtered = baseList.filter((b) => {
       if (activeFilter !== "all" && b.course !== activeFilter) return false;
       if (q) {
-        const hay = ((b.title || "") + " " + (b.author || "") + " " + (b.levelBadge || "")).toLowerCase();
+        const tagStr = Array.isArray(b.tags) ? b.tags.join(" ") : "";
+        const hay = ((b.title || "") + " " + (b.author || "") + " " + (b.levelBadge || "") + " " + tagStr).toLowerCase();
         if (!hay.includes(q)) return false;
       }
       return true;
     });
+
+    if (colsApi && colsApi.getActiveMode() === "series" && colsApi.getActiveSeriesId()) {
+      return filtered;
+    }
 
     const sortKey = shelfPrefs.sort || "recent";
     filtered.sort((a, b) => {
@@ -1427,6 +1435,9 @@
         statStorage.textContent = "Tủ sách: Sẵn sàng";
       });
     }
+    if (window.LPLibraryCollections && typeof window.LPLibraryCollections.loadCollections === "function") {
+      await window.LPLibraryCollections.loadCollections();
+    }
     renderBookGrid();
   }
 
@@ -1437,17 +1448,33 @@
     syncShelfControlsUi();
     renderContinueHero();
 
+    const colsApi = window.LPLibraryCollections;
+    if (colsApi && typeof colsApi.syncTabsUi === "function") colsApi.syncTabsUi();
+    if (colsApi && typeof colsApi.renderActiveSeriesBanner === "function") colsApi.renderActiveSeriesBanner();
+    if (colsApi && colsApi.getActiveMode() === "series" && !colsApi.getActiveSeriesId()) {
+      colsApi.renderSeriesOverview(grid, books);
+      return;
+    }
+
     const filtered = getFilteredAndSortedBooks();
 
     if (!filtered.length) {
-      const hasFilters = activeFilter !== "all" || Boolean(searchQuery.trim());
+      const mode = colsApi ? colsApi.getActiveMode() : "all";
+      const hasFilters = activeFilter !== "all" || Boolean(searchQuery.trim()) || (mode !== "all" && mode !== "series");
+      const emptyMsg = mode === "favorites"
+        ? "Chưa có sách Yêu thích nào. Bấm biểu tượng trái tim trên bìa sách để lưu vào đây."
+        : mode === "reading"
+          ? "Chưa có sách nào ở trạng thái Đang đọc."
+          : mode === "done"
+            ? "Chưa có sách nào đánh dấu Đã xong."
+            : "Không có sách hoặc tài liệu khớp từ khóa hay bộ lọc.";
       grid.innerHTML = hasFilters
         ? `<div class="lp-empty-shelf">
-            <p>Không có sách hoặc tài liệu khớp từ khóa hay bộ lọc.</p>
-            <button type="button" class="lp-lib-btn lp-lib-btn-primary" id="btnEmptyReset">Xóa tìm kiếm và bộ lọc</button>
+            <p>${esc(emptyMsg)}</p>
+            <button type="button" class="lp-lib-btn lp-lib-btn-primary" id="btnEmptyReset">Về tab Tất cả</button>
           </div>`
         : `<div class="lp-empty-shelf">
-            <p>Tủ Sách đang trống. Thêm EPUB, PDF, TXT hoặc dán văn bản để đọc.</p>
+            <p>Tủ Sách đang trống. Thêm EPUB, PDF, DOCX, HTML, FB2, RTF, JSON, CSV, CBZ, TXT hoặc dán văn bản để đọc.</p>
             <button type="button" class="lp-lib-btn lp-lib-btn-primary" id="btnEmptyAdd">Thêm sách / tài liệu</button>
           </div>`;
       getEl("btnEmptyAdd")?.addEventListener("click", () => openAddModal());
@@ -1459,7 +1486,8 @@
         searchQuery = "";
         const search = getEl("shelfSearchInput");
         if (search) search.value = "";
-        renderBookGrid();
+        if (colsApi && typeof colsApi.setActiveMode === "function") colsApi.setActiveMode("all");
+        else renderBookGrid();
         search?.focus();
       });
       return;
@@ -1478,11 +1506,18 @@
       const subParts = [chTxt, wordsTxt];
       if (imgCount > 0) subParts.push(imgCount + " ảnh");
       if (sizeTxt) subParts.push(sizeTxt);
+      const isFav = Boolean(b.isFavorite);
+      const readStatus = colsApi ? colsApi.getReadStatus(b) : (pct >= 98 ? "done" : (pct > 0 ? "reading" : "unread"));
+      const readStatusLbl = colsApi ? colsApi.statusLabel(readStatus) : (readStatus === "done" ? "Đã xong" : (readStatus === "reading" ? "Đang đọc" : "Chưa đọc"));
+      const seriesName = (colsApi && b.seriesId) ? colsApi.getCollectionName(b.seriesId) : "";
 
       return `
         <article class="lp-book-card" data-book-id="${esc(b.id)}">
           <div class="lp-book-cover ${coverUrl ? "has-img" : ""}" style="background:${esc(bg)};" data-act="open" data-id="${esc(b.id)}">
             ${coverUrl ? `<img class="lp-book-cover-img" src="${esc(coverUrl)}" alt="${esc(b.title)}" loading="lazy">` : ""}
+            <button type="button" class="ps-fav-btn ${isFav ? "is-fav" : ""}" data-act="fav" data-id="${esc(b.id)}" title="${isFav ? "Bỏ Yêu thích" : "Thêm vào Yêu thích"}" aria-label="${isFav ? "Bỏ Yêu thích" : "Thêm vào Yêu thích"}" aria-pressed="${isFav ? "true" : "false"}">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="${isFav ? "currentColor" : "none"}" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>
+            </button>
             <div class="lp-book-cover-top">
               <span class="lp-course-tag is-${esc(course)}">${esc(label)}</span>
               <span class="lp-format-pill">${esc(b.format || "txt")}${b.hasAudio ? " + MP3" : ""}</span>
@@ -1499,9 +1534,16 @@
               <span>${esc(subParts.join(" • "))}</span>
               <span>${pct}%</span>
             </div>
+            <div class="ps-card-badges">
+              <button type="button" class="ps-status-pill is-${esc(readStatus)}" data-act="status" data-id="${esc(b.id)}" title="Bấm để đổi trạng thái đọc">${esc(readStatusLbl)}</button>
+              ${seriesName ? `<button type="button" class="ps-series-tag" data-act="series-open" data-id="${esc(b.seriesId)}" title="Mở Bộ sách">${esc(seriesName)}${b.seriesOrder ? ` #${b.seriesOrder}` : ""}</button>` : ""}
+            </div>
             <div class="lp-book-badges-sub">${esc(b.author ? (b.author + " • ") : "")}${esc(b.levelBadge || label)}</div>
             <div class="lp-book-actions">
               <button type="button" class="lp-lib-btn lp-lib-btn-primary" data-act="open" data-id="${esc(b.id)}">${pct > 0 ? "Đọc tiếp" : "Đọc ngay"}</button>
+              <button type="button" class="lp-lib-btn lp-lib-btn-icon" data-act="book-series" data-id="${esc(b.id)}" title="Gán vào Bộ sách / Series" aria-label="Gán vào Bộ sách">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/><path d="M12 7v6"/><path d="M9 10h6"/></svg>
+              </button>
               ${!b.isSample ? `
               <button type="button" class="lp-lib-btn lp-lib-btn-icon" data-act="reimport" data-id="${esc(b.id)}" title="Nhập lại tệp EPUB/PDF giữ nguyên tiến độ & từ SRS" aria-label="Nhập lại tệp sách">
                 <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
@@ -2189,6 +2231,8 @@
       if (extractedParas.length) activeChapterParagraphs = extractedParas;
       hydrateChapterAssets(bodyEl);
       scheduleVisibleBlockHighlights();
+      window.LPLibraryTts?.onChapterRendered?.();
+      window.LPLibraryTranslate?.loadCachedForCurrentChapter?.();
       return;
     }
 
@@ -2203,12 +2247,92 @@
       : `<p style="color:var(--r-muted);">(Chương này không có nội dung văn bản)</p>`;
 
     scheduleVisibleBlockHighlights();
+    window.LPLibraryTts?.onChapterRendered?.();
+    window.LPLibraryTranslate?.loadCachedForCurrentChapter?.();
   }
 
   // ---------------------------------------------------------------------------
   // Step 4: Audiobook Player, A-B Loop, SRT Sync & Whisper Shadowing STT
   // ---------------------------------------------------------------------------
+  const stagedBooks = new Map();
+  const stageWaiters = new Map();
+  let bookAudio = null;
+  let bookNativeState = null;
+  let bookNativeStarted = false;
+  let bookAudioPreparing = false;
+  let bookStartMs = 0;
+
+  window.addEventListener("lp-native-audio-staged", ({detail}) => {
+    const waiter = stageWaiters.get(detail?.stagedId);
+    if (waiter && waiter.action === detail.action) waiter.finish(detail.ok);
+  });
+
+  function stageStep(id, action, ...args) {
+    return new Promise((resolve, reject) => {
+      function finish(ok) {
+        clearTimeout(timer);
+        stageWaiters.delete(id);
+        if (ok) resolve();
+        else reject(new Error("Không lưu được tệp âm thanh trên thiết bị."));
+      }
+      const timer = setTimeout(() => finish(false), 30000);
+      stageWaiters.set(id, {action, finish});
+      try { window.AndroidMedia[action](id, ...args); } catch (e) { finish(false); }
+    });
+  }
+
+  function ensureBookAudioStaged(bookId, blob, fileName) {
+    const key = JSON.stringify([bookId, blob.size]);
+    if (stagedBooks.has(key)) return stagedBooks.get(key);
+    const upload = (async () => {
+      if (!blob.size || blob.size > 60 * 1024 * 1024) throw new Error("Tệp âm thanh phải có dung lượng tối đa 60 MB.");
+      const id = "book_" + Array.from(crypto.getRandomValues(new Uint32Array(4)), n => n.toString(16)).join("_");
+      await stageStep(id, "stageAudioBegin", fileName.split(".").pop());
+      const step = 192 * 1024;
+      for (let offset = 0; offset < blob.size; offset += step) {
+        const bytes = new Uint8Array(await blob.slice(offset, offset + step).arrayBuffer());
+        let binary = "";
+        for (let i = 0; i < bytes.length; i += 8192) {
+          binary += String.fromCharCode(...bytes.subarray(i, i + 8192));
+        }
+        await stageStep(id, "stageAudioChunk", btoa(binary));
+      }
+      await stageStep(id, "stageAudioFinish");
+      return id;
+    })().catch(error => { stagedBooks.delete(key); throw error; });
+    stagedBooks.set(key, upload);
+    return upload;
+  }
+
+  function usesNativeBook() {
+    return bookAudio && window.AndroidMedia?.isAvailable?.();
+  }
+
+  async function playNativeBook() {
+    if (bookAudioPreparing || !usesNativeBook()) return;
+    if (bookNativeStarted && !bookNativeState?.error) {
+      window.AndroidMedia.resume();
+      return;
+    }
+    const source = bookAudio;
+    bookAudioPreparing = true;
+    try {
+      const stagedId = await ensureBookAudioStaged(source.id, source.blob, source.name);
+      if (bookAudio !== source || !isReaderOpen()) return;
+      getEl("readerHtmlAudio").pause();
+      bookNativeStarted = true;
+      window.AndroidMedia.playStaged({id: "book:" + source.id, stagedId, title: activeBook.title,
+        subtitle: source.name, startMs: bookStartMs, rate: AUDIO_RATES[audioRateIdx], allowSkip: false});
+      if (abPointA !== null && abPointB !== null) window.AndroidMedia.setAbLoop(abPointA * 1000, abPointB * 1000);
+    } catch (err) {
+      if (source === bookAudio) showStorageToast("warning", err.message);
+    } finally {
+      if (source === bookAudio) bookAudioPreparing = false;
+    }
+  }
+
   function stopChapterTts() {
+    if (ttsPlaying || window.AndroidMedia?.ttsState?.playing) window.AndroidMedia?.ttsStop?.();
     ttsSessionId++;
     ttsPlaying = false;
     try { if (window.S4UI && typeof window.S4UI.stopEnglish === "function") window.S4UI.stopEnglish(); } catch (e) {}
@@ -2219,6 +2343,7 @@
   }
 
   function clearAbLoop() {
+    if (bookNativeStarted) window.AndroidMedia.clearAbLoop();
     abPointA = null;
     abPointB = null;
     updateAbLoopUi();
@@ -2248,6 +2373,10 @@
 
   function releaseBookAudioObjectUrl() {
     audioLoadSessionId++;
+    if (bookNativeStarted) window.AndroidMedia.stop();
+    bookAudio = bookNativeState = null;
+    bookNativeStarted = bookAudioPreparing = false;
+    bookStartMs = 0;
     const audio = getEl("readerHtmlAudio");
     if (audio) {
       try { audio.pause(); } catch (e) {}
@@ -2274,9 +2403,15 @@
       const ann = await DB.getAnnotations(bookId);
       if (mySess !== audioLoadSessionId || !activeBook || activeBook.id !== bookId || !isReaderOpen()) return;
       if (ann && ann.audioBlob) {
-        activeAudioUrl = URL.createObjectURL(ann.audioBlob);
+        bookAudio = {id: bookId, blob: ann.audioBlob, name: ann.audioName || "audiobook.mp3"};
         const audio = getEl("readerHtmlAudio");
-        if (audio) {
+        if (usesNativeBook()) {
+          const saved = window.AndroidMedia.currentState;
+          if (saved?.id === "book:" + bookId && !saved.stopped) {
+            window.dispatchEvent(new CustomEvent("lp-native-media-state", {detail: saved}));
+          }
+        } else if (audio) {
+          activeAudioUrl = URL.createObjectURL(ann.audioBlob);
           audio.src = activeAudioUrl;
           audio.playbackRate = AUDIO_RATES[audioRateIdx] || 1.0;
         }
@@ -3013,6 +3148,8 @@
     activeChapterData = null;
     activeBookBookmarks = [];
     stopChapterTts();
+    window.LPLibraryTts?.stop?.(false);
+    window.LPLibraryTranslate?.setPanelOpen?.(false);
     stopShadowMediaCleanup();
     releaseBookAudioObjectUrl();
     revokeChapterAssetUrls();
@@ -3465,8 +3602,10 @@
       if (e?.name === "AbortError") return;
       showAddError((e && e.message) ? e.message : "Không thể đọc tệp này.");
     } finally {
-      if (activeParseController === ctrl) activeParseController = null;
-      if (mySeq === parseSessionSeq) getEl("btnCancelParse").classList.add("hidden");
+      if (mySeq === parseSessionSeq) {
+        activeParseController = null;
+        getEl("btnCancelParse").classList.add("hidden");
+      }
     }
   }
 
@@ -3543,6 +3682,19 @@
       const saved = (replaceBookId && typeof DB.replaceBookContent === "function")
         ? await DB.replaceBookContent(replaceBookId, metaPayload, payload.chapters, payload.assets || [])
         : await DB.saveBookWithChapters(metaPayload, payload.chapters, payload.assets || []);
+
+      if (saved && saved.id && Array.isArray(payload.initialTranslations) && payload.initialTranslations.length && typeof DB.saveChapterTranslation === "function") {
+        for (let ti = 0; ti < payload.initialTranslations.length; ti++) {
+          const tr = payload.initialTranslations[ti];
+          await DB.saveChapterTranslation({
+            bookId: saved.id,
+            chapterIndex: tr.chapterIndex || 0,
+            targetLang: tr.targetLang || "vi",
+            source: "import-" + (payload.format || "file"),
+            paragraphs: tr.paragraphs || []
+          }).catch(() => {});
+        }
+      }
 
       closeAddModal();
       await refreshShelf();
@@ -4124,8 +4276,12 @@
     getEl("bookGrid").addEventListener("click", async (ev) => {
       const btn = ev.target.closest("[data-act]");
       if (!btn) return;
+      ev.stopPropagation();
       const act = btn.dataset.act;
       const id = btn.dataset.id;
+      if (window.LPLibraryCollections && window.LPLibraryCollections.handleAction(act, id)) {
+        return;
+      }
       if (act === "open") {
         await openBook(id);
       } else if (act === "reimport") {
@@ -4723,6 +4879,7 @@
       const f = ev.target.files && ev.target.files[0];
       if (!f || !activeBook) return;
       const snapBookId = activeBook.id;
+      stagedBooks.delete(JSON.stringify([snapBookId, f.size]));
       const updatedBook = await DB.saveBookAudio(snapBookId, f, f.name);
       if (!activeBook || activeBook.id !== snapBookId) return;
       if (updatedBook) activeBook = updatedBook;
@@ -4742,12 +4899,16 @@
         stopChapterTts();
         return;
       }
-      const chunks = splitTtsChunks(activeChapterParagraphs.join(" ").slice(0, 6000));
+      const native = window.AndroidMedia?.isAvailable?.();
+      const chapter = activeChapterParagraphs.join(" ");
+      const chunks = native ? splitTtsChunks(chapter.slice(0, 400000), 1000).slice(0, 400)
+        : splitTtsChunks(chapter.slice(0, 6000));
       if (!chunks.length) return;
       ttsPlaying = true;
       const mySid = ++ttsSessionId;
       getEl("btnChapterTts").textContent = "Dừng đọc TTS";
-      speakChapterQueue(chunks, 0, mySid);
+      if (native) window.AndroidMedia.ttsSpeakQueue(chunks, hasHanzi(chapter) ? "zh-CN" : "en-US", AUDIO_RATES[audioRateIdx] || 1);
+      else speakChapterQueue(chunks, 0, mySid);
     };
 
     const audioEl = getEl("readerHtmlAudio");
@@ -4763,9 +4924,8 @@
     });
     audioEl.addEventListener("play", () => { if (playPauseBtn) playPauseBtn.textContent = "Tạm dừng"; });
     audioEl.addEventListener("pause", () => { if (playPauseBtn) playPauseBtn.textContent = "Phát"; });
-    audioEl.addEventListener("timeupdate", () => {
-      const t = Number(audioEl.currentTime || 0);
-      if (abPointA !== null && abPointB !== null && t >= abPointB) {
+    function updateBookTime(t) {
+      if (!usesNativeBook() && abPointA !== null && abPointB !== null && t >= abPointB) {
         audioEl.currentTime = abPointA;
         return;
       }
@@ -4785,40 +4945,72 @@
           p.classList.toggle("is-cue-active", Number(p.dataset.paraIdx) === activeIdx);
         });
       }
+    }
+    audioEl.addEventListener("timeupdate", () => {
+      if (!usesNativeBook()) updateBookTime(audioEl.currentTime || 0);
     });
-
-    seekEl.addEventListener("input", () => {
-      if (audioEl && audioEl.src) audioEl.currentTime = Number(seekEl.value || 0);
+    window.addEventListener("lp-native-media-state", ({detail: s}) => {
+      if (!usesNativeBook() || s?.id !== "book:" + bookAudio.id) return;
+      bookNativeState = s;
+      bookNativeStarted = !s.stopped && !s.error;
+      bookStartMs = s.positionMs;
+      seekEl.max = String(s.durationMs / 1000 || 100);
+      durTimeEl.textContent = fmtAudioSec(s.durationMs / 1000);
+      playPauseBtn.textContent = s.playing || s.buffering ? "Tạm dừng" : "Phát";
+      updateBookTime(s.positionMs / 1000);
+      if (s.error === "missing_staged_audio") {
+        stagedBooks.delete(JSON.stringify([bookAudio.id, bookAudio.blob.size]));
+        if (!bookAudio.retried) {
+          bookAudio.retried = true;
+          playNativeBook();
+        }
+      } else if (s.playing) bookAudio.retried = false;
+      else if (s.error) showStorageToast("warning", "Không phát được tệp âm thanh.");
     });
+    window.addEventListener("lp-native-tts-state", ({detail: s}) => {
+      ttsPlaying = !!s.playing;
+      getEl("btnChapterTts").textContent = ttsPlaying ? `Dừng đọc TTS (${s.index + 1}/${s.total})` : "Nghe đọc chương (TTS)";
+      if (s.error) showStorageToast("warning", "Không đọc được chương bằng giọng đọc trên thiết bị.");
+    });
+    function seekBook(seconds) {
+      if (usesNativeBook()) {
+        bookStartMs = Math.round(Math.max(0, seconds) * 1000);
+        if (bookNativeStarted) window.AndroidMedia.seekTo(bookStartMs);
+        updateBookTime(bookStartMs / 1000);
+      } else if (audioEl.src) audioEl.currentTime = Math.max(0, Math.min(audioEl.duration || Infinity, seconds));
+    }
+    const bookSeconds = () => usesNativeBook() ? bookStartMs / 1000 : audioEl.currentTime || 0;
+    seekEl.addEventListener("input", () => seekBook(Number(seekEl.value || 0)));
     playPauseBtn.onclick = () => {
+      if (usesNativeBook()) {
+        if (bookNativeState?.playing || bookNativeState?.buffering) window.AndroidMedia.pause();
+        else playNativeBook();
+        return;
+      }
       if (!audioEl || !audioEl.src) return;
       if (audioEl.paused) audioEl.play().catch(() => {});
       else audioEl.pause();
     };
-    getEl("btnAudioBack5").onclick = () => { if (audioEl && audioEl.src) audioEl.currentTime = Math.max(0, audioEl.currentTime - 5); };
-    getEl("btnAudioFwd5").onclick = () => { if (audioEl && audioEl.src) audioEl.currentTime = Math.min(audioEl.duration || 99999, audioEl.currentTime + 5); };
+    getEl("btnAudioBack5").onclick = () => seekBook(bookSeconds() - 5);
+    getEl("btnAudioFwd5").onclick = () => seekBook(bookSeconds() + 5);
     getEl("btnAudioRate").onclick = () => {
       audioRateIdx = (audioRateIdx + 1) % AUDIO_RATES.length;
       const r = AUDIO_RATES[audioRateIdx];
+      if (bookNativeStarted) window.AndroidMedia.setRate(r);
       if (audioEl) audioEl.playbackRate = r;
       getEl("btnAudioRate").textContent = r.toFixed(2).replace(/\.00$/, ".0").replace(/0$/, "") + "×";
     };
     getEl("btnAudioAbLoop").onclick = () => {
-      if (!audioEl || !audioEl.src) return;
-      const t = Number(audioEl.currentTime || 0);
+      if (!usesNativeBook() && !audioEl.src) return;
+      const t = bookSeconds();
       if (abPointA === null) {
         abPointA = t;
       } else if (abPointB === null) {
-        if (t > abPointA + 0.4) {
-          abPointB = t;
-          audioEl.currentTime = abPointA;
-        } else {
-          abPointB = abPointA + 5;
-          audioEl.currentTime = abPointA;
-        }
+        abPointB = t >= abPointA + 0.25 ? t : abPointA + 5;
+        if (bookNativeStarted) window.AndroidMedia.setAbLoop(abPointA * 1000, abPointB * 1000);
+        seekBook(abPointA);
       } else {
-        abPointA = null;
-        abPointB = null;
+        clearAbLoop();
       }
       updateAbLoopUi();
     };
@@ -4831,7 +5023,10 @@
       const startSec = Number(btn.dataset.cueStart || 0);
       setAudioDockOpen(true);
       switchAudioTab("player");
-      if (audioEl && audioEl.src) {
+      if (usesNativeBook()) {
+        seekBook(startSec);
+        playNativeBook();
+      } else if (audioEl && audioEl.src) {
         audioEl.currentTime = startSec;
         audioEl.play().catch(() => {});
       }
@@ -4923,6 +5118,45 @@
 
   async function boot() {
     bindEvents();
+    if (window.LPLibraryCollections && typeof window.LPLibraryCollections.init === "function") {
+      window.LPLibraryCollections.init({
+        getBooks: () => books,
+        refreshShelf,
+        openBook,
+        rerender: renderBookGrid
+      });
+    }
+    if (window.LPLibraryTts && typeof window.LPLibraryTts.init === "function") {
+      window.LPLibraryTts.init({
+        getBook: () => activeBook,
+        getChapterIdx: () => activeChapterIdx,
+        getContentEl: () => getEl("readerContent"),
+        goNextChapter: async () => {
+          if (!activeBook || activeChapterIdx + 1 >= Number(activeBook.chapterCount || 1)) return false;
+          await loadChapter(activeChapterIdx + 1, { scrollTop: true });
+          return true;
+        },
+        stopLegacyTts: () => stopChapterTts()
+      });
+    }
+    if (window.LPLibraryTranslate && typeof window.LPLibraryTranslate.init === "function") {
+      window.LPLibraryTranslate.init({
+        getBook: () => activeBook,
+        getChapterIdx: () => activeChapterIdx,
+        getContentEl: () => getEl("readerContent")
+      });
+    }
+    getEl("btnOpenTtsPro")?.addEventListener("click", () => {
+      setMoreMenuOpen(false);
+      setChromeVisible(false);
+      window.LPLibraryTranslate?.setPanelOpen?.(false);
+      window.LPLibraryTts?.openPlayer?.();
+    });
+    getEl("btnOpenTranslatePanel")?.addEventListener("click", () => {
+      setMoreMenuOpen(false);
+      setChromeVisible(false);
+      window.LPLibraryTranslate?.togglePanel?.();
+    });
     applyReaderPrefs();
     await seedStarterSamples(false);
     await refreshShelf();

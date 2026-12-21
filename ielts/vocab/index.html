@@ -450,7 +450,6 @@
   <script src="../../assets/s4-offline.js?v=2"></script>
   <script src="../../auth.js?v=39"></script>
   <script src="vocab_data.js"></script>
-  <script src="vocab_collocations.js?v=2"></script>
   <script src="vocab_expansion_v2.js?v=1"></script>
   <script>
     window.LINGUAPATH_VOCAB_DATA = window.STUDY4_VOCAB_DATA;
@@ -1711,7 +1710,7 @@
         const body = (window.S4Dict && typeof window.S4Dict.formatTappableEnglishHtml === "function")
           ? window.S4Dict.formatTappableEnglishHtml(e, { parentWord: parentWord || "" })
           : e;
-        return "• " + body;
+        return '<span class="ex-item">• ' + body + '</span>';
       }).join("<br>");
     }
     function tagHtml(v) {
@@ -1759,6 +1758,7 @@
       const safeWord = escHtml(v.word || "");
       return `<div class="audio-row"><button type="button" class="audio-pill" onclick="playVocab('${safeId}','uk')">${vIcon("volume", 14)} UK</button><button type="button" class="audio-pill" onclick="playVocab('${safeId}','us')">${vIcon("volume", 14)} US</button><button type="button" class="audio-pill is-dict lp-dict-trigger" data-dict-term="${safeWord}" data-dict-kind="headword" data-dict-course="ielts" title="Xem gốc từ, nghĩa &amp; ví dụ trong Từ điển">${vIcon("layers", 13)} Gốc từ</button></div>`;
     }
+    let lpBaseCollocationsLoaded = false;
     function collocationHtml(v, compact) {
       if (!v || !v.word) return "";
       const map = window.LINGUAPATH_VOCAB_COLLOCATIONS || {};
@@ -1767,7 +1767,12 @@
       const cols = Array.isArray(info.collocations) && info.collocations.length ? info.collocations : (Array.isArray(v.collocations) ? v.collocations : []);
       const wf = Array.isArray(info.wordFamily) && info.wordFamily.length ? info.wordFamily : (Array.isArray(v.wordFamily) ? v.wordFamily : []);
       const conf = info.confusable ? String(info.confusable) : "";
-      if (!syns.length && !cols.length && !wf.length && !conf) return "";
+      if (!syns.length && !cols.length && !wf.length && !conf) {
+        if (!lpBaseCollocationsLoaded) {
+          return `<div class="lp-colloc-slot" data-word-id="${escHtml(v.id)}" data-compact="${compact ? "1" : "0"}"></div>`;
+        }
+        return "";
+      }
       const pWord = escHtml(v.word);
       const pVi = escHtml(String(v.defVi || v.defRaw || "").split(/\r?\n/)[0].slice(0, 80));
       const pillBtn = (cls, term, kind) => `<button type="button" class="${cls} lp-dict-trigger" data-dict-term="${escHtml(term)}" data-dict-kind="${kind}" data-parent-word="${pWord}" data-parent-vi="${pVi}" data-dict-course="ielts" title="Chạm để tra gốc từ, nghĩa &amp; ví dụ">${escHtml(term)}</button>`;
@@ -1787,7 +1792,7 @@
     }
     function synContrastHtml(v, compact, showHold) {
       if (!v || !window.LPVocabSynonyms) return "";
-      return window.LPVocabSynonyms.renderContrastBoxHtml(v, VOCAB, {
+      const html = window.LPVocabSynonyms.renderContrastBoxHtml(v, VOCAB, {
         collocationsMap: window.LINGUAPATH_VOCAB_COLLOCATIONS || {},
         course: "ielts",
         lang: "en",
@@ -1797,6 +1802,10 @@
         continueCallbackExpr: "resumeQuizAdvance()",
         enableDictTrigger: true
       });
+      if (!lpBaseCollocationsLoaded && !html) {
+        return `<div class="lp-syn-slot" data-syn-word-id="${escHtml(v.id)}" data-compact="${compact ? "1" : "0"}" data-hold="${showHold ? "1" : "0"}"></div>`;
+      }
+      return html;
     }
     function holdQuizAdvance(ev, triggerEl) {
       if (!quizHoldState) return;
@@ -2262,6 +2271,64 @@
       if (currentMode === "list" && body) body.innerHTML = renderVocabListBodyHtml(getScopeWords());
       else renderMain();
     };
+
+    (function lazyLoadVocabCollocations() {
+      if (lpBaseCollocationsLoaded) return;
+      const hydrateSlots = () => {
+        document.querySelectorAll(".lp-colloc-slot[data-word-id]").forEach(slot => {
+          const item = VOCAB_BY_ID.get(slot.getAttribute("data-word-id"));
+          if (!item) { slot.remove(); return; }
+          const html = collocationHtml(item, slot.getAttribute("data-compact") === "1");
+          if (html) slot.outerHTML = html;
+          else slot.remove();
+        });
+        document.querySelectorAll(".lp-syn-slot[data-syn-word-id]").forEach(slot => {
+          const item = VOCAB_BY_ID.get(slot.getAttribute("data-syn-word-id"));
+          if (!item) { slot.remove(); return; }
+          const html = synContrastHtml(item, slot.getAttribute("data-compact") === "1", slot.getAttribute("data-hold") === "1");
+          if (html) {
+            const parent = slot.parentElement;
+            slot.outerHTML = html;
+            if (parent && parent.id === "postAnsSynContrast") {
+              const pac = $("postAnsColloc");
+              if (pac && pac.style.display === "block") parent.style.display = "block";
+            }
+          } else slot.remove();
+        });
+      };
+      const start = () => {
+        const preloaded = Object.assign({}, window.LINGUAPATH_VOCAB_COLLOCATIONS || {});
+        const sc = document.createElement("script");
+        sc.src = "vocab_collocations.js?v=2";
+        sc.async = true;
+        sc.onload = () => {
+          lpBaseCollocationsLoaded = true;
+          const cmap = window.LINGUAPATH_VOCAB_COLLOCATIONS && typeof window.LINGUAPATH_VOCAB_COLLOCATIONS === "object"
+            ? window.LINGUAPATH_VOCAB_COLLOCATIONS
+            : (window.LINGUAPATH_VOCAB_COLLOCATIONS = {});
+          Object.keys(preloaded).forEach(k => {
+            const exp = preloaded[k] || {};
+            const prev = cmap[k] || {};
+            const next = {
+              synonyms: (Array.isArray(prev.synonyms) && prev.synonyms.length) ? prev.synonyms : (exp.synonyms || []),
+              collocations: (Array.isArray(prev.collocations) && prev.collocations.length) ? prev.collocations : (exp.collocations || [])
+            };
+            if (Array.isArray(exp.wordFamily) && exp.wordFamily.length) next.wordFamily = exp.wordFamily;
+            else if (Array.isArray(prev.wordFamily) && prev.wordFamily.length) next.wordFamily = prev.wordFamily;
+            if (prev.confusable) next.confusable = prev.confusable;
+            cmap[k] = next;
+          });
+          hydrateSlots();
+        };
+        sc.onerror = () => {
+          lpBaseCollocationsLoaded = true;
+          hydrateSlots();
+        };
+        document.head.appendChild(sc);
+      };
+      if (typeof requestIdleCallback === "function") requestIdleCallback(start, { timeout: 600 });
+      else setTimeout(start, 250);
+    })();
 
     function finishHtml(words) {
       const q = searchQuery();
