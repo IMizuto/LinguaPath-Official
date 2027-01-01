@@ -1,5 +1,5 @@
 const CACHE_PREFIX = "lp-off-";
-const CACHE_NAME = "lp-off-shell-v195";
+const CACHE_NAME = "lp-off-shell-v196";
 const OFFLINE_CACHE = "lp-off-offline-v1";
 const WHISPER_CACHE = "lp-off-whisper-v1";
 const AUDIO_MANIFEST_PATH = "./assets/packs/vocab-audio-manifest.json";
@@ -39,6 +39,9 @@ const CORE_ASSETS = [
   "./assets/lp-vocab-custom.js",
   "./assets/lp-vocab-hub-engine.js",
   "./assets/lp-ai-verifier.js",
+  "./assets/lp-ai-ielts.js",
+  "./assets/lp-ai-writing-sample.js",
+  "./assets/lp-ai-exams.js",
   "./assets/lp-ai-coach.js",
   "./assets/s4-offline.js",
   "./settings/index.html",

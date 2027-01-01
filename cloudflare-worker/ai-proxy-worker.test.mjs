@@ -1346,3 +1346,118 @@ test('vocab_enrich accepts valid JSON (object or array) and rejects non-JSON wit
   });
   assert.equal(badRes.status, 502);
 });
+
+test('vocab_ocr and vocab_enrich honor Content-Length limits matching action tiers', async () => {
+  const aiEnv = {
+    AI: { run: async () => ({ response: '{"items":[{"term":"lucid","meaningVi":"rõ ràng"}]}' }) }
+  };
+
+  // ~240 KB binary image -> ~320 KB base64 (> MAX_BODY_BYTES 24 KB, < MAX_WRITING_BODY_BYTES 600 KB)
+  const bigJpegB64 = Buffer.alloc(240 * 1024, 0x41).toString('base64');
+  const ocrBody = JSON.stringify({
+    action: 'vocab_ocr',
+    userPrompt: 'OCR list',
+    chartImage: { mimeType: 'image/jpeg', base64: bigJpegB64 }
+  });
+  const ocrRes = await post(null, {
+    stream: ocrBody,
+    headers: {
+      'X-LP-Action': 'vocab_ocr',
+      'Content-Length': String(Buffer.byteLength(ocrBody, 'utf8'))
+    },
+    env: aiEnv,
+    clientIp: '203.0.113.46'
+  });
+  assert.equal(ocrRes.status, 200);
+
+  // Oversized Content-Length for vocab_ocr (> 600 KB) -> 413
+  const ocrTooBig = await post({ action: 'vocab_ocr', userPrompt: 'x' }, {
+    headers: {
+      'X-LP-Action': 'vocab_ocr',
+      'Content-Length': String(600 * 1024 + 1)
+    },
+    env: aiEnv,
+    clientIp: '203.0.113.47'
+  });
+  assert.equal(ocrTooBig.status, 413);
+
+  // ~40 KB vocab_enrich (> MAX_BODY_BYTES 24 KB, < MAX_EXAM_BODY_BYTES 128 KB)
+  const enrichBody = JSON.stringify({
+    action: 'vocab_enrich',
+    userPrompt: 'a'.repeat(40 * 1024)
+  });
+  const enrichRes = await post(null, {
+    stream: enrichBody,
+    headers: {
+      'X-LP-Action': 'vocab_enrich',
+      'Content-Length': String(Buffer.byteLength(enrichBody, 'utf8'))
+    },
+    env: aiEnv,
+    clientIp: '203.0.113.48'
+  });
+  assert.equal(enrichRes.status, 200);
+
+  // Oversized Content-Length for vocab_enrich (> 128 KB) -> 413
+  const enrichTooBig = await post({ action: 'vocab_enrich', userPrompt: 'x' }, {
+    headers: {
+      'X-LP-Action': 'vocab_enrich',
+      'Content-Length': String(128 * 1024 + 1)
+    },
+    env: aiEnv,
+    clientIp: '203.0.113.49'
+  });
+  assert.equal(enrichTooBig.status, 413);
+});
+
+test('writing_grade rolling 24h KV quota persists across UTC midnight in a fresh isolate', async () => {
+  const realNow = Date.now;
+  const store = new Map();
+  const kvEnv = {
+    AI: { run: async () => ({ response: '{"scores":{"tr":7}}' }) },
+    LP_QUOTA: {
+      get: mock.fn(async k => store.get(k) ?? null),
+      put: mock.fn(async (k, v) => { store.set(k, v); })
+    }
+  };
+  try {
+    // 23:55 UTC on 2026-12-23
+    Date.now = () => Date.parse('2026-12-23T23:55:00Z');
+    const first = await post({ action: 'writing_grade', userPrompt: 'Midnight essay' }, { env: kvEnv, clientIp: '203.0.113.99' });
+    assert.equal(first.status, 200);
+    assert.equal((await first.json()).quota.used, 1);
+
+    // Simulate cold isolate 10 minutes later after UTC midnight (00:05 UTC = 07:05 VN)
+    __internals.resetState();
+    Date.now = () => Date.parse('2026-12-24T00:05:00Z');
+    const status = await post({ action: 'quota_status' }, { env: kvEnv, clientIp: '203.0.113.99' });
+    assert.equal(status.status, 200);
+    const body = await status.json();
+    assert.equal(body.quotas.writing.used, 1);
+    assert.equal(body.quotas.writing.remaining, 4);
+
+    // Grade a second essay after UTC midnight (writes merged timestamps into today's KV key)
+    Date.now = () => Date.parse('2026-12-24T00:06:00Z');
+    const second = await post({ action: 'writing_grade', userPrompt: 'Morning essay' }, { env: kvEnv, clientIp: '203.0.113.99' });
+    assert.equal(second.status, 200);
+    const secondBody = await second.json();
+    assert.equal(secondBody.quota.used, 2);
+    assert.equal(secondBody.quota.remaining, 3);
+
+    // Cold isolate again at 00:10 UTC: yesterday's timestamp must NOT be double-counted (2, not 3)
+    __internals.resetState();
+    Date.now = () => Date.parse('2026-12-24T00:10:00Z');
+    const statusAfter = await post({ action: 'quota_status' }, { env: kvEnv, clientIp: '203.0.113.99' });
+    assert.equal(statusAfter.status, 200);
+    const afterBody = await statusAfter.json();
+    assert.equal(afterBody.quotas.writing.used, 2);
+    assert.equal(afterBody.quotas.writing.remaining, 3);
+
+    const third = await post({ action: 'writing_grade', userPrompt: 'Third essay' }, { env: kvEnv, clientIp: '203.0.113.99' });
+    assert.equal(third.status, 200);
+    const thirdBody = await third.json();
+    assert.equal(thirdBody.quota.used, 3);
+    assert.equal(thirdBody.quota.remaining, 2);
+  } finally {
+    Date.now = realNow;
+  }
+});

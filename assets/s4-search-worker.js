@@ -596,6 +596,7 @@
       },
       function () {
         safeImport([
+          "ielts/grammar/grammar_data.js?v=1",
           "ielts/grammar/grammar_framework_v2.js?v=1",
           "hsk/grammar/grammar_data.js?v=3",
           "hsk/grammar/grammar_data_adv.js?v=2",

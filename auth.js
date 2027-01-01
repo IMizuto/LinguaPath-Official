@@ -484,22 +484,48 @@
       } catch (e) {}
     } finally { hookSuspended = false; }
   }
+  function isProgressKey(k) {
+    return typeof k === "string" && (PROGRESS_KEY_SET.has(k) || isTrackedDraftKey(k));
+  }
   function writeProgress(map) {
+    const safeMap = map && typeof map === "object" ? map : {};
+    const existingDraftKeys = [];
+    for (let i = 0; i < localStorage.length; i++) {
+      const k = localStorage.key(i);
+      if (isTrackedDraftKey(k)) existingDraftKeys.push(k);
+    }
+    const keysToTouch = new Set(PROGRESS_KEYS);
+    existingDraftKeys.forEach(k => keysToTouch.add(k));
+    Object.keys(safeMap).forEach(k => {
+      if (isTrackedDraftKey(k)) keysToTouch.add(k);
+    });
+    const prevValues = new Map();
+    keysToTouch.forEach(k => {
+      try { prevValues.set(k, localStorage.getItem(k)); } catch (e) { prevValues.set(k, null); }
+    });
     hookSuspended = true;
     try {
-      PROGRESS_KEYS.forEach(k => { if (map[k] !== undefined && map[k] !== null) rawSet(k, map[k]); else rawRemove(k); });
-      const existingDraftKeys = [];
-      for (let i = 0; i < localStorage.length; i++) {
-        const k = localStorage.key(i);
-        if (isTrackedDraftKey(k)) existingDraftKeys.push(k);
-      }
-      existingDraftKeys.forEach(k => {
-        if (!map || map[k] === undefined || map[k] === null || map[k] === "") rawRemove(k);
+      PROGRESS_KEYS.forEach(k => {
+        if (safeMap[k] !== undefined && safeMap[k] !== null) rawSet(k, safeMap[k]);
+        else rawRemove(k);
       });
-      Object.keys(map || {}).forEach(k => {
-        if (isTrackedDraftKey(k) && map[k] !== undefined && map[k] !== null && map[k] !== "") rawSet(k, String(map[k]));
+      existingDraftKeys.forEach(k => {
+        if (safeMap[k] === undefined || safeMap[k] === null || safeMap[k] === "") rawRemove(k);
+      });
+      Object.keys(safeMap).forEach(k => {
+        if (isTrackedDraftKey(k) && safeMap[k] !== undefined && safeMap[k] !== null && safeMap[k] !== "") {
+          rawSet(k, String(safeMap[k]));
+        }
       });
       HTML_CACHE_KEYS.forEach(k => rawRemove(k));
+    } catch (err) {
+      prevValues.forEach((v, k) => {
+        try {
+          if (v === null || v === undefined) rawRemove(k);
+          else rawSet(k, v);
+        } catch (e2) {}
+      });
+      throw err;
     } finally { hookSuspended = false; }
   }
   function parseJ(s, fb) { try { const o = JSON.parse(s); return o && typeof o === "object" ? o : fb; } catch (e) { return fb; } }
@@ -691,7 +717,8 @@
     Object.keys(b || {}).forEach(k => { if (isTrackedDraftKey(k)) allKeys.add(k); });
     return Array.from(allKeys).every(k => {
       const x = a[k], y = b[k];
-      if (x === undefined || y === undefined) return x === y;
+      if (x === y) return true;
+      if (x === undefined || y === undefined) return false;
       if (isPzDraftKey(k)) return String(x) === String(y);
       return canon(parseJ(x, x)) === canon(parseJ(y, y));
     });
@@ -2337,6 +2364,11 @@
     getCurrentUser, getUser: getCurrentUser, isFullAccess, isAdmin, daysRemaining,
     canAccessVocabTopic, canAccessGrammarSection,
     openLoginModal, openProfileModal, openDonateModal, openAdminModal, openInstallModal, closeModals,
+    PROGRESS_KEYS: PROGRESS_KEYS.slice(),
+    SYNC_PREF_KEYS: SYNC_PREF_KEYS.slice(),
+    HTML_CACHE_KEYS: HTML_CACHE_KEYS.slice(),
+    isProgressKey,
+    readProgress,
     logout,
     syncNow: async opts => {
       const eng = await ensureSyncLoaded();

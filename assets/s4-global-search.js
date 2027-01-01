@@ -771,6 +771,7 @@
       store.doneCount = 3;
       refreshLiveIfOpen();
       return Promise.all([
+        loadScriptOnce("ielts/grammar/grammar_data.js?v=1").catch(function () {}),
         loadScriptOnce("ielts/grammar/grammar_framework_v2.js?v=1").catch(function () {}),
         loadScriptOnce("hsk/grammar/grammar_data.js?v=3"),
         loadScriptOnce("hsk/grammar/grammar_data_adv.js?v=2"),

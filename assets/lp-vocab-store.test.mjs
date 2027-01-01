@@ -308,6 +308,52 @@ test("buildStudyQueue merges multi-deck due words oldest-first and respects dail
   assert.equal(capped.length, 2);
 });
 
+test("searchWords matches keywords inside HTML-stripped examples", () => {
+  const w1 = LPVocabStore.normalizeIeltsWord({
+    id: "w_ex_1",
+    word: "mitigate",
+    defVi: "giảm nhẹ",
+    examples: ["Planting trees helps <b>mitigate</b> coastal erosion."]
+  });
+  const w2 = LPVocabStore.normalizeIeltsWord({
+    id: "w_ex_2",
+    word: "resilient",
+    defVi: "kiên cường",
+    examples: ["Communities become more resilient."]
+  });
+  const hits = LPVocabStore.searchWords([w1, w2], "coastal erosion", 10);
+  assert.deepEqual(hits.map(w => w.id), [w1.id]);
+});
+
+test("lapsed word (quality 0, reps 0, lapses 1) stays in due queue and is never reclassified as new", () => {
+  const now = new Date(2026, 11, 21, 10, 0, 0).getTime();
+  const wLapsed = LPVocabStore.normalizeIeltsWord(ieltsRaw[0]);
+  const wFresh = LPVocabStore.normalizeIeltsWord(ieltsRaw[1]);
+
+  const lapsedRec = LPVocabStore.computeNextSrs({ reps: 3, interval: 10, ease: 2.5 }, 0, { nowMs: now, noFuzz: true });
+  assert.equal(lapsedRec.reps, 0);
+  assert.equal(lapsedRec.lapses, 1);
+  assert.equal(lapsedRec.due, now + 10 * 60 * 1000);
+
+  const storage = createMemoryStorage({
+    s4_vocab_srs_v1: { [wLapsed.id]: lapsedRec }
+  });
+
+  // Before 10-min due window: not due, and NOT in newList
+  assert.equal(LPVocabStore.isLearnedRecord(lapsedRec), true);
+  assert.equal(LPVocabStore.isDueRecord(lapsedRec, now + 1000), false);
+  const newOnlyBefore = LPVocabStore.buildStudyQueue([wLapsed, wFresh], { mode: "new", dailyNewLimit: 10 }, now + 1000, storage);
+  assert.deepEqual(newOnlyBefore.map(w => w.id), [wFresh.id]);
+
+  // After 10-min due window: due=true, included in both due and mix even when dailyNewLimit=0
+  const afterDue = now + 10 * 60 * 1000 + 1;
+  assert.equal(LPVocabStore.isDueRecord(lapsedRec, afterDue), true);
+  const dueAfter = LPVocabStore.buildStudyQueue([wLapsed, wFresh], { mode: "due", reviewCap: 10 }, afterDue, storage);
+  assert.deepEqual(dueAfter.map(w => w.id), [wLapsed.id]);
+  const mixNoNew = LPVocabStore.buildStudyQueue([wLapsed, wFresh], { mode: "mix", dailyNewLimit: 0, reviewCap: 10 }, afterDue, storage);
+  assert.deepEqual(mixNoNew.map(w => w.id), [wLapsed.id]);
+});
+
 test("unified EN & ZH words interoperate cleanly with LPVocabSynonyms", () => {
   const enPool = ieltsRaw.slice(0, 120).map(x => LPVocabStore.normalizeIeltsWord(x, { collocationsMap: ieltsColloc }));
   const zhPool = hskBaseRaw.slice(0, 120).map(x => LPVocabStore.normalizeHskWord(x));
@@ -586,4 +632,41 @@ test("parseBulkVocabText and exportCustomDeckCsv handle freeform, TSV, bare word
   assert.equal(parsed[1].term, "突破");
   assert.equal(parsed[1].hanViet, "đột phá");
   assert.equal(parsed[1].lang, "zh");
+});
+
+test("computeLanguageStats includes ignored, ignores unreviewed library seeds, and isolates dailyNewLimit per custom lang", () => {
+  const now = new Date(2026, 11, 31, 10, 0, 0).getTime();
+  const today = LPVocabStore.getTodayStr(now);
+  const storage = createMemoryStorage({
+    s4_vocab_srs_v1: {
+      w_0: { reps: 2, interval: 7, ease: 2.5, due: now + 86400000, lastReview: now },
+      w_1: { ignored: true },
+      libw_ielts_seeded: { reps: 0, interval: 0, ease: 2.5, due: now - 1000, lapses: 0, source: "library" }
+    },
+    lp_library_vocab_v1: {
+      libw_ielts_seeded: { id: "libw_ielts_seeded", term: "seeded", lang: "en", targetCourse: "ielts" }
+    },
+    lp_custom_vocab_v1: {
+      cw_ja_1: { id: "cw_ja_1", deckId: "cdeck_ja", lang: "ja", term: "食べる", meaningVi: "ăn" },
+      cw_ko_1: { id: "cw_ko_1", deckId: "cdeck_ko", lang: "ko", term: "먹다", meaningVi: "ăn" }
+    },
+    lp_custom_vocab_srs_v1: {
+      cw_ja_1: { reps: 1, interval: 1, ease: 2.5, due: now + 86400000, lastReview: now, firstLearnedDate: today }
+    }
+  });
+
+  // Unreviewed legacy library seed is NOT learned
+  assert.equal(LPVocabStore.isLearnedRecord({ reps: 0, interval: 0, due: now, lapses: 0, source: "library" }), false);
+
+  const enStat = LPVocabStore.computeLanguageStats("en", now, storage);
+  assert.equal(enStat.ignored, 1);
+  assert.equal(enStat.learned, 1);
+
+  // Japanese custom word learned today does NOT consume Korean dailyNewLimit
+  assert.equal(LPVocabStore.countNewLearnedToday(["lp_custom_vocab_srs_v1"], now, storage, { lang: "ja" }), 1);
+  assert.equal(LPVocabStore.countNewLearnedToday(["lp_custom_vocab_srs_v1"], now, storage, { lang: "ko" }), 0);
+
+  const koWords = LPVocabStore.normalizeCustomWords(LPVocabStore.readCustomVocabMap(storage), "ko");
+  const koQueue = LPVocabStore.buildStudyQueue(koWords, { mode: "new", lang: "ko", dailyNewLimit: 1 }, now, storage);
+  assert.deepEqual(koQueue.map(w => w.id), ["cw_ko_1"]);
 });

@@ -462,14 +462,6 @@
     </header>
   </div>
 
-  <div id="lpVocabHubBanner" style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px;margin:0 12px 6px;border-radius:10px;font-size:12.5px;background:rgba(220,38,38,0.12);border:1px solid rgba(220,38,38,0.25);flex-wrap:wrap;">
-    <span>Đã có <b>Kho Từ Vựng hợp nhất theo Ngôn Ngữ</b> (giữ nguyên toàn bộ tiến độ SRS cũ).</span>
-    <span style="display:inline-flex;align-items:center;gap:8px;">
-      <a href="../../vocab/index.html?lang=zh&amp;deck=hsk_core" style="font-weight:800;color:#dc2626;text-decoration:none;white-space:nowrap;">Mở bản mới &rarr;</a>
-      <button type="button" onclick="this.closest('#lpVocabHubBanner').remove()" aria-label="Đóng thông báo" style="background:none;border:0;color:inherit;cursor:pointer;font-size:15px;line-height:1;padding:2px 4px;">&times;</button>
-    </span>
-  </div>
-
   <div class="layout">
     <aside class="sidebar">
       <div class="lv-tabs" id="lvTabs"></div>
@@ -1118,13 +1110,16 @@
       logActivity(id);
     }
 
+    function isLearnedSrs(st) {
+      return Boolean(st && !st.ignored && (st.reps > 0 || st.lapses > 0 || st.lastReview > 0));
+    }
     function isDueWord(w, now) {
       const st = srsMap[w.id];
-      return !!st && !st.ignored && st.reps > 0 && (!st.due || now >= st.due);
+      return isLearnedSrs(st) && (!st.due || now >= st.due);
     }
     function isTouchedWord(w) {
       const st = srsMap[w.id];
-      return !!st && (st.ignored || st.reps > 0);
+      return Boolean(st && (st.ignored || isLearnedSrs(st)));
     }
     function randomMerge(a, b) {
       const out = []; let i = 0, j = 0;
@@ -1409,7 +1404,7 @@
         const st = srsMap[w.id];
         if (!st) continue;
         if (st.ignored) { s.ignored++; continue; }
-        if (!st.reps || st.reps <= 0) continue;
+        if (!isLearnedSrs(st)) continue;
         s.learning++;
         if (!st.due || now >= st.due) s.due++;
         else if (st.interval >= 7) s.mastered++;
@@ -1984,7 +1979,7 @@
       const statusPred = (w) => {
         const st = srsMap[w.id];
         const ignored = Boolean(st && st.ignored);
-        const learned = Boolean(st && !st.ignored && st.reps > 0);
+        const learned = isLearnedSrs(st);
         if (listFilter === "unseen" && (learned || ignored)) return false;
         if (listFilter === "learned" && !learned) return false;
         if (listFilter === "ignored" && !ignored) return false;
@@ -2041,8 +2036,8 @@
           const ex = getPrimaryExample(w);
           const statusHtml = st && st.ignored
             ? `<span class="badge-st ign">Đã biết</span> <button class="skip-btn" onclick="markKnownById('${w.id}',false)">${vIcon("refresh", 12)}<span>Học lại</span></button>`
-            : (st && st.reps > 0)
-              ? `<span class="badge-st">Chu kỳ ${Math.max(1, Math.round(st.interval || 1))} ngày</span>`
+            : isLearnedSrs(st)
+              ? `<span class="badge-st">${st.reps > 0 ? "Chu kỳ " + Math.max(1, Math.round(st.interval || 1)) + " ngày" : "Cần ôn lại"}</span>`
               : `<button class="skip-btn" onclick="markKnownById('${w.id}',true)">${vIcon("skip", 12)}<span>Đã biết</span></button>`;
           return `<div class="list-row">
             <div style="min-width:0;flex:1;">
